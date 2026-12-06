@@ -322,7 +322,12 @@ liveTest("LIVE-B06", "Dashboard新規下書きと設定を保ったままキャ�
     const next = vscode.window.activeTextEditor;
     assert.ok(next);
     assert.match(next.document.getText(), /^mode: ticket-create$/m);
-    assert.ok(next.document.getText().includes(vscode.l10n.t("Enter new ticket subject")));
+    const nextParsed = parseTicketEditorContent(next.document.getText(), {
+      allowEmptyStatus: true,
+      allowMissingSubject: true,
+    });
+    assert.strictEqual(nextParsed.subject, "");
+    assert.strictEqual(nextParsed.description, "");
   } finally {
     confirm.dispose();
     setTicketEditorDefaults(defaults);

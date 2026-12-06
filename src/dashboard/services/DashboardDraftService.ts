@@ -122,10 +122,8 @@ export class DashboardDraftService {
         start_date: defaults.metadata.start_date || "",
         done_ratio: defaults.metadata.done_ratio ?? 0,
       };
-      const subject =
-        defaults.subject?.trim() || vscode.l10n.t("Enter new ticket subject");
-      const description =
-        defaults.description || vscode.l10n.t("Describe the ticket details here.");
+      const subject = defaults.subject?.trim() || "";
+      const description = defaults.description || "";
       const content = withTrailingEditLines(
         buildTicketEditorContent({
           subject,
