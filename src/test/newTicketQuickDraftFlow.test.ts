@@ -4,6 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
+import { resolveQuickDraftPriority } from "../dashboard/services/DashboardDraftService";
 import { buildDraftTicketDashboardNodes, extractNewTicketDraftSubject } from "../dashboard/viewModels/ticketDashboardViewModel";
 import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
 import { runWithConnectionScope } from "../redmine/client";
@@ -251,5 +252,23 @@ suite("New ticket quick draft flow & filename round-trip", () => {
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
+  });
+
+  test("resolveQuickDraftPriority はデフォルト未設定時に Normal を優先し設定値や一覧欠落時は適切にフォールバックする", () => {
+    const standardPriorities = [{ name: "Low" }, { name: "Normal" }, { name: "High" }];
+
+    assert.strictEqual(resolveQuickDraftPriority("", standardPriorities), "Normal");
+    assert.strictEqual(resolveQuickDraftPriority(undefined, standardPriorities), "Normal");
+    assert.strictEqual(resolveQuickDraftPriority("High", standardPriorities), "High");
+    assert.strictEqual(resolveQuickDraftPriority("   ", standardPriorities), "Normal");
+    assert.strictEqual(
+      resolveQuickDraftPriority("", [{ name: "Low" }, { name: "normal" }, { name: "High" }]),
+      "normal",
+    );
+    assert.strictEqual(
+      resolveQuickDraftPriority("", [{ name: "Low" }, { name: "High" }]),
+      "Low",
+    );
+    assert.strictEqual(resolveQuickDraftPriority("", []), "");
   });
 });

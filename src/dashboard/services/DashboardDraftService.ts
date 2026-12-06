@@ -70,6 +70,18 @@ const saveFileWithoutSync = async (document: vscode.TextDocument): Promise<void>
   }
 };
 
+export const resolveQuickDraftPriority = (
+  configuredPriority: string | undefined,
+  priorities: ReadonlyArray<{ name: string }>,
+): string => {
+  const configured = configuredPriority?.trim();
+  if (configured) {
+    return configured;
+  }
+  const normal = priorities.find((item) => item.name.toLowerCase() === "normal");
+  return normal?.name ?? priorities[0]?.name ?? "";
+};
+
 export class DashboardDraftService {
   private quickDraftSeq = 0;
 
@@ -97,10 +109,10 @@ export class DashboardDraftService {
           defaults.metadata.tracker ||
           state.metadataOptions.trackers[0]?.name ||
           "",
-        priority:
-          defaults.metadata.priority ||
-          state.metadataOptions.priorities[0]?.name ||
-          "",
+        priority: resolveQuickDraftPriority(
+          defaults.metadata.priority,
+          state.metadataOptions.priorities,
+        ),
         status:
           defaults.metadata.status ||
           state.metadataOptions.statuses[0]?.name ||
