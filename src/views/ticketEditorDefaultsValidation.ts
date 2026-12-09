@@ -1,4 +1,5 @@
 import { EditorDefaultField } from "../config/settings";
+import { isRelativeDaysValue } from "./relativeDateDefault";
 import { TicketEditorDefaults } from "./ticketEditorTypes";
 
 const hasNewline = (value: string): boolean => /[\r\n]/.test(value);
@@ -25,9 +26,10 @@ export const validateEditorDefaultValue = (
         return "Metadata values must be a single line.";
       }
       return undefined;
+    case "start_date":
     case "due_date":
-      if (value.length > 0 && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        return "due_date must be YYYY-MM-DD.";
+      if (!isRelativeDaysValue(value)) {
+        return `${field} must be a relative day offset (e.g. 0, +7).`;
       }
       return undefined;
     case "description":
@@ -60,6 +62,14 @@ export const validateTicketEditorDefaults = (
   const statusError = validateEditorDefaultValue("status", defaults.metadata.status);
   if (statusError) {
     return statusError;
+  }
+
+  const startDateError = validateEditorDefaultValue(
+    "start_date",
+    defaults.metadata.start_date ?? "",
+  );
+  if (startDateError) {
+    return startDateError;
   }
 
   const dueDateError = validateEditorDefaultValue(

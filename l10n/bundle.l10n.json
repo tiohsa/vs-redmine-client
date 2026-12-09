@@ -122,6 +122,7 @@
     "Reset editor defaults": "Reset editor defaults",
     "Open Local File": "Open Local File",
     "Enter default {0} (leave blank for none)": "Enter default {0} (leave blank for none)",
+    "Enter default {0} as relative day offset (e.g. 0, +7; leave blank for none)": "Enter default {0} as relative day offset (e.g. 0, +7; leave blank for none)",
     "— Select project —": "— Select project —",
     "Select project": "Select project",
     "Search projects…": "Search projects…",
@@ -388,6 +389,7 @@
     "Default tracker": "Default tracker",
     "Default priority": "Default priority",
     "Default status": "Default status",
+    "Default start date": "Default start date",
     "Default due date": "Default due date",
     "Reset editor defaults": "Reset editor defaults",
     "Reset display settings": "Reset display settings",
@@ -528,5 +530,8 @@
     "Discard this local draft? This cannot be undone.": "Discard this local draft? This cannot be undone.",
     "The selected draft changed. Refresh the list and try again.": "The selected draft changed. Refresh the list and try again.",
     "Only local ticket and comment drafts can be discarded here.": "Only local ticket and comment drafts can be discarded here.",
-    "Resolve editor changes or pending sync for this item before discarding its draft.": "Resolve editor changes or pending sync for this item before discarding its draft."
+    "Resolve editor changes or pending sync for this item before discarding its draft.": "Resolve editor changes or pending sync for this item before discarding its draft.",
+    "Configure editor defaults": "Configure editor defaults",
+    "Select a field to configure or reset": "Select a field to configure or reset",
+    "(not set)": "(not set)"
 }

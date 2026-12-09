@@ -23,6 +23,21 @@ const retiredCommands = new Set([
   "redmine-client.configureTicketSort",
   "redmine-client.configureTicketDueDateDisplay",
   "redmine-client.resetTicketListSettings",
+  "redmine-client.refreshProjects",
+  "redmine-client.reloadProject",
+  "redmine-client.configureEditorDefaultSubject",
+  "redmine-client.configureEditorDefaultDescription",
+  "redmine-client.configureEditorDefaultTracker",
+  "redmine-client.configureEditorDefaultPriority",
+  "redmine-client.configureEditorDefaultStatus",
+  "redmine-client.configureEditorDefaultStartDate",
+  "redmine-client.configureEditorDefaultDueDate",
+  "redmine-client.resetEditorDefaults",
+  "redmine-client.createTicket",
+  "redmine-client.createTicketFromList",
+  "redmine-client.syncUnsyncedFile",
+  "redmine-client.revealActiveTicket",
+  "redmine-client.focusTicketEditor",
 ]);
 
 const findCommand = (commandId: string): CommandItem | undefined =>

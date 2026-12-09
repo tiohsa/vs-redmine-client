@@ -107,7 +107,8 @@ suite("SettingsController", () => {
       ["tracker", "  Bug  ", "Bug"],
       ["priority", " Normal ", "Normal"],
       ["status", " New ", "New"],
-      ["due_date", " 2026-09-30 ", "2026-09-30"],
+      ["start_date", " 0 ", "0"],
+      ["due_date", " +7 ", "+7"],
       ["description", "  first line\nsecond line  ", "  first line\nsecond line  "],
     ];
     const ctrl = new SettingsController(makeStore());
@@ -123,6 +124,21 @@ suite("SettingsController", () => {
           : defaults.metadata[field];
       assert.strictEqual(actual, expected);
     }
+  });
+
+  test("updateEditorDefault: 不正な start_date / due_date は拒否され既存値が維持される", () => {
+    const ctrl = new SettingsController(makeStore());
+    ctrl.updateEditorDefault("start_date", "0");
+    ctrl.updateEditorDefault("due_date", "+7");
+
+    for (const invalid of ["abc", "2026-12-09", "+1.5"]) {
+      ctrl.updateEditorDefault("start_date", invalid);
+      ctrl.updateEditorDefault("due_date", invalid);
+    }
+
+    const defaults = getTicketEditorDefaults();
+    assert.strictEqual(defaults.metadata.start_date, "0");
+    assert.strictEqual(defaults.metadata.due_date, "+7");
   });
 
   test("resetDisplaySettings は表示設定だけを既定値へ戻す", async () => {
@@ -359,5 +375,21 @@ suite("SettingsController", () => {
     initializeTicketListSettingsStore(memento);
     const ctrl2 = new SettingsController(makeStore());
     assert.strictEqual(ctrl2.getSettings().filters.subjectQuery, "");
+  });
+
+  test("updateGeneral: workspaceValue がある場合は Workspace ターゲットを更新する", async () => {
+    const config = vscode.workspace.getConfiguration("redmine-client");
+    if ((vscode.workspace.workspaceFolders?.length ?? 0) === 0) {
+      return;
+    }
+    const prevWorkspace = config.inspect<boolean>("includeChildProjects")?.workspaceValue;
+    try {
+      await config.update("includeChildProjects", false, vscode.ConfigurationTarget.Workspace);
+      await new SettingsController(makeStore()).updateGeneral({ includeChildProjects: true });
+      assert.strictEqual(config.inspect<boolean>("includeChildProjects")?.workspaceValue, true);
+      assert.strictEqual(config.get<boolean>("includeChildProjects"), true);
+    } finally {
+      await config.update("includeChildProjects", prevWorkspace, vscode.ConfigurationTarget.Workspace);
+    }
   });
 });

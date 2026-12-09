@@ -3,7 +3,6 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { createTicketSyncService } from "../../app/ticketSync";
-import { createTicketFromEditor } from "../../commands/createTicket";
 import { createTicketFromMarkdownHeader } from "../../commands/createTicketFromMarkdownHeader";
 import { syncEditorToRedmine } from "../../commands/syncToRedmine";
 import { resolveEditorBaseDir } from "../../utils/editorBaseDir";
@@ -24,6 +23,7 @@ import {
   setTicketEditorDefaults,
   updateTicketEditorDefaultField,
 } from "../../views/ticketEditorDefaultsStore";
+import { resolveRelativeDateDefault } from "../../views/relativeDateDefault";
 import {
   NEW_TICKET_DRAFT_ID,
   registerTicketEditor,
@@ -218,14 +218,15 @@ liveTest("LIVE-W04", "エディタデフォルト設定を新規チケット作�
   try {
     const defaultSubject = `LIVE-W04 default ${Date.now()}`;
     const defaultDescription = "Default body line 1\nDefault body line 2";
-    const defaultDueDate = "2026-12-15";
+    const defaultDueOffset = "+7";
+    const expectedDueDate = resolveRelativeDateDefault(defaultDueOffset);
 
     updateTicketEditorDefaultField("subject", defaultSubject);
     updateTicketEditorDefaultField("description", defaultDescription);
     updateTicketEditorDefaultField("tracker", live.metadata.tracker);
     updateTicketEditorDefaultField("priority", live.metadata.priority);
     updateTicketEditorDefaultField("status", live.metadata.status);
-    updateTicketEditorDefaultField("due_date", defaultDueDate);
+    updateTicketEditorDefaultField("due_date", defaultDueOffset);
 
     const draft = buildNewTicketDraftContent({ projectId: live.projectId });
     assert.strictEqual(draft.subject, defaultSubject);
@@ -233,7 +234,7 @@ liveTest("LIVE-W04", "エディタデフォルト設定を新規チケット作�
     assert.strictEqual(draft.metadata.tracker, live.metadata.tracker);
     assert.strictEqual(draft.metadata.priority, live.metadata.priority);
     assert.strictEqual(draft.metadata.status, live.metadata.status);
-    assert.strictEqual(draft.metadata.due_date, defaultDueDate);
+    assert.strictEqual(draft.metadata.due_date, expectedDueDate);
 
     const editor = await openMarkdownEditor(
       live,
@@ -258,7 +259,7 @@ liveTest("LIVE-W04", "エディタデフォルト設定を新規チケット作�
     assert.strictEqual(remote.ticket.trackerName, live.metadata.tracker);
     assert.strictEqual(remote.ticket.priorityName, live.metadata.priority);
     assert.strictEqual(remote.ticket.statusName, live.metadata.status);
-    assert.strictEqual(remote.ticket.dueDate, defaultDueDate);
+    assert.strictEqual(remote.ticket.dueDate, expectedDueDate);
 
     resetTicketEditorDefaultFields(["subject", "due_date"]);
     const partialReset = getTicketEditorDefaults();
@@ -298,27 +299,4 @@ liveTest("LIVE-W05", "実Markdown文書の相対画像をRedmineへ同期する"
   });
   assert.deepStrictEqual(issue.attachments.map((attachment) => attachment.filename), [filename]);
   assert.ok(issue.description.includes(`![diagram](${filename})`));
-});
-
-liveTest("LIVE-W06", "Markdownからの直接作成でMermaidをRedmine用の形式に変換する", async (live) => {
-  const previous = getTicketEditorDefaults();
-  try {
-    setTicketEditorDefaults({ ...previous, metadata: live.metadata });
-    const subject = "LIVE-W06 Mermaid conversion";
-    const editor = await openMarkdownEditor(live, "workflow-mermaid.md",
-      ["```mermaid", "graph LR", "  A --> B", "```"].join("\n"));
-    await createTicketFromEditor({
-      getActiveEditor: () => editor,
-      promptSubject: async () => subject,
-      promptAttachments: async () => [],
-      getDefaultProjectId: () => String(live.projectId),
-    });
-    const issueId = parseTicketEditorContent(editor.document.getText()).controlFields?.issue_id;
-    assert.ok(issueId);
-    const { ticket } = await live.readIssue(issueId);
-    assert.strictEqual(ticket.subject, subject);
-    assert.match(lf(ticket.description) ?? "", /\{\{mermaid\ngraph LR\n\s+A --> B\n\}\}/);
-  } finally {
-    setTicketEditorDefaults(previous);
-  }
 });

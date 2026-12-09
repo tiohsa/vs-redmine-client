@@ -10,6 +10,7 @@ import {
 import {
   setOfflineSyncMode,
   getOfflineSyncMode,
+  resolveConfigurationTarget,
   EDITOR_DEFAULT_FIELDS,
   type EditorDefaultField,
 } from "../config/settings";
@@ -123,45 +124,33 @@ export class SettingsController {
     if (patch.offlineSyncMode !== undefined) {
       await setOfflineSyncMode(patch.offlineSyncMode);
     }
+    const config = vscode.workspace.getConfiguration("redmine-client");
+    const updateGeneralSetting = async (key: string, value: unknown): Promise<void> => {
+      await config.update(key, value, resolveConfigurationTarget(config, key));
+    };
     if (patch.includeChildProjects !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("includeChildProjects", patch.includeChildProjects, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("includeChildProjects", patch.includeChildProjects);
     }
     if (patch.showStatus !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketList.showStatus", patch.showStatus, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketList.showStatus", patch.showStatus);
     }
     if (patch.showDueDate !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketList.showDueDate", patch.showDueDate, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketList.showDueDate", patch.showDueDate);
     }
     if (patch.showTracker !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketList.showTracker", patch.showTracker, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketList.showTracker", patch.showTracker);
     }
     if (patch.showPriority !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketList.showPriority", patch.showPriority, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketList.showPriority", patch.showPriority);
     }
     if (patch.showAssignee !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketList.showAssignee", patch.showAssignee, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketList.showAssignee", patch.showAssignee);
     }
     if (patch.followActiveEditor !== undefined) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketList.followActiveEditor", patch.followActiveEditor, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketList.followActiveEditor", patch.followActiveEditor);
     }
     if (patch.ticketListLimit !== undefined && patch.ticketListLimit >= 1 && patch.ticketListLimit <= 500) {
-      await vscode.workspace
-        .getConfiguration("redmine-client")
-        .update("ticketListLimit", patch.ticketListLimit, vscode.ConfigurationTarget.Global);
+      await updateGeneralSetting("ticketListLimit", patch.ticketListLimit);
     }
     this.pushSettings();
   }

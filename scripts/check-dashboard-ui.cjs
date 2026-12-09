@@ -1123,7 +1123,8 @@ async function main() {
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]') !== null`), true);
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]').getAttribute('aria-pressed')`), 'false');
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="open"]').getAttribute('aria-pressed')`), 'true');
-  await evaluate(`document.querySelector('[data-quick-filter="mine"]').click()`);
+  await evaluate(`window.messages.length=0;document.querySelector('[data-quick-filter="mine"]').click()`);
+  assert.deepEqual(await evaluate(`window.messages.filter(m=>m.type==='tickets.setQuickFilters').at(-1)?.quickFilters`), ['open','mine']);
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="mine"]').getAttribute('aria-pressed')`), 'true');
   assert.equal(await evaluate(`document.querySelectorAll('.ticket-row').length`), 1);
   assert.equal(await evaluate(`document.getElementById('ticket-count').textContent`), strings.shownLoadedTickets.replace('{0}','1').replace('{1}','2'));
@@ -1867,6 +1868,15 @@ async function main() {
       host: value => { state.settings.editorDefaults[field] = value; },
       payload: value => ({ field, value }),
     })),
+    ...[
+      ['start_date', 'set-editor-start-date'],
+      ['due_date', 'set-editor-due-date'],
+    ].map(([field, id]) => ({
+      id, type: 'settings.updateEditorDefault', initial: '',
+      values: ['0', '+7', '-1'],
+      host: value => { state.settings.editorDefaults[field] = value; },
+      payload: value => ({ field, value }),
+    })),
   ];
   const formBaseUrl = 'https://settings-form.example.com';
   const editSetting = async (entry, value) => {
@@ -2197,6 +2207,33 @@ async function main() {
   assert.equal(await evaluate(`window.messages.at(-1).type`), 'settings.openJson');
   await checkTicketSelectionHighlight();
   await checkDetailPanelResize();
+  await evaluate(`document.getElementById('tab-tickets').click()`);
+  state.selectedProject = undefined;
+  state.ticketSearch = { query: '', scope: { kind: 'all' }, includeChildProjects: false };
+  state.tickets = [{ id: 301, subject: 'All projects row', projectName: 'Alpha', statusId: 1, statusName: 'Open', syncState: 'Synced', children: [], level: 0 }];
+  state.loadedTicketCount = 1;
+  state.totalTicketCount = 12;
+  state.hasMoreTickets = true;
+  await push();
+  assert.equal(await evaluate(`document.querySelectorAll('.ticket-row[data-id="301"]').length`), 1);
+  assert.equal(await evaluate(`document.getElementById('ticket-count').textContent`), strings.shownLoadedTotal.replace('{0}','1').replace('{1}','1').replace('{2}','12'));
+  state.tickets = [];
+  state.loadedTicketCount = 0;
+  state.totalTicketCount = 0;
+  state.hasMoreTickets = false;
+  state.settings.filters = { subjectQuery: '', statusIds: [9], priorityIds: [2], trackerIds: [1], assigneeIds: [7], includeUnassigned: false, syncFilter: 'editing' };
+  await push();
+  assert.equal(await evaluate(`document.getElementById('clear-filters-btn') !== null`), true);
+  await evaluate(`window.messages.length=0;document.getElementById('clear-filters-btn').click()`);
+  assert.deepEqual(await evaluate(`window.messages.find(m=>m.type==='settings.update')?.patch?.filters`), {
+    subjectQuery: '',
+    statusIds: [],
+    priorityIds: [],
+    trackerIds: [],
+    assigneeIds: [],
+    includeUnassigned: true,
+    syncFilter: 'all',
+  });
   assert.deepEqual(errors, []);
   assert.deepEqual(await evaluate('window.cspViolations'), [], 'Dashboard は CSP 違反を発生させない');
   console.log('PASS: Detail操作/状態9種/読み取り専用preview、Metadata一括適用/キャンセル/失敗/接続切替、同期二重送信防止/成功/失敗、日本語/IME/入力待機、番号・本文検索の要求/範囲切替、検索中の新規/子チケット入力保持、追加取得の一覧/スクロール/フォーカス保持/再試行、一覧の情報集約/表示件数、Settings セクション/編集/キーボード操作、折りたたみ維持、子チケット検索、メニューのキーボード操作/表示領域、タブ横断の新規作成、入力/フォーカス維持、下書き前の同期抑止、ローディング/エラー再試行、7画面幅、4テーマ');

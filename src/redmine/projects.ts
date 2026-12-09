@@ -44,11 +44,13 @@ export const listProjects = async (includeChildren: boolean): Promise<Project[]>
 
   const all: Project[] = mapProjects(first.projects);
   const totalCount = first.total_count ?? all.length;
+  const pageLimit = first.limit && first.limit > 0 ? first.limit : PROJECTS_PAGE_LIMIT;
+  const firstOffset = first.offset ?? 0;
 
   // 2ページ目以降を並列取得
-  if (totalCount > PROJECTS_PAGE_LIMIT) {
+  if (totalCount > firstOffset + all.length) {
     const remainingOffsets: number[] = [];
-    for (let offset = PROJECTS_PAGE_LIMIT; offset < totalCount; offset += PROJECTS_PAGE_LIMIT) {
+    for (let offset = firstOffset + pageLimit; offset < totalCount; offset += pageLimit) {
       remainingOffsets.push(offset);
     }
     const pages = await Promise.all(
@@ -58,7 +60,7 @@ export const listProjects = async (includeChildren: boolean): Promise<Project[]>
           path: "/projects.json",
           query: {
             include_children: includeChildren,
-            limit: PROJECTS_PAGE_LIMIT,
+            limit: pageLimit,
             offset,
           },
         }),

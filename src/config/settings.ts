@@ -5,6 +5,14 @@ const CONFIG_SECTION = "redmine-client";
 export const getSettings = (): vscode.WorkspaceConfiguration =>
   vscode.workspace.getConfiguration(CONFIG_SECTION);
 
+export const resolveConfigurationTarget = (
+  config: vscode.WorkspaceConfiguration,
+  section: string,
+): vscode.ConfigurationTarget =>
+  config.inspect<unknown>(section)?.workspaceValue !== undefined
+    ? vscode.ConfigurationTarget.Workspace
+    : vscode.ConfigurationTarget.Global;
+
 export const getBaseUrl = (): string =>
   getSettings().get<string>("baseUrl", "").trim();
 
@@ -65,6 +73,7 @@ export const EDITOR_DEFAULT_FIELDS = [
   "tracker",
   "priority",
   "status",
+  "start_date",
   "due_date",
 ] as const;
 

@@ -45,6 +45,7 @@ export class DashboardDataService {
     refreshUnsynced: () => void;
     metadataHooks?: DashboardMetadataTestHooks;
     confirmCacheReset?: () => Promise<boolean>;
+    onMetadataLoaded?: () => Promise<void> | void;
   }) {}
 
   get hasMetadataOptions(): boolean {
@@ -52,8 +53,8 @@ export class DashboardDataService {
   }
 
   async loadAll(): Promise<void> {
+    await this.deps.projectService.loadProjects();
     await Promise.all([
-      this.deps.projectService.loadProjects(),
       this.loadMetadataOptions(),
       this.deps.ticketService.loadTickets(),
     ]);
@@ -153,6 +154,10 @@ export class DashboardDataService {
       if (failures.length > 0) {
         throw new Error(failures.join("; "));
       }
+      if (this.deps.ticketService.requiresMetadataReload()) {
+        await this.deps.ticketService.loadTickets(true);
+        if (!this.deps.ticketService.isPaginationSnapshotCurrent(previousPagination)) { return; }
+      }
 
       this.deps.pushTickets();
       if (selectedDetailId !== undefined && this.deps.cache.tickets.some((ticket) => ticket.id === selectedDetailId)) {
@@ -244,6 +249,7 @@ export class DashboardDataService {
           mine: id === undefined ? "unavailable" : "available",
         },
       });
+      void this.deps.onMetadataLoaded?.();
     };
     store.update({
       currentUserId: undefined,
@@ -289,6 +295,9 @@ export class DashboardDataService {
         quickFilterCapabilities,
         ...(throwOnError ? { currentUserId } : {}),
       });
+      if (!throwOnError) {
+        await this.deps.onMetadataLoaded?.();
+      }
     } catch (err) {
       if (!isCurrent()) {
         return;

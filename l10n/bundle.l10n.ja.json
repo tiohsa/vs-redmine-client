@@ -126,6 +126,7 @@
     "Reset editor defaults": "エディタデフォルトをリセット",
     "Open Local File": "ローカルファイルを開く",
     "Enter default {0} (leave blank for none)": "デフォルト {0} を入力してください（空白でリセット）",
+    "Enter default {0} as relative day offset (e.g. 0, +7; leave blank for none)": "デフォルト {0} を相対日数（例: 0, +7）で入力してください（空白でリセット）",
     "— Select project —": "— プロジェクトを選択 —",
     "Select project": "プロジェクトを選択",
     "Search projects…": "プロジェクトを検索…",
@@ -392,6 +393,7 @@
     "Default tracker": "デフォルトトラッカー",
     "Default priority": "デフォルト優先度",
     "Default status": "デフォルトステータス",
+    "Default start date": "デフォルト開始日",
     "Default due date": "デフォルト期日",
     "Reset editor defaults": "エディターデフォルトをリセット",
     "Reset display settings": "表示設定をリセット",
@@ -617,5 +619,8 @@
     "Discard this local draft? This cannot be undone.": "このローカル下書きを破棄しますか？ この操作は取り消せません。",
     "The selected draft changed. Refresh the list and try again.": "選択した下書きが変わりました。一覧を更新して再試行してください。",
     "Only local ticket and comment drafts can be discarded here.": "ここで破棄できるのはローカルのチケットとコメントの下書きです。",
-    "Resolve editor changes or pending sync for this item before discarding its draft.": "下書きを破棄する前に、関連する未保存の編集または進行中の同期を解消してください。"
+    "Resolve editor changes or pending sync for this item before discarding its draft.": "下書きを破棄する前に、関連する未保存の編集または進行中の同期を解消してください。",
+    "Configure editor defaults": "エディタデフォルトを設定",
+    "Select a field to configure or reset": "設定またはリセットする項目を選択してください",
+    "(not set)": "未設定"
 }

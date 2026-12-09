@@ -200,6 +200,15 @@ export class DashboardController {
       pushTickets: () => this.pushTickets(),
       selectTicket: (ticketId, throwOnLoadError) => this.selectTicket(ticketId, throwOnLoadError),
       refreshUnsynced: () => this.refreshUnsynced(),
+      onMetadataLoaded: async () => {
+        if (this.ticketService.requiresMetadataReload()) {
+          await this.ticketService.loadTickets();
+          return;
+        }
+        if (!this.opts.store.getState().loading.tickets) {
+          this.pushTickets();
+        }
+      },
     });
     this.draftService = new DashboardDraftService({
       context,
@@ -314,6 +323,9 @@ export class DashboardController {
   private async handleRequest(req: DashboardRequest): Promise<void> {
     switch (req.type) {
       case "dashboard.ready":
+        if (req.quickFilters) {
+          this.ticketService.setQuickFilters(req.quickFilters);
+        }
         await this.dataService.loadAll();
         break;
       case "dashboard.refresh":
@@ -331,11 +343,14 @@ export class DashboardController {
         await this.projectService.selectProject();
         break;
       case "project.toggleChildren":
-        this.ticketService.prepareSearch();
+        this.ticketService.prepareSearch(req.query);
         await this.projectService.toggleIncludeChildren(req.includeChildProjects);
         break;
       case "tickets.refresh":
         await this.ticketService.loadTickets();
+        break;
+      case "tickets.setQuickFilters":
+        await this.ticketService.setQuickFiltersAndReload(req.quickFilters);
         break;
       case "tickets.searchAllProjects":
         await this.ticketService.searchAllProjects(req.query);
@@ -477,14 +492,20 @@ export class DashboardController {
       case "unsynced.syncAll":
         await this.unsyncedService.handleSyncAll(req.requestId);
         break;
-      case "settings.update":
+      case "settings.update": {
+        const filtersChanged = req.patch.filters !== undefined;
         this.settingsCtrl.updateTicketList(req.patch);
-        this.pushTickets();
+        if (filtersChanged) {
+          await this.ticketService.loadTickets();
+        } else {
+          this.pushTickets();
+        }
         this.opts.notifySuccess(req.requestId, vscode.l10n.t("Settings updated."));
         break;
+      }
       case "settings.reset":
         await this.settingsCtrl.resetDisplaySettings();
-        this.pushTickets();
+        await this.ticketService.loadTickets();
         this.opts.notifySuccess(req.requestId, vscode.l10n.t("Settings reset."));
         break;
       case "settings.updateEditorDefault":
@@ -619,16 +640,56 @@ export class DashboardController {
 
       cached.subject = draft.baseSubject;
       cached.description = draft.baseDescription;
+      const previousStatusName = cached.statusName;
       cached.statusName = meta.status || undefined;
-      cached.statusId = statuses.find((item) => item.name === meta.status)?.id;
+      if (!cached.statusName) {
+        cached.statusId = undefined;
+      } else {
+        const resolvedStatusId = statuses.find((item) => item.name === meta.status)?.id;
+        if (resolvedStatusId !== undefined) {
+          cached.statusId = resolvedStatusId;
+        } else if (cached.statusName !== previousStatusName) {
+          cached.statusId = undefined;
+        }
+      }
+      const previousPriorityName = cached.priorityName;
       cached.priorityName = meta.priority || undefined;
-      cached.priorityId = priorities.find((item) => item.name === meta.priority)?.id;
+      if (!cached.priorityName) {
+        cached.priorityId = undefined;
+      } else {
+        const resolvedPriorityId = priorities.find((item) => item.name === meta.priority)?.id;
+        if (resolvedPriorityId !== undefined) {
+          cached.priorityId = resolvedPriorityId;
+        } else if (cached.priorityName !== previousPriorityName) {
+          cached.priorityId = undefined;
+        }
+      }
+      const previousTrackerName = cached.trackerName;
       cached.trackerName = meta.tracker || undefined;
-      cached.trackerId = trackers.find((item) => item.name === meta.tracker)?.id;
+      if (!cached.trackerName) {
+        cached.trackerId = undefined;
+      } else {
+        const resolvedTrackerId = trackers.find((item) => item.name === meta.tracker)?.id;
+        if (resolvedTrackerId !== undefined) {
+          cached.trackerId = resolvedTrackerId;
+        } else if (cached.trackerName !== previousTrackerName) {
+          cached.trackerId = undefined;
+        }
+      }
+      const previousAssigneeName = cached.assigneeName;
       cached.assigneeName = meta.assignee ? meta.assignee : undefined;
-      cached.assigneeId = meta.assignee
-        ? (meta.assignee_id ?? assignees.find((item) => item.name === meta.assignee)?.id)
-        : undefined;
+      if (!cached.assigneeName) {
+        cached.assigneeId = undefined;
+      } else if (meta.assignee_id !== undefined) {
+        cached.assigneeId = meta.assignee_id;
+      } else {
+        const resolvedAssigneeId = assignees.find((item) => item.name === meta.assignee)?.id;
+        if (resolvedAssigneeId !== undefined) {
+          cached.assigneeId = resolvedAssigneeId;
+        } else if (cached.assigneeName !== previousAssigneeName) {
+          cached.assigneeId = undefined;
+        }
+      }
       cached.dueDate = meta.due_date ? meta.due_date : undefined;
       cached.startDate = meta.start_date ? meta.start_date : undefined;
       if (meta.done_ratio !== undefined) {

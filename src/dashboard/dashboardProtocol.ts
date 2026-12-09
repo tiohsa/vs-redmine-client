@@ -189,6 +189,7 @@ export interface DashboardTicketSettingsViewModel {
     tracker: string;
     priority: string;
     status: string;
+    start_date: string;
     due_date: string;
   };
   apiKeyStatus: "set" | "notSet";
@@ -246,6 +247,8 @@ export type DashboardWorkPanel =
   };
 
 export type DashboardSearchScope = { kind: "all" } | { kind: "project"; projectId: number };
+
+export type DashboardQuickFilter = "mine" | "open" | "overdue" | "high" | "editing";
 
 export interface DashboardState {
   connectionGeneration: number;
@@ -335,13 +338,14 @@ export interface DashboardGeneralSettingsPatch {
 }
 
 export type DashboardRequest =
-  | { type: "dashboard.ready"; requestId: string }
+  | { type: "dashboard.ready"; requestId: string; quickFilters?: DashboardQuickFilter[] }
   | { type: "dashboard.refresh"; requestId: string }
   | { type: "dashboard.resetCache"; requestId: string }
   | { type: "project.select"; requestId: string; projectId: number; query?: string }
   | { type: "project.selectAll"; requestId: string; query?: string }
-  | { type: "project.toggleChildren"; requestId: string; includeChildProjects: boolean }
+  | { type: "project.toggleChildren"; requestId: string; includeChildProjects: boolean; query?: string }
   | { type: "tickets.refresh"; requestId: string }
+  | { type: "tickets.setQuickFilters"; requestId: string; quickFilters: DashboardQuickFilter[] }
   | { type: "tickets.searchAllProjects"; requestId: string; query: string }
   | { type: "tickets.search"; requestId: string; query: string; scope: DashboardSearchScope }
   | { type: "tickets.loadMore"; requestId: string }

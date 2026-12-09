@@ -13,7 +13,7 @@ type ConnectionContext = {
   baseUrl: string;
 };
 
-export type QueryParams = Record<string, string | number | boolean | undefined>;
+export type QueryParams = Record<string, string | number | boolean | readonly (string | number)[] | undefined>;
 const connectionScopeContext = new AsyncLocalStorage<ConnectionContext>();
 // JSON/text API の応答を制限する。添付ファイルの送信サイズには適用しない。
 const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
@@ -86,9 +86,16 @@ export const buildUrl = (baseUrl: string, path: string, query?: QueryParams): st
   const url = new URL(path.replace(/^\/+/, ""), normalizeBaseUrl(baseUrl));
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined) {
-        url.searchParams.set(key, String(value));
+      if (value === undefined) {
+        return;
       }
+      if (Array.isArray(value)) {
+        value.forEach((item) => {
+          url.searchParams.append(key, String(item));
+        });
+        return;
+      }
+      url.searchParams.set(key, String(value));
     });
   }
   return url.toString();

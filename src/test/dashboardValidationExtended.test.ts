@@ -222,7 +222,8 @@ suite("Dashboard バリデーション拡張", () => {
       ["tracker", "  Bug  ", "Bug"],
       ["priority", " Normal ", "Normal"],
       ["status", " New ", "New"],
-      ["due_date", " 2026-09-30 ", "2026-09-30"],
+      ["start_date", " 0 ", "0"],
+      ["due_date", " +7 ", "+7"],
       ["description", "  first line\nsecond line  ", "  first line\nsecond line  "],
     ] as const;
 
@@ -424,14 +425,24 @@ suite("Dashboard バリデーション拡張", () => {
     assert.strictEqual(r.ok, true);
   });
 
-  test("settings.updateEditorDefault: 不正な due_date と改行を拒否する", () => {
-    const invalidDate = validateDashboardMessage({
-      type: "settings.updateEditorDefault", requestId: "r", field: "due_date", value: "2026/01/01",
-    });
+  test("settings.updateEditorDefault: 相対日数の start_date と due_date は受け入れられ、不正な値と改行を拒否する", () => {
+    for (const field of ["start_date", "due_date"]) {
+      for (const validValue of ["", "0", "+7", "-1"]) {
+        const valid = validateDashboardMessage({
+          type: "settings.updateEditorDefault", requestId: "r", field, value: validValue,
+        });
+        assert.strictEqual(valid.ok, true, `${field}=${validValue} should be accepted`);
+      }
+      for (const invalidValue of ["abc", "2026-12-09", "2026/01/01", "+1.5"]) {
+        const invalid = validateDashboardMessage({
+          type: "settings.updateEditorDefault", requestId: "r", field, value: invalidValue,
+        });
+        assert.strictEqual(invalid.ok, false, `${field}=${invalidValue} should be rejected`);
+      }
+    }
     const multilineSubject = validateDashboardMessage({
       type: "settings.updateEditorDefault", requestId: "r", field: "subject", value: "line 1\nline 2",
     });
-    assert.strictEqual(invalidDate.ok, false);
     assert.strictEqual(multilineSubject.ok, false);
   });
 

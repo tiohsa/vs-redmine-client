@@ -2,15 +2,8 @@ export const TICKET_SETTINGS_COMMANDS = {
   offlineSyncMode: "redmine-client.configureOfflineSyncMode",
 } as const;
 
-export const EDITOR_DEFAULT_COMMANDS = {
-  subject: "redmine-client.configureEditorDefaultSubject",
-  description: "redmine-client.configureEditorDefaultDescription",
-  tracker: "redmine-client.configureEditorDefaultTracker",
-  priority: "redmine-client.configureEditorDefaultPriority",
-  status: "redmine-client.configureEditorDefaultStatus",
-  dueDate: "redmine-client.configureEditorDefaultDueDate",
-  reset: "redmine-client.resetEditorDefaults",
-} as const;
+export const CONFIGURE_EDITOR_DEFAULTS_COMMAND =
+  "redmine-client.configureEditorDefaults";
 
 export const CREATE_TICKET_FROM_MARKDOWN_HEADER_COMMAND =
   "redmine-client.createTicketFromMarkdownHeader";

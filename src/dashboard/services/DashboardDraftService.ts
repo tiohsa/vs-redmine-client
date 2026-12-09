@@ -15,6 +15,7 @@ import {
 } from "../../views/offlineSyncStore";
 import { releaseSaveSync, suppressSaveSync } from "../../views/saveSyncSuppression";
 import { buildTicketEditorContent, parseTicketEditorContent } from "../../views/ticketEditorContent";
+import { resolveRelativeDateDefault } from "../../views/relativeDateDefault";
 import { getTicketEditorDefaults } from "../../views/ticketEditorDefaultsStore";
 import { NEW_TICKET_DRAFT_ID, registerTicketEditor } from "../../views/ticketEditorRegistry";
 import {
@@ -118,8 +119,8 @@ export class DashboardDraftService {
           state.metadataOptions.statuses[0]?.name ||
           "",
         assignee: defaults.metadata.assignee || undefined,
-        due_date: defaults.metadata.due_date || "",
-        start_date: defaults.metadata.start_date || "",
+        due_date: resolveRelativeDateDefault(defaults.metadata.due_date),
+        start_date: resolveRelativeDateDefault(defaults.metadata.start_date),
         done_ratio: defaults.metadata.done_ratio ?? 0,
       };
       const subject = defaults.subject?.trim() || "";

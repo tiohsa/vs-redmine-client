@@ -176,7 +176,6 @@ function renderTickets(){
     more.classList.add('hidden'); updateSyncButtonStates(); return;
   }
   const allDrafts = state.draftTickets || [];
-  if(!state.selectedProject && !state.tickets.length && !allDrafts.length && !state.loading.tickets && !searchQuery){ renderedTicketMarkup=null; list.innerHTML='<div class="state-msg">'+STRINGS.noProjectSelected+'</div>'; more.classList.add('hidden'); updateSyncButtonStates(); return; }
   if(state.loading.tickets){ list.innerHTML='<div class="state-msg loading-state" role="status">'+esc(STRINGS.loadingTickets)+'</div>'; more.classList.add('hidden'); updateSyncButtonStates(); return; }
   const hasActiveQuickFilter=hasEffectiveQuickFilters();
   const drafts = allDrafts.filter(matchesDraftFilters);
@@ -187,7 +186,12 @@ function renderTickets(){
       : flattenVisible(state.tickets);
   const totalLoaded = (state.loadedTicketCount || 0) + allDrafts.length;
   const totalShown = drafts.length + tickets.length;
-  count.textContent = totalShown === totalLoaded ? STRINGS.loadedTickets.replace('{0}',String(totalLoaded)) : STRINGS.shownLoadedTickets.replace('{0}',String(totalShown)).replace('{1}',String(totalLoaded));
+  const totalRemote = Math.max(totalLoaded, (state.totalTicketCount || 0) + allDrafts.length);
+  count.textContent = totalRemote > totalLoaded
+    ? STRINGS.shownLoadedTotal.replace('{0}',String(totalShown)).replace('{1}',String(totalLoaded)).replace('{2}',String(totalRemote))
+    : totalShown === totalLoaded
+      ? STRINGS.loadedTickets.replace('{0}',String(totalLoaded))
+      : STRINGS.shownLoadedTickets.replace('{0}',String(totalShown)).replace('{1}',String(totalLoaded));
   const markup = totalShown ? ((drafts.length ? drafts.map(renderDraftRow).join('') : '') + (tickets.length ? tickets.map(renderTicketRow).join('') : '')) : '<div class="state-msg" role="status"><strong>'+esc(STRINGS.noTicketsFound)+'</strong><p>'+esc(STRINGS.searchEmptyHint)+'</p><button id="clear-filters-btn" class="empty-clear-link" type="button">'+esc(STRINGS.clearFilters || STRINGS.resetFilters)+'</button></div>';
   if(state.hasMoreTickets || state.loading.moreTickets){ more.classList.remove('hidden'); more.textContent=state.loading.moreTickets ? STRINGS.loadingMore : state.errors.moreTickets ? STRINGS.retry : STRINGS.loadMore; } else more.classList.add('hidden');
   // 追加取得の開始・失敗通知だけでは既存行を作り直さない。
@@ -196,11 +200,21 @@ function renderTickets(){
     const clearBtn = typeof list.querySelector === 'function' ? list.querySelector('#clear-filters-btn') : null;
     if(clearBtn){
       clearBtn.addEventListener('click', function(){
+        const hadQuickFilters = quickFilters.size > 0;
         quickFilters.clear();
         persistViewState();
+        if(hadQuickFilters) req('tickets.setQuickFilters',{quickFilters:[]});
         const currentFilters = state?.settings?.filters;
-        if(currentFilters && currentFilters.syncFilter && currentFilters.syncFilter !== 'all'){
-          req('settings.update',{patch:{filters:Object.assign({},currentFilters,{syncFilter:'all'})}});
+        const hasAdvancedFilters = Boolean(currentFilters && (
+          (currentFilters.statusIds && currentFilters.statusIds.length) ||
+          (currentFilters.priorityIds && currentFilters.priorityIds.length) ||
+          (currentFilters.trackerIds && currentFilters.trackerIds.length) ||
+          (currentFilters.assigneeIds && currentFilters.assigneeIds.length) ||
+          currentFilters.includeUnassigned === false ||
+          (currentFilters.syncFilter && currentFilters.syncFilter !== 'all')
+        ));
+        if(hasAdvancedFilters){
+          req('settings.update',{patch:{filters:{subjectQuery:'',statusIds:[],priorityIds:[],trackerIds:[],assigneeIds:[],includeUnassigned:true,syncFilter:'all'}}});
         }
         if(searchInput.value){ clearSearch(); }
         else { renderTickets(); }

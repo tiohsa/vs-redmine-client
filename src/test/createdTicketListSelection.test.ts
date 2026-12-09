@@ -184,6 +184,7 @@ suite("新規チケット作成後の一覧反映と自動選択", () => {
     const store = new DashboardStateStore();
     let tickets: Ticket[] = [];
     let totalCount = 0;
+    const inputs: IssuesListInput[] = [];
 
     const service = new DashboardTicketService({
       context: makeContext(store),
@@ -196,14 +197,21 @@ suite("新規チケット作成後の一覧反映と自動選択", () => {
       loadComments: async () => undefined,
       refreshUnsynced: () => undefined,
       listIssues: async (input) => {
-        assert.deepStrictEqual(input.issueIds, [77]);
-        return { tickets: [makeTicket(77, 9)], totalCount: 1, limit: input.limit, offset: 0 };
+        inputs.push(input);
+        if (input.issueIds) {
+          assert.deepStrictEqual(input.issueIds, [77]);
+          return { tickets: [makeTicket(77, 9)], totalCount: 1, limit: input.limit, offset: 0 };
+        }
+        return { tickets: [makeTicket(1, 2)], totalCount: 2, limit: input.limit, offset: 0 };
       },
     });
 
     await service.loadTickets(false, { ensureTicketIds: [77] });
+    assert.strictEqual(inputs.length, 2);
+    assert.strictEqual(inputs[0].projectId, undefined);
+    assert.deepStrictEqual(inputs[1].issueIds, [77]);
     assert.strictEqual(store.getState().selectedProject, undefined);
-    assert.deepStrictEqual(store.getState().tickets.map((t) => t.id), [77]);
+    assert.deepStrictEqual(store.getState().tickets.map((t) => t.id), [1, 77]);
     assert.strictEqual(store.getState().hasMoreTickets, false);
   });
 

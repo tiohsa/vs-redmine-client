@@ -222,4 +222,35 @@ suite("insertRedmineTicketFrontmatter command", () => {
       "This file already has non-Redmine frontmatter. Insert Redmine frontmatter manually to avoid overwriting existing metadata."
     );
   });
+
+  test("resolves relative start_date and due_date defaults when inserting frontmatter", async () => {
+    let capturedStartDate: string | undefined;
+    let capturedDueDate: string | undefined;
+
+    const deps = createMockDeps({
+      getTicketEditorDefaults: () => ({
+        subject: "",
+        description: "",
+        metadata: {
+          tracker: "Task",
+          priority: "Normal",
+          status: "New",
+          start_date: "0",
+          due_date: "+7",
+          children: [],
+        },
+      }),
+      buildFrontmatterContent: (input) => {
+        capturedStartDate = input.startDate;
+        capturedDueDate = input.dueDate;
+        return { status: "inserted", content: "" };
+      },
+    });
+
+    await insertRedmineTicketFrontmatter(deps);
+
+    assert.match(capturedStartDate ?? "", /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(capturedDueDate ?? "", /^\d{4}-\d{2}-\d{2}$/);
+    assert.notStrictEqual(capturedStartDate, capturedDueDate);
+  });
 });

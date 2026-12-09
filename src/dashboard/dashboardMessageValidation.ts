@@ -1,4 +1,4 @@
-import type { DashboardRequest } from "./dashboardProtocol";
+import type { DashboardQuickFilter, DashboardRequest } from "./dashboardProtocol";
 import { EDITOR_DEFAULT_FIELDS } from "../config/settings";
 import { isBoolean, isNonEmptyString, isNumber, isObject, isPositiveInt, isString } from "./dashboardValidationPrimitives";
 import { validateConnectionPatch, validateEditorPatch, validateGeneralPatch, validateSettingsPatch } from "./dashboardSettingsValidation";
@@ -18,6 +18,24 @@ const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((item) => typeof item === "string");
 const METADATA_PATCH_FIELDS = new Set(["tracker", "priority", "status", "due_date", "start_date", "assignee"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const QUICK_FILTERS = new Set<DashboardQuickFilter>(["mine", "open", "overdue", "high", "editing"]);
+
+const parseQuickFilters = (v: unknown): DashboardQuickFilter[] | undefined => {
+  if (!Array.isArray(v)) {
+    return undefined;
+  }
+  const parsed: DashboardQuickFilter[] = [];
+  for (const item of v) {
+    if (!isString(item) || !QUICK_FILTERS.has(item as DashboardQuickFilter)) {
+      return undefined;
+    }
+    const filter = item as DashboardQuickFilter;
+    if (!parsed.includes(filter)) {
+      parsed.push(filter);
+    }
+  }
+  return parsed;
+};
 
 const hasValidDateField = (
   value: Record<string, unknown>,
@@ -58,7 +76,17 @@ export const validateDashboardMessage = (raw: unknown): ValidationResult => {
   }
 
   switch (type) {
-    case "dashboard.ready":
+    case "dashboard.ready": {
+      if ("quickFilters" in raw && raw["quickFilters"] !== undefined) {
+        const quickFilters = parseQuickFilters(raw["quickFilters"]);
+        if (!quickFilters) {
+          return { ok: false, reason: "dashboard.ready: invalid quickFilters" };
+        }
+        return { ok: true, request: { type, requestId, quickFilters } };
+      }
+      return { ok: true, request: { type, requestId } };
+    }
+
     case "dashboard.refresh":
     case "dashboard.resetCache":
       return { ok: true, request: { type, requestId } };
@@ -102,7 +130,26 @@ export const validateDashboardMessage = (raw: unknown): ValidationResult => {
       if (!isBoolean(include)) {
         return { ok: false, reason: "project.toggleChildren: includeChildProjects must be a boolean" };
       }
-      return { ok: true, request: { type, requestId, includeChildProjects: include } };
+      if ("query" in raw && raw["query"] !== undefined && !isString(raw["query"])) {
+        return { ok: false, reason: "project.toggleChildren: query must be a string" };
+      }
+      return {
+        ok: true,
+        request: {
+          type,
+          requestId,
+          includeChildProjects: include,
+          ...(isString(raw["query"]) ? { query: raw["query"] } : {}),
+        },
+      };
+    }
+
+    case "tickets.setQuickFilters": {
+      const quickFilters = parseQuickFilters(raw["quickFilters"]);
+      if (!quickFilters) {
+        return { ok: false, reason: "tickets.setQuickFilters: invalid quickFilters" };
+      }
+      return { ok: true, request: { type, requestId, quickFilters } };
     }
 
     case "tickets.refresh":

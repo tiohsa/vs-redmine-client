@@ -1,8 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
-import { getDefaultProjectId, getEditorStorageDirectory } from "../config/settings";
-import { getProjectSelection, parseConfiguredProjectId, ProjectSelection } from "../config/projectSelection";
+import { getEditorStorageDirectory } from "../config/settings";
 import {
   getNewTicketDraftUri,
   registerNewTicketDraft,
@@ -14,7 +13,6 @@ import {
   findEmptySubjectPosition,
 } from "../views/ticketPreview";
 import { buildUniqueUntitledName, buildUniqueUntitledPath } from "../views/untitledPath";
-import { buildNewTicketDraftContent } from "../views/ticketDraftStore";
 import { TicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
 import {
   buildNewTicketDraftFilename,
@@ -42,14 +40,6 @@ const getEditorBasePath = (): string | undefined => {
 
 const buildNewTicketDraftText = (content: TicketEditorContent): string =>
   buildTicketEditorContent(content);
-
-const resolveProjectId = (selection: ProjectSelection): number | undefined => {
-  if (selection.id) {
-    return selection.id;
-  }
-
-  return parseConfiguredProjectId(getDefaultProjectId());
-};
 
 const isFileExistsOrOpen = (candidate: string): boolean => {
   const fsPath = vscode.Uri.file(candidate).fsPath;
@@ -144,13 +134,4 @@ export const openNewTicketDraft = async (input: {
   }
 
   return document.uri;
-};
-
-export const createTicketFromList = async (): Promise<void> => {
-  const selection = getProjectSelection();
-  const projectId = resolveProjectId(selection);
-  await openNewTicketDraft({
-    content: buildNewTicketDraftContent({ projectId }),
-    projectId,
-  });
 };

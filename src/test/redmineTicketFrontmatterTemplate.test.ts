@@ -150,4 +150,17 @@ Another body.`;
     assert.ok(result.content.includes("# Second Heading"));
     assert.ok(!result.content.includes("# Ticket subject"));
   });
+
+  test("10. Includes startDate and dueDate when provided", () => {
+    const result = buildRedmineTicketFrontmatterContent({
+      content: "Hello",
+      projectId: 123,
+      startDate: "2026-12-09",
+      dueDate: "2026-12-16",
+    });
+
+    assert.strictEqual(result.status, "inserted");
+    assert.ok(result.content.includes("  start_date: 2026-12-09"));
+    assert.ok(result.content.includes("  due_date:   2026-12-16"));
+  });
 });

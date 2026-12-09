@@ -47,6 +47,7 @@ export const buildSettingsDashboardViewModel = (
       tracker: defaults.metadata.tracker,
       priority: defaults.metadata.priority,
       status: defaults.metadata.status,
+      start_date: defaults.metadata.start_date ?? "",
       due_date: defaults.metadata.due_date,
     };
   })(),
