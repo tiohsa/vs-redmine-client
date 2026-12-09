@@ -222,7 +222,8 @@ suite("Dashboard バリデーション拡張", () => {
       ["tracker", "  Bug  ", "Bug"],
       ["priority", " Normal ", "Normal"],
       ["status", " New ", "New"],
-      ["due_date", " 2026-09-30 ", "2026-09-30"],
+      ["start_date", " 0 ", "0"],
+      ["due_date", " +7 ", "+7"],
       ["description", "  first line\nsecond line  ", "  first line\nsecond line  "],
     ] as const;
 
