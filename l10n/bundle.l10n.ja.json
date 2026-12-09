@@ -543,8 +543,6 @@
     "Date must be in YYYY-MM-DD format.": "日付は YYYY-MM-DD 形式で入力してください。",
     "Refreshing…": "更新中…",
     "Dashboard refreshed.": "ダッシュボードを更新しました。",
-    "Enter new ticket subject": "新規チケットの件名を入力",
-    "Describe the ticket details here.": "ここにチケットの詳細を記述してください。",
     "Ticket #{0} created.": "チケット #{0} を作成しました。",
     "Open a Redmine editor or select a ticket in Dashboard.": "Redmine エディターを開くか、Dashboard でチケットを選択してください。",
     "This editor belongs to another Redmine connection.": "このエディターは別の Redmine 接続先に属しています。",

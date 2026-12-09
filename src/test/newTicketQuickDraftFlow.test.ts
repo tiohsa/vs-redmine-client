@@ -3,7 +3,9 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
+import { DashboardStateStore } from "../dashboard/DashboardStateStore";
 import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
+import { DashboardDraftService, resolveQuickDraftPriority } from "../dashboard/services/DashboardDraftService";
 import { buildDraftTicketDashboardNodes, extractNewTicketDraftSubject } from "../dashboard/viewModels/ticketDashboardViewModel";
 import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
 import { runWithConnectionScope } from "../redmine/client";
@@ -19,6 +21,12 @@ import {
   initializeOfflineSyncStore,
 } from "../views/offlineSyncStore";
 import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+import {
+  getTicketEditorDefaults,
+  resetTicketEditorDefaults,
+  setTicketEditorDefaults,
+} from "../views/ticketEditorDefaultsStore";
+import { removeTicketEditorByUri } from "../views/ticketEditorRegistry";
 import { findSubjectTextRange } from "../views/ticketPreview";
 import { renameSyncedNewTicketFileIfEligible } from "../views/ticketSync/ticketEditorRewrite";
 import { createTestMemento } from "./helpers/vscodeMemento";
@@ -250,6 +258,86 @@ suite("New ticket quick draft flow & filename round-trip", () => {
       assert.strictEqual(fs.existsSync(collisionDraftPath), true);
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test("resolveQuickDraftPriority はデフォルト未設定時に Normal を優先し設定値や一覧欠落時は適切にフォールバックする", () => {
+    const standardPriorities = [{ name: "Low" }, { name: "Normal" }, { name: "High" }];
+
+    assert.strictEqual(resolveQuickDraftPriority("", standardPriorities), "Normal");
+    assert.strictEqual(resolveQuickDraftPriority(undefined, standardPriorities), "Normal");
+    assert.strictEqual(resolveQuickDraftPriority("High", standardPriorities), "High");
+    assert.strictEqual(resolveQuickDraftPriority("   ", standardPriorities), "Normal");
+    assert.strictEqual(
+      resolveQuickDraftPriority("", [{ name: "Low" }, { name: "normal" }, { name: "High" }]),
+      "normal",
+    );
+    assert.strictEqual(
+      resolveQuickDraftPriority("", [{ name: "Low" }, { name: "High" }]),
+      "Low",
+    );
+    assert.strictEqual(resolveQuickDraftPriority("", []), "");
+  });
+
+  test("createQuickNewTicketDraft はデフォルト未設定時に件名・詳細のプレースホルダを挿入せず空で開く", async () => {
+    const previousDefaults = getTicketEditorDefaults();
+    resetTicketEditorDefaults();
+    let createdUri: vscode.Uri | undefined;
+    try {
+      await runWithConnectionScope(SCOPE, async () => {
+        const errors: string[] = [];
+        let draftCreatedCount = 0;
+        const store = new DashboardStateStore();
+        store.update({
+          metadataOptions: {
+            trackers: [{ id: 1, name: "Bug" }],
+            priorities: [{ id: 2, name: "Normal" }],
+            statuses: [{ id: 1, name: "New", isClosed: false }],
+          },
+        });
+        const service = new DashboardDraftService({
+          context: {
+            store,
+            notifyError: (_requestId, message) => {
+              errors.push(message);
+            },
+          },
+          onDraftCreated: () => {
+            draftCreatedCount += 1;
+          },
+          syncDraft: async () => undefined,
+        });
+
+        await service.createQuickNewTicketDraft("req-empty-draft");
+
+        assert.deepStrictEqual(errors, []);
+        assert.strictEqual(draftCreatedCount, 1);
+        const editor = vscode.window.activeTextEditor;
+        assert.ok(editor, "新規ドラフトエディタが開かれていること");
+        createdUri = editor.document.uri;
+
+        const text = editor.document.getText();
+        assert.match(text, /^mode: ticket-create$/m);
+        const parsed = parseTicketEditorContent(text, {
+          allowEmptyStatus: true,
+          allowMissingSubject: true,
+        });
+        assert.strictEqual(parsed.subject, "");
+        assert.strictEqual(parsed.description, "");
+
+        const lineText = editor.document.lineAt(editor.selection.active.line).text;
+        assert.strictEqual(lineText, "# ");
+        assert.strictEqual(editor.selection.active.character, 2);
+      });
+    } finally {
+      if (createdUri) {
+        removeTicketEditorByUri(createdUri);
+      }
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      if (createdUri?.scheme === "file" && fs.existsSync(createdUri.fsPath)) {
+        fs.unlinkSync(createdUri.fsPath);
+      }
+      setTicketEditorDefaults(previousDefaults);
     }
   });
 });
