@@ -8,6 +8,7 @@ export const EDITOR_DEFAULT_COMMANDS = {
   tracker: "redmine-client.configureEditorDefaultTracker",
   priority: "redmine-client.configureEditorDefaultPriority",
   status: "redmine-client.configureEditorDefaultStatus",
+  startDate: "redmine-client.configureEditorDefaultStartDate",
   dueDate: "redmine-client.configureEditorDefaultDueDate",
   reset: "redmine-client.resetEditorDefaults",
 } as const;

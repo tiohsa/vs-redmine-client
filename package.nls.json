@@ -21,6 +21,7 @@
   "command.configureEditorDefaultTracker.title": "Redmine: Configure Editor Default Tracker",
   "command.configureEditorDefaultPriority.title": "Redmine: Configure Editor Default Priority",
   "command.configureEditorDefaultStatus.title": "Redmine: Configure Editor Default Status",
+  "command.configureEditorDefaultStartDate.title": "Redmine: Configure Editor Default Start Date",
   "command.configureEditorDefaultDueDate.title": "Redmine: Configure Editor Default Due Date",
   "command.resetEditorDefaults.title": "Redmine: Reset Editor Defaults",
   "command.createTicket.title": "Redmine: Create Ticket from Editor",

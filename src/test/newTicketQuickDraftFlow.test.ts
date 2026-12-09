@@ -25,7 +25,10 @@ import {
   getTicketEditorDefaults,
   resetTicketEditorDefaults,
   setTicketEditorDefaults,
+  updateTicketEditorDefaultField,
 } from "../views/ticketEditorDefaultsStore";
+import { resolveRelativeDateDefault } from "../views/relativeDateDefault";
+import { TicketCodeLensProvider, parseTicketFrontmatterForCodeLens } from "../views/ticketCodeLensProvider";
 import { removeTicketEditorByUri } from "../views/ticketEditorRegistry";
 import { findSubjectTextRange } from "../views/ticketPreview";
 import { renameSyncedNewTicketFileIfEligible } from "../views/ticketSync/ticketEditorRewrite";
@@ -330,6 +333,69 @@ suite("New ticket quick draft flow & filename round-trip", () => {
         assert.strictEqual(editor.selection.active.character, 2);
       });
     } finally {
+      if (createdUri) {
+        removeTicketEditorByUri(createdUri);
+      }
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      if (createdUri?.scheme === "file" && fs.existsSync(createdUri.fsPath)) {
+        fs.unlinkSync(createdUri.fsPath);
+      }
+      setTicketEditorDefaults(previousDefaults);
+    }
+  });
+
+  test("createQuickNewTicketDraft は相対日数の開始日・期日デフォルトを解決し CodeLens に反映する", async () => {
+    const previousDefaults = getTicketEditorDefaults();
+    resetTicketEditorDefaults();
+    updateTicketEditorDefaultField("start_date", "0");
+    updateTicketEditorDefaultField("due_date", "+7");
+    const expectedStartDate = resolveRelativeDateDefault("0");
+    const expectedDueDate = resolveRelativeDateDefault("+7");
+    let createdUri: vscode.Uri | undefined;
+    const provider = new TicketCodeLensProvider();
+    try {
+      await runWithConnectionScope(SCOPE, async () => {
+        const errors: string[] = [];
+        const store = new DashboardStateStore();
+        store.update({
+          metadataOptions: {
+            trackers: [{ id: 1, name: "Bug" }],
+            priorities: [{ id: 2, name: "Normal" }],
+            statuses: [{ id: 1, name: "New", isClosed: false }],
+          },
+        });
+        const service = new DashboardDraftService({
+          context: {
+            store,
+            notifyError: (_requestId, message) => {
+              errors.push(message);
+            },
+          },
+          onDraftCreated: () => undefined,
+          syncDraft: async () => undefined,
+        });
+
+        await service.createQuickNewTicketDraft("req-relative-date-draft");
+
+        assert.deepStrictEqual(errors, []);
+        const editor = vscode.window.activeTextEditor;
+        assert.ok(editor, "新規ドラフトエディタが開かれていること");
+        createdUri = editor.document.uri;
+
+        const text = editor.document.getText();
+        const parsed = parseTicketFrontmatterForCodeLens(text);
+        assert.ok(parsed);
+        assert.strictEqual(parsed.fields.startDate, expectedStartDate);
+        assert.strictEqual(parsed.fields.dueDate, expectedDueDate);
+
+        const lenses = provider.provideCodeLenses(editor.document);
+        const startLens = lenses.find((lens) => lens.command?.arguments?.[1] === "startDate");
+        const dueLens = lenses.find((lens) => lens.command?.arguments?.[1] === "dueDate");
+        assert.ok(startLens?.command?.title.includes(expectedStartDate));
+        assert.ok(dueLens?.command?.title.includes(expectedDueDate));
+      });
+    } finally {
+      provider.dispose();
       if (createdUri) {
         removeTicketEditorByUri(createdUri);
       }

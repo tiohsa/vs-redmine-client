@@ -4,6 +4,7 @@ import {
   updateTicketEditorDefaultField,
 } from "../views/ticketEditorDefaultsStore";
 import { buildNewChildTicketDraftContent, buildNewTicketDraftContent } from "../views/ticketDraftStore";
+import { resolveRelativeDateDefault } from "../views/relativeDateDefault";
 
 suite("Ticket editor defaults application", () => {
   teardown(() => {
@@ -16,7 +17,11 @@ suite("Ticket editor defaults application", () => {
     updateTicketEditorDefaultField("tracker", "Task");
     updateTicketEditorDefaultField("priority", "High");
     updateTicketEditorDefaultField("status", "New");
-    updateTicketEditorDefaultField("due_date", "2025-01-01");
+    updateTicketEditorDefaultField("start_date", "0");
+    updateTicketEditorDefaultField("due_date", "+7");
+
+    const expectedStartDate = resolveRelativeDateDefault("0");
+    const expectedDueDate = resolveRelativeDateDefault("+7");
 
     const content = buildNewTicketDraftContent();
     assert.deepStrictEqual(content, {
@@ -26,8 +31,8 @@ suite("Ticket editor defaults application", () => {
         tracker: "Task",
         priority: "High",
         status: "New",
-        start_date: "",
-        due_date: "2025-01-01",
+        start_date: expectedStartDate,
+        due_date: expectedDueDate,
         children: [],
       },
       controlFields: {

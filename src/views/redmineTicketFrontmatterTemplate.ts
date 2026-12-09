@@ -27,6 +27,8 @@ export const buildRedmineTicketFrontmatterContent = (input: {
   tracker?: string;
   priority?: string;
   status?: string;
+  startDate?: string;
+  dueDate?: string;
 }): InsertFrontmatterResult => {
   const lines = input.content.split(/\r?\n/);
   const firstLine = lines[0]?.trim();
@@ -70,6 +72,8 @@ export const buildRedmineTicketFrontmatterContent = (input: {
   const tracker = input.tracker ?? "Task";
   const priority = input.priority ?? "Normal";
   const status = input.status ?? "New";
+  const startDateLine = input.startDate ? `  start_date: ${input.startDate}` : "  start_date:";
+  const dueDateLine = input.dueDate ? `  due_date:   ${input.dueDate}` : "  due_date:";
 
   const newFrontmatter = `---
 mode: new-ticket
@@ -80,8 +84,8 @@ issue:
   status:    ${status}
   assignee:
   assignee_id:
-  start_date:
-  due_date:
+${startDateLine}
+${dueDateLine}
 ---`;
 
   // 本文中の最初のH1見出しの有無を調べる

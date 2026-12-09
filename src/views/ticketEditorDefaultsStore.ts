@@ -40,6 +40,8 @@ const setMetadataValue = (
       return { ...metadata, priority: value };
     case "status":
       return { ...metadata, status: value };
+    case "start_date":
+      return { ...metadata, start_date: value };
     case "due_date":
       return { ...metadata, due_date: value };
     default:
@@ -75,6 +77,7 @@ export const updateTicketEditorDefaultField = (
     case "tracker":
     case "priority":
     case "status":
+    case "start_date":
     case "due_date":
       next = {
         ...current,
@@ -104,6 +107,7 @@ export const resetTicketEditorDefaultFields = (
       case "tracker":
       case "priority":
       case "status":
+      case "start_date":
       case "due_date":
         next = { ...next, metadata: setMetadataValue(next.metadata, field, "") };
         break;

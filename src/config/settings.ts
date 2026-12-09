@@ -65,6 +65,7 @@ export const EDITOR_DEFAULT_FIELDS = [
   "tracker",
   "priority",
   "status",
+  "start_date",
   "due_date",
 ] as const;
 

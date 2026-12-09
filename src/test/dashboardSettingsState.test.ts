@@ -106,6 +106,7 @@ suite("dashboardSettingsState — 初期設定状態", () => {
     assert.strictEqual(typeof vm.editorStorageDirectory, "string");
     assert.strictEqual(typeof vm.editorDefaults.subject, "string");
     assert.strictEqual(typeof vm.editorDefaults.description, "string");
+    assert.strictEqual(typeof vm.editorDefaults.start_date, "string");
     assert.strictEqual(typeof vm.editorDefaults.due_date, "string");
   });
 

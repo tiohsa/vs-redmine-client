@@ -21,6 +21,7 @@
   "command.configureEditorDefaultTracker.title": "Redmine: エディタデフォルトトラッカーを設定",
   "command.configureEditorDefaultPriority.title": "Redmine: エディタデフォルト優先度を設定",
   "command.configureEditorDefaultStatus.title": "Redmine: エディタデフォルトステータスを設定",
+  "command.configureEditorDefaultStartDate.title": "Redmine: エディタデフォルト開始日を設定",
   "command.configureEditorDefaultDueDate.title": "Redmine: エディタデフォルト期日を設定",
   "command.resetEditorDefaults.title": "Redmine: エディタデフォルトをリセット",
   "command.createTicket.title": "Redmine: エディタからチケットを作成",

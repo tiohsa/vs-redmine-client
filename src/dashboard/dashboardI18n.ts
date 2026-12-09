@@ -191,6 +191,7 @@ export interface DashboardStrings {
   defaultTrackerLabel: string;
   defaultPriorityLabel: string;
   defaultStatusLabel: string;
+  defaultStartDateLabel: string;
   defaultDueDateLabel: string;
   resetEditorDefaults: string;
   sectionTicketFilter: string;
@@ -432,6 +433,7 @@ export const buildDashboardStrings = (): DashboardStrings => ({
   defaultTrackerLabel: vscode.l10n.t("Default tracker"),
   defaultPriorityLabel: vscode.l10n.t("Default priority"),
   defaultStatusLabel: vscode.l10n.t("Default status"),
+  defaultStartDateLabel: vscode.l10n.t("Default start date"),
   defaultDueDateLabel: vscode.l10n.t("Default due date"),
   resetEditorDefaults: vscode.l10n.t("Reset editor defaults"),
   sectionTicketFilter: vscode.l10n.t("Ticket filters"),

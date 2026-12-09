@@ -16,6 +16,7 @@ const DEFAULT_FIELD_LABELS: Record<EditorDefaultField, string> = {
   tracker: "Tracker",
   priority: "Priority",
   status: "Status",
+  start_date: "Start date",
   due_date: "Due date",
 };
 
@@ -32,13 +33,20 @@ const getFieldValue = (field: EditorDefaultField): string => {
       return defaults.metadata.priority;
     case "status":
       return defaults.metadata.status;
+    case "start_date":
+      return defaults.metadata.start_date ?? "";
     case "due_date":
       return defaults.metadata.due_date;
   }
 };
 
 const getFieldPrompt = (field: EditorDefaultField): string =>
-  vscode.l10n.t("Enter default {0} (leave blank for none)", DEFAULT_FIELD_LABELS[field].toLowerCase());
+  field === "start_date" || field === "due_date"
+    ? vscode.l10n.t(
+        "Enter default {0} as relative day offset (e.g. 0, +7; leave blank for none)",
+        DEFAULT_FIELD_LABELS[field].toLowerCase(),
+      )
+    : vscode.l10n.t("Enter default {0} (leave blank for none)", DEFAULT_FIELD_LABELS[field].toLowerCase());
 
 export const configureEditorDefaultField = async (
   field: EditorDefaultField,
@@ -71,6 +79,7 @@ export const resetEditorDefaults = async (): Promise<void> => {
       "tracker",
       "priority",
       "status",
+      "start_date",
       "due_date",
     ] as EditorDefaultField[]
   ).map((field) => ({

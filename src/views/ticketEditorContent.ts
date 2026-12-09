@@ -1,5 +1,6 @@
 import { IssueMetadata } from "./ticketMetadataTypes";
 import { TicketEditorDefaults } from "./ticketEditorTypes";
+import { resolveDefaultDateMetadata } from "./relativeDateDefault";
 import {
   parseIssueMetadataYaml,
   serializeIssueMetadataYaml,
@@ -241,10 +242,10 @@ export const applyTicketEditorDefaults = (
 ): TicketEditorContent => ({
   subject: defaults.subject,
   description: defaults.description,
-  metadata: {
+  metadata: resolveDefaultDateMetadata({
     ...defaults.metadata,
     children: defaults.metadata.children
       ? [...defaults.metadata.children]
       : defaults.metadata.children,
-  },
+  }),
 });

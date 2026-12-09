@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { getProjectSelection, parseConfiguredProjectId } from "../config/projectSelection";
 import { getDefaultProjectId } from "../config/settings";
 import { getTicketEditorDefaults } from "../views/ticketEditorDefaultsStore";
+import { resolveRelativeDateDefault } from "../views/relativeDateDefault";
 import { buildRedmineTicketFrontmatterContent } from "../views/redmineTicketFrontmatterTemplate";
 import { applyEditorContent } from "../views/ticketPreview";
 import { showError, showSuccess, showWarning } from "../utils/notifications";
@@ -78,6 +79,8 @@ export const insertRedmineTicketFrontmatter = async (
   const tracker = (defaults.metadata.tracker && defaults.metadata.tracker.trim()) || "Task";
   const priority = (defaults.metadata.priority && defaults.metadata.priority.trim()) || "Normal";
   const status = (defaults.metadata.status && defaults.metadata.status.trim()) || "New";
+  const startDate = resolveRelativeDateDefault(defaults.metadata.start_date);
+  const dueDate = resolveRelativeDateDefault(defaults.metadata.due_date);
 
   const content = editor.document.getText();
   const result = deps.buildFrontmatterContent({
@@ -86,6 +89,8 @@ export const insertRedmineTicketFrontmatter = async (
     tracker,
     priority,
     status,
+    ...(startDate ? { startDate } : {}),
+    ...(dueDate ? { dueDate } : {}),
   });
 
   if (result.status === "blocked") {

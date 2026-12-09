@@ -189,6 +189,7 @@ export interface DashboardTicketSettingsViewModel {
     tracker: string;
     priority: string;
     status: string;
+    start_date: string;
     due_date: string;
   };
   apiKeyStatus: "set" | "notSet";

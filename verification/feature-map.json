@@ -203,12 +203,14 @@
         "redmine-client.configureEditorDefaultTracker",
         "redmine-client.configureEditorDefaultPriority",
         "redmine-client.configureEditorDefaultStatus",
+        "redmine-client.configureEditorDefaultStartDate",
         "redmine-client.configureEditorDefaultDueDate",
         "redmine-client.resetEditorDefaults"
       ],
       "selectors": [
         "#tab-settings",
         "#set-editor-subject",
+        "#set-editor-start-date",
         "#reset-editor-defaults-btn"
       ],
       "invariants": [
@@ -339,6 +341,12 @@
     {
       "id": "redmine-client.configureEditorDefaultStatus",
       "label": "%command.configureEditorDefaultStatus.title%",
+      "navigation": "Command Palette",
+      "shortcuts": []
+    },
+    {
+      "id": "redmine-client.configureEditorDefaultStartDate",
+      "label": "%command.configureEditorDefaultStartDate.title%",
       "navigation": "Command Palette",
       "shortcuts": []
     },

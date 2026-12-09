@@ -124,6 +124,10 @@
         "title": "%command.configureEditorDefaultStatus.title%"
       },
       {
+        "command": "redmine-client.configureEditorDefaultStartDate",
+        "title": "%command.configureEditorDefaultStartDate.title%"
+      },
+      {
         "command": "redmine-client.configureEditorDefaultDueDate",
         "title": "%command.configureEditorDefaultDueDate.title%"
       },

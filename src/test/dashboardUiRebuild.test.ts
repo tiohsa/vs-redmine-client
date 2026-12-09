@@ -204,4 +204,11 @@ suite("Dashboard の表示と操作", () => {
     assert.ok(dashboardWebviewScript.includes("#NEW"));
     assert.ok(!dashboardWebviewScript.includes("ticket-progress"));
   });
+
+  test("Settings タブの Editor Defaults に開始日・期日の相対日数テキスト入力とリセット対象を備える", () => {
+    assert.ok(dashboardWebviewScript.includes('id="set-editor-start-date" type="text"'));
+    assert.ok(dashboardWebviewScript.includes('data-editor-default="start_date"'));
+    assert.ok(dashboardWebviewScript.includes('id="set-editor-due-date" type="text"'));
+    assert.ok(dashboardWebviewScript.includes("fields:['subject','description','tracker','priority','status','start_date','due_date']"));
+  });
 });

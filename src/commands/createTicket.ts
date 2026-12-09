@@ -6,6 +6,7 @@ import { showError, showInfo, showWarning } from "../utils/notifications";
 import { getCurrentConnectionScope } from "../config/connectionScope";
 import { createTicketSyncService, type TicketSyncService } from "../app/ticketSync";
 import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { resolveDefaultDateMetadata } from "../views/relativeDateDefault";
 import { getTicketEditorDefaults } from "../views/ticketEditorDefaultsStore";
 import { applyEditorContent } from "../views/ticketPreview";
 import type { IssueAttachmentSource } from "../app/ticketSync/syncOperationTypes";
@@ -90,7 +91,7 @@ export const createTicketFromEditor = async (
   const formattedContent = buildTicketEditorContent({
     subject,
     description,
-    metadata: editorDefaults.metadata,
+    metadata: resolveDefaultDateMetadata(editorDefaults.metadata),
     controlFields: {
       mode: "new-ticket",
       issue_id: null,

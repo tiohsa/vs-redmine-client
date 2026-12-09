@@ -1867,6 +1867,15 @@ async function main() {
       host: value => { state.settings.editorDefaults[field] = value; },
       payload: value => ({ field, value }),
     })),
+    ...[
+      ['start_date', 'set-editor-start-date'],
+      ['due_date', 'set-editor-due-date'],
+    ].map(([field, id]) => ({
+      id, type: 'settings.updateEditorDefault', initial: '',
+      values: ['0', '+7', '-1'],
+      host: value => { state.settings.editorDefaults[field] = value; },
+      payload: value => ({ field, value }),
+    })),
   ];
   const formBaseUrl = 'https://settings-form.example.com';
   const editSetting = async (entry, value) => {
