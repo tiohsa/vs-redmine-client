@@ -146,10 +146,66 @@ suite("Dashboard キャッシュ再取得の中断", () => {
         if (rejects) { trackers.reject(new Error("old connection offline")); }
         else { trackers.resolve(options); }
         await reset;
-        assert.deepStrictEqual(f.store.getState(), current);
-        assert.strictEqual(f.controller["dataService"].hasMetadataOptions, false);
-        f.assertCanceled();
-      } finally { f.controller.dispose(); }
-    });
-  }
+      assert.deepStrictEqual(f.store.getState(), current);
+      assert.strictEqual(f.controller["dataService"].hasMetadataOptions, false);
+      f.assertCanceled();
+    } finally { f.controller.dispose(); }
+  });
+}
+
+  test("loadAll はプロジェクト一覧取得後にチケットを取得し defaultProjectId 識別子を解決する", async () => {
+    const f = fixture();
+    const order: string[] = [];
+    let projects: Array<{ id: number; name: string; identifier: string; level: number }> = [];
+    f.controller["projectService"].loadProjects = async () => {
+      await Promise.resolve();
+      projects = [{ id: 9, name: "Alpha", identifier: "alpha", level: 0 }];
+      order.push("projects");
+    };
+    f.controller["projectService"].getResolvedProject = () => {
+      const found = projects.find((p) => p.identifier === "alpha");
+      return found ? { id: found.id, name: found.name } : undefined;
+    };
+    f.service["deps"].listIssues = async (input) => {
+      order.push(`tickets:${input.projectId}`);
+      return {
+        tickets: input.projectId === 9 ? [{ id: 90, projectId: 9, subject: "Alpha Ticket" }] : [],
+        totalCount: input.projectId === 9 ? 1 : 0,
+        offset: 0,
+        limit: input.limit,
+      };
+    };
+    try {
+      await f.controller["dataService"].loadAll();
+      assert.strictEqual(order[0], "projects");
+      assert.ok(order.includes("tickets:9"));
+      assert.strictEqual(f.store.getState().selectedProject?.id, 9);
+      assert.deepStrictEqual(f.store.getState().tickets.map((ticket) => ticket.id), [90]);
+    } finally { f.controller.dispose(); }
+  });
+
+  test("high クイックフィルター有効時の resetCache はメタデータ成功後のチケット失敗を握りつぶさずロールバックする", async () => {
+    const f = fixture();
+    f.hooks.listIssuePriorities = async () => [{ id: 4, name: "High" }];
+    try {
+      f.service.setQuickFilters(["high"]);
+      await f.service.loadTickets();
+      const before = structuredClone(f.store.getState());
+      let failTickets = true;
+      f.service["deps"].listIssues = async () => {
+        if (failTickets) {
+          throw new Error("tickets offline");
+        }
+        return { tickets: [{ id: 10, projectId: 1, subject: "High" }], totalCount: 1, offset: 0, limit: 50 };
+      };
+      f.events.length = 0;
+      await f.controller.handle({ type: "dashboard.resetCache", requestId: "reset-high" });
+      failTickets = false;
+      assert.deepStrictEqual(f.events, [
+        { type: "started", requestId: "reset-high" },
+        { type: "error", requestId: "reset-high" },
+      ]);
+      assert.deepStrictEqual(f.store.getState().tickets, before.tickets);
+    } finally { f.controller.dispose(); }
+  });
 });

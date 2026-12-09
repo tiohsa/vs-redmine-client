@@ -75,4 +75,13 @@ suite("Open Editors sync — package.json contributions", () => {
     assert.ok(entry, "redmine-client.syncAllOpenEditors command must be declared");
     assert.strictEqual(entry?.icon, "$(cloud-upload)");
   });
+
+  test("syncOpenEditor and referenceExample are hidden from commandPalette", () => {
+    const menus = getMenus(loadPackageJson());
+    const palette = menus.commandPalette ?? [];
+    const syncEntry = palette.find((e) => e.command === "redmine-client.syncOpenEditor");
+    const refEntry = palette.find((e) => e.command === "redmine-client.referenceExample");
+    assert.strictEqual(syncEntry?.when, "false");
+    assert.strictEqual(refEntry?.when, "false");
+  });
 });

@@ -3,7 +3,6 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { createTicketSyncService } from "../../app/ticketSync";
-import { createTicketFromEditor } from "../../commands/createTicket";
 import { createTicketFromMarkdownHeader } from "../../commands/createTicketFromMarkdownHeader";
 import { syncEditorToRedmine } from "../../commands/syncToRedmine";
 import { resolveEditorBaseDir } from "../../utils/editorBaseDir";
@@ -300,27 +299,4 @@ liveTest("LIVE-W05", "実Markdown文書の相対画像をRedmineへ同期する"
   });
   assert.deepStrictEqual(issue.attachments.map((attachment) => attachment.filename), [filename]);
   assert.ok(issue.description.includes(`![diagram](${filename})`));
-});
-
-liveTest("LIVE-W06", "Markdownからの直接作成でMermaidをRedmine用の形式に変換する", async (live) => {
-  const previous = getTicketEditorDefaults();
-  try {
-    setTicketEditorDefaults({ ...previous, metadata: live.metadata });
-    const subject = "LIVE-W06 Mermaid conversion";
-    const editor = await openMarkdownEditor(live, "workflow-mermaid.md",
-      ["```mermaid", "graph LR", "  A --> B", "```"].join("\n"));
-    await createTicketFromEditor({
-      getActiveEditor: () => editor,
-      promptSubject: async () => subject,
-      promptAttachments: async () => [],
-      getDefaultProjectId: () => String(live.projectId),
-    });
-    const issueId = parseTicketEditorContent(editor.document.getText()).controlFields?.issue_id;
-    assert.ok(issueId);
-    const { ticket } = await live.readIssue(issueId);
-    assert.strictEqual(ticket.subject, subject);
-    assert.match(lf(ticket.description) ?? "", /\{\{mermaid\ngraph LR\n\s+A --> B\n\}\}/);
-  } finally {
-    setTicketEditorDefaults(previous);
-  }
 });

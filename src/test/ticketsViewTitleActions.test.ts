@@ -18,10 +18,9 @@ const findViewTitleEntry = (commandId: string): MenuItem | undefined =>
   getViewTitleMenuItems().find((item) => item.command === commandId);
 
 suite("Tickets view title actions", () => {
-  test("createTicketFromList command still exists in Command Palette", () => {
+  test("createTicketFromList command is absent from contributes.commands (removed)", () => {
     const addCommand = findCommand("redmine-client.createTicketFromList");
-    assert.ok(addCommand, "redmine-client.createTicketFromList command must exist");
-    assert.strictEqual(resolveNls(addCommand?.title ?? "", nls), "Redmine: New Ticket");
+    assert.ok(!addCommand, "redmine-client.createTicketFromList command must be removed");
   });
 
   test("createTicketFromList has no view/title entry (legacy view removed)", () => {
@@ -42,7 +41,7 @@ suite("Tickets view title actions", () => {
   });
 
   test("declares ticket commands with icons", () => {
-    const addCommand = findCommand("redmine-client.createTicketFromList");
+    const addCommand = findCommand("redmine-client.createTicketFromDashboard");
     const refreshCommand = findCommand("redmine-client.refreshTickets");
     assert.ok(addCommand?.title, "add ticket command must include a title");
     assert.ok(refreshCommand?.title, "refresh tickets command must include a title");
@@ -51,7 +50,7 @@ suite("Tickets view title actions", () => {
   });
 
   test("uses new-file icon for ticket add action", () => {
-    const addCommand = findCommand("redmine-client.createTicketFromList");
+    const addCommand = findCommand("redmine-client.createTicketFromDashboard");
     assert.ok(addCommand, "add ticket command must exist");
     assert.strictEqual(addCommand?.icon, "$(add)");
   });

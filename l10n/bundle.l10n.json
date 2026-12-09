@@ -530,5 +530,8 @@
     "Discard this local draft? This cannot be undone.": "Discard this local draft? This cannot be undone.",
     "The selected draft changed. Refresh the list and try again.": "The selected draft changed. Refresh the list and try again.",
     "Only local ticket and comment drafts can be discarded here.": "Only local ticket and comment drafts can be discarded here.",
-    "Resolve editor changes or pending sync for this item before discarding its draft.": "Resolve editor changes or pending sync for this item before discarding its draft."
+    "Resolve editor changes or pending sync for this item before discarding its draft.": "Resolve editor changes or pending sync for this item before discarding its draft.",
+    "Configure editor defaults": "Configure editor defaults",
+    "Select a field to configure or reset": "Select a field to configure or reset",
+    "(not set)": "(not set)"
 }

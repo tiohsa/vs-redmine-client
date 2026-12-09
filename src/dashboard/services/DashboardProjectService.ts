@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { clearProjectSelection, getProjectSelection, setAllProjectsSelection, setProjectSelection } from "../../config/projectSelection";
-import { getDefaultProjectId } from "../../config/settings";
+import { getDefaultProjectId, resolveConfigurationTarget } from "../../config/settings";
 import { listProjects } from "../../redmine/projects";
 import { resolveCurrentProject, type ResolvedProject } from "../resolveProject";
 import type { DashboardProjectNode } from "../dashboardProtocol";
@@ -102,9 +102,8 @@ export class DashboardProjectService {
   }
 
   async toggleIncludeChildren(include: boolean): Promise<void> {
-    await vscode.workspace
-      .getConfiguration("redmine-client")
-      .update("includeChildProjects", include, vscode.ConfigurationTarget.Global);
+    const config = vscode.workspace.getConfiguration("redmine-client");
+    await config.update("includeChildProjects", include, resolveConfigurationTarget(config, "includeChildProjects"));
     await this.deps.loadTickets();
   }
 

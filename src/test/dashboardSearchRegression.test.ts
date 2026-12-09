@@ -228,7 +228,7 @@ suite("Dashboard 検索の状態保持", () => {
       newPage.resolve(page([2], 2, 1));
       await newLoad;
       assert.strictEqual(store.getState().loading.moreTickets, false);
-      assert.deepStrictEqual(store.getState().tickets.map(ticket => ticket.id), [1, 2]);
+      assert.deepStrictEqual(store.getState().tickets.map(ticket => ticket.id), [2, 1]);
     } finally { controller.dispose(); }
   });
 });

@@ -376,4 +376,20 @@ suite("SettingsController", () => {
     const ctrl2 = new SettingsController(makeStore());
     assert.strictEqual(ctrl2.getSettings().filters.subjectQuery, "");
   });
+
+  test("updateGeneral: workspaceValue がある場合は Workspace ターゲットを更新する", async () => {
+    const config = vscode.workspace.getConfiguration("redmine-client");
+    if ((vscode.workspace.workspaceFolders?.length ?? 0) === 0) {
+      return;
+    }
+    const prevWorkspace = config.inspect<boolean>("includeChildProjects")?.workspaceValue;
+    try {
+      await config.update("includeChildProjects", false, vscode.ConfigurationTarget.Workspace);
+      await new SettingsController(makeStore()).updateGeneral({ includeChildProjects: true });
+      assert.strictEqual(config.inspect<boolean>("includeChildProjects")?.workspaceValue, true);
+      assert.strictEqual(config.get<boolean>("includeChildProjects"), true);
+    } finally {
+      await config.update("includeChildProjects", prevWorkspace, vscode.ConfigurationTarget.Workspace);
+    }
+  });
 });

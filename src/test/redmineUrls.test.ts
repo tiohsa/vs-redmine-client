@@ -23,6 +23,17 @@ suite("Redmine URL builders", () => {
     assert.strictEqual(result, "https://example.com/redmine/issues.json?limit=50");
   });
 
+  test("appends repeated array query parameters for structured Redmine filters", () => {
+    const result = buildUrl("https://example.com", "/issues.json", {
+      set_filter: 1,
+      "f[]": ["status_id", "priority_id"],
+      "v[priority_id][]": [3, 4],
+    });
+    const parsed = new URL(result);
+    assert.deepStrictEqual(parsed.searchParams.getAll("f[]"), ["status_id", "priority_id"]);
+    assert.deepStrictEqual(parsed.searchParams.getAll("v[priority_id][]"), ["3", "4"]);
+  });
+
   test("builds comment URL with anchor", () => {
     const result = buildCommentUrl("https://example.com", 10, 99);
     assert.strictEqual(result.url, "https://example.com/issues/10#note-99");

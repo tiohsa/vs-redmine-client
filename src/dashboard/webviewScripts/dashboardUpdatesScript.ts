@@ -98,5 +98,5 @@ document.addEventListener('keydown',function(event){
   const selectedRow=document.querySelector('#ticket-list .ticket-row.selected') || document.querySelector('#ticket-list .ticket-row');
   selectedRow?.focus();
 });
-req('dashboard.ready');
+req('dashboard.ready',{quickFilters:Array.from(quickFilters)});
 `;

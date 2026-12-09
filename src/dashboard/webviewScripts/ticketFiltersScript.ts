@@ -2,7 +2,9 @@ export const ticketFiltersScript = {
   controls: String.raw`document.querySelectorAll('[data-quick-filter]').forEach(function(button){ button.addEventListener('click',function(){
   const name=button.dataset.quickFilter;
   if(quickFilters.has(name)) quickFilters.delete(name); else quickFilters.add(name);
-  persistViewState(); renderTickets();
+  persistViewState();
+  req('tickets.setQuickFilters',{quickFilters:Array.from(quickFilters)});
+  renderTickets();
 }); });
 const filterDialog=document.getElementById('advanced-filter-dialog');
 const filterTrigger=document.getElementById('advanced-filters-btn');
@@ -82,7 +84,7 @@ function isTicketClosed(ticket){
 function matchesQuickFilters(ticket){
   if(quickFilters.has('mine') && quickFilterCapability('mine') === 'available' && ticket.assigneeId !== state.currentUserId) return false;
   if(quickFilters.has('open') && quickFilterCapability('open') === 'available'){
-    const status=(state.metadataOptions?.statuses || []).find(function(item){ return item.id === ticket.statusId; });
+    const status=(state.metadataOptions?.statuses || []).find(function(item){ return ticket.statusId !== undefined ? item.id === ticket.statusId : item.name === ticket.statusName; });
     if(!status || status.isClosed !== false) return false;
   }
   if(quickFilters.has('overdue') && (isTicketClosed(ticket) || !(daysUntilDateOnly(ticket.dueDate,new Date()) < 0))) return false;

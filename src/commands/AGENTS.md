@@ -8,11 +8,9 @@ Implement VS Code command interactions for ticket and comment editing, synchroni
 - `addCommentFromList.ts`: Starts a comment from a list selection.
 - `commentPrompt.ts`: Collects comment input and attachments.
 - `createChildTicketFromList.ts`: Starts a child ticket draft.
-- `createTicket.ts`: Creates a ticket from an editor.
-- `createTicketFromList.ts`: Opens a new ticket draft from a list.
+- `createTicketFromList.ts`: Opens and manages new ticket draft editors (`openNewTicketDraft`, `buildNewTicketDraftUri`).
 - `createTicketFromMarkdownHeader.ts`: Creates a ticket from a Markdown heading.
 - `editComment.ts`: Opens comment editing.
-- `focusTicketEditor.ts`: Focuses a registered ticket editor.
 - `insertRedmineTicketFrontmatter.ts`: Inserts ticket frontmatter.
 - `offlineSync.ts`: Runs queued offline synchronization.
 - `offlineSyncMode.ts`: Configures and exposes offline sync mode.

@@ -3,7 +3,7 @@ export const projectPickerScript = {
   const next = this.getAttribute('aria-pressed') !== 'true';
   this.setAttribute('aria-pressed', String(next));
   this.title = next ? STRINGS.includeChildrenOn : STRINGS.includeChildrenOff;
-  req('project.toggleChildren',{includeChildProjects:next});
+  req('project.toggleChildren',{includeChildProjects:next,query:searchInput.value});
 });
 const projectPicker = document.getElementById('project-picker');
 const projectSelectTrigger = document.getElementById('project-select-trigger');

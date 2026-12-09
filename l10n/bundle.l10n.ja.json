@@ -619,5 +619,8 @@
     "Discard this local draft? This cannot be undone.": "このローカル下書きを破棄しますか？ この操作は取り消せません。",
     "The selected draft changed. Refresh the list and try again.": "選択した下書きが変わりました。一覧を更新して再試行してください。",
     "Only local ticket and comment drafts can be discarded here.": "ここで破棄できるのはローカルのチケットとコメントの下書きです。",
-    "Resolve editor changes or pending sync for this item before discarding its draft.": "下書きを破棄する前に、関連する未保存の編集または進行中の同期を解消してください。"
+    "Resolve editor changes or pending sync for this item before discarding its draft.": "下書きを破棄する前に、関連する未保存の編集または進行中の同期を解消してください。",
+    "Configure editor defaults": "エディタデフォルトを設定",
+    "Select a field to configure or reset": "設定またはリセットする項目を選択してください",
+    "(not set)": "未設定"
 }

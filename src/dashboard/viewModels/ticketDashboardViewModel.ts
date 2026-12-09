@@ -12,6 +12,8 @@ import { buildTree } from "../../views/treeBuilder";
 import { TreeNode, TreeSource } from "../../views/treeTypes";
 import type {
   DashboardDraftTicketNode,
+  DashboardMetadataOption,
+  DashboardMetadataOptions,
   DashboardProjectNode,
   DashboardSyncState,
   DashboardTicketDetail,
@@ -83,19 +85,57 @@ export const resolveTicketSyncState = (ticketId: number): DashboardSyncState => 
   return queueState() ?? "Synced";
 };
 
-const resolveOverlayFields = (ticket: Ticket, syncState: DashboardSyncState) => {
+const resolveOverlayId = (
+  overlayName: string | undefined,
+  baseName: string | undefined,
+  baseId: number | undefined,
+  options: readonly DashboardMetadataOption[] | undefined,
+  explicitId?: number,
+): number | undefined => {
+  if (!overlayName) {
+    return undefined;
+  }
+  if (explicitId !== undefined) {
+    return explicitId;
+  }
+  const matched = options?.find((item) => item.name === overlayName)?.id;
+  if (matched !== undefined) {
+    return matched;
+  }
+  return overlayName === baseName ? baseId : undefined;
+};
+
+const resolveOverlayFields = (
+  ticket: Ticket,
+  syncState: DashboardSyncState,
+  options?: { metadata?: DashboardMetadataOptions; assignees?: readonly DashboardMetadataOption[] },
+) => {
   const draftContent = syncState !== "Synced"
     ? getTicketDraftContent(ticket.id, getCurrentConnectionScope())
     : undefined;
+  const statusName = draftContent?.metadata.status || ticket.statusName;
+  const priorityName = draftContent?.metadata.priority || ticket.priorityName;
+  const trackerName = draftContent?.metadata.tracker || ticket.trackerName;
+  const assigneeName = draftContent?.metadata.assignee !== undefined
+    ? (draftContent.metadata.assignee || undefined)
+    : ticket.assigneeName;
   return {
     subject: draftContent?.subject || ticket.subject,
     description: draftContent ? draftContent.description : ticket.description,
-    statusName: draftContent?.metadata.status || ticket.statusName,
-    priorityName: draftContent?.metadata.priority || ticket.priorityName,
-    trackerName: draftContent?.metadata.tracker || ticket.trackerName,
-    assigneeName: draftContent?.metadata.assignee !== undefined
-      ? (draftContent.metadata.assignee || undefined)
-      : ticket.assigneeName,
+    statusName,
+    statusId: resolveOverlayId(statusName, ticket.statusName, ticket.statusId, options?.metadata?.statuses),
+    priorityName,
+    priorityId: resolveOverlayId(priorityName, ticket.priorityName, ticket.priorityId, options?.metadata?.priorities),
+    trackerName,
+    trackerId: resolveOverlayId(trackerName, ticket.trackerName, ticket.trackerId, options?.metadata?.trackers),
+    assigneeName,
+    assigneeId: resolveOverlayId(
+      assigneeName,
+      ticket.assigneeName,
+      ticket.assigneeId,
+      options?.assignees,
+      draftContent?.metadata.assignee !== undefined ? draftContent.metadata.assignee_id : undefined,
+    ),
     dueDate: draftContent?.metadata.due_date !== undefined
       ? (draftContent.metadata.due_date || undefined)
       : ticket.dueDate,
@@ -105,6 +145,33 @@ const resolveOverlayFields = (ticket: Ticket, syncState: DashboardSyncState) => 
     doneRatio: draftContent?.metadata.done_ratio !== undefined
       ? draftContent.metadata.done_ratio
       : ticket.doneRatio,
+  };
+};
+
+export const applyTicketOverlay = (
+  ticket: Ticket,
+  options?: { metadata?: DashboardMetadataOptions; assignees?: readonly DashboardMetadataOption[] },
+): Ticket => {
+  const syncState = resolveTicketSyncState(ticket.id);
+  if (syncState === "Synced") {
+    return ticket;
+  }
+  const overlay = resolveOverlayFields(ticket, syncState, options);
+  return {
+    ...ticket,
+    subject: overlay.subject,
+    description: overlay.description,
+    statusName: overlay.statusName,
+    statusId: overlay.statusId,
+    priorityName: overlay.priorityName,
+    priorityId: overlay.priorityId,
+    trackerName: overlay.trackerName,
+    trackerId: overlay.trackerId,
+    assigneeName: overlay.assigneeName,
+    assigneeId: overlay.assigneeId,
+    dueDate: overlay.dueDate,
+    startDate: overlay.startDate,
+    doneRatio: overlay.doneRatio,
   };
 };
 
@@ -181,20 +248,21 @@ const buildDashboardNode = (
   node: TreeNode<Ticket>,
   level: number,
   subjectById: Map<number, string>,
+  options?: { metadata?: DashboardMetadataOptions; assignees?: readonly DashboardMetadataOption[] },
 ): DashboardTicketNode => {
   const syncState = resolveTicketSyncState(node.data.id);
-  const overlay = resolveOverlayFields(node.data, syncState);
+  const overlay = resolveOverlayFields(node.data, syncState, options);
   return {
     id: node.data.id,
     subject: overlay.subject,
     statusName: overlay.statusName,
-    statusId: node.data.statusId,
+    statusId: overlay.statusId,
     priorityName: overlay.priorityName,
-    priorityId: node.data.priorityId,
+    priorityId: overlay.priorityId,
     trackerName: overlay.trackerName,
-    trackerId: node.data.trackerId,
+    trackerId: overlay.trackerId,
     assigneeName: overlay.assigneeName,
-    assigneeId: node.data.assigneeId,
+    assigneeId: overlay.assigneeId,
     dueDate: overlay.dueDate,
     startDate: overlay.startDate,
     doneRatio: overlay.doneRatio,
@@ -204,7 +272,7 @@ const buildDashboardNode = (
     parentSubject: node.data.parentId ? subjectById.get(node.data.parentId) : undefined,
     syncState,
     level,
-    children: node.children.map((child) => buildDashboardNode(child, level + 1, subjectById)),
+    children: node.children.map((child) => buildDashboardNode(child, level + 1, subjectById, options)),
   };
 };
 
@@ -258,7 +326,10 @@ export const buildDraftTicketDashboardNodes = (options?: {
   return nodes;
 };
 
-export const buildTicketDashboardNodes = (tickets: Ticket[]): DashboardTicketNode[] => {
+export const buildTicketDashboardNodes = (
+  tickets: Ticket[],
+  options?: { metadata?: DashboardMetadataOptions; assignees?: readonly DashboardMetadataOption[] },
+): DashboardTicketNode[] => {
   if (tickets.length === 0) {
     return [];
   }
@@ -272,7 +343,7 @@ export const buildTicketDashboardNodes = (tickets: Ticket[]): DashboardTicketNod
     parentNotLoaded: ticket.parentId !== undefined && !idSet.has(ticket.parentId),
   }));
   const { roots } = buildTree(sources);
-  return roots.map((root) => buildDashboardNode(root, 0, subjectById));
+  return roots.map((root) => buildDashboardNode(root, 0, subjectById, options));
 };
 
 export const buildTicketDetail = (ticket: Ticket, allTickets: Ticket[] = []): DashboardTicketDetail => {

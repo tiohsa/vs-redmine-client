@@ -32,6 +32,37 @@ suite("Dashboard メッセージバリデーション", () => {
     assert.strictEqual(r.ok, true);
   });
 
+  test("dashboard.ready: quickFilters を検証し重複を排除する", () => {
+    const valid = validateDashboardMessage({
+      type: "dashboard.ready",
+      requestId: "r1b",
+      quickFilters: ["open", "mine", "open"],
+    });
+    assert.deepStrictEqual(valid, {
+      ok: true,
+      request: { type: "dashboard.ready", requestId: "r1b", quickFilters: ["open", "mine"] },
+    });
+    assert.strictEqual(
+      validateDashboardMessage({ type: "dashboard.ready", requestId: "r1c", quickFilters: ["invalid"] }).ok,
+      false,
+    );
+  });
+
+  test("tickets.setQuickFilters: 許可されたクイックフィルター配列のみ受け入れる", () => {
+    assert.deepStrictEqual(
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "q1", quickFilters: ["open", "high"] }),
+      { ok: true, request: { type: "tickets.setQuickFilters", requestId: "q1", quickFilters: ["open", "high"] } },
+    );
+    assert.strictEqual(
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "q2", quickFilters: "open" }).ok,
+      false,
+    );
+    assert.strictEqual(
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "q3", quickFilters: ["unknown"] }).ok,
+      false,
+    );
+  });
+
   test("dashboard.refresh は受け入れられる", () => {
     const r = validateDashboardMessage({ type: "dashboard.refresh", requestId: "r2" });
     assert.strictEqual(r.ok, true);
@@ -80,6 +111,20 @@ suite("Dashboard メッセージバリデーション", () => {
   test("project.toggleChildren: 正常", () => {
     const r = validateDashboardMessage({ type: "project.toggleChildren", requestId: "r", includeChildProjects: true });
     assert.strictEqual(r.ok, true);
+    const withQuery = validateDashboardMessage({
+      type: "project.toggleChildren",
+      requestId: "rq",
+      includeChildProjects: false,
+      query: "bug",
+    });
+    assert.deepStrictEqual(withQuery, {
+      ok: true,
+      request: { type: "project.toggleChildren", requestId: "rq", includeChildProjects: false, query: "bug" },
+    });
+    assert.strictEqual(
+      validateDashboardMessage({ type: "project.toggleChildren", requestId: "ri", includeChildProjects: true, query: 1 }).ok,
+      false,
+    );
   });
 
   test("ticket.select: ticketId が数値でないと拒否される", () => {

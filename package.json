@@ -2,7 +2,7 @@
   "name": "redmine-client",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "publisher": "tiohsa",
   "author": {
     "name": "tiohsa",
@@ -53,11 +53,6 @@
         "title": "%command.assignEditorToCurrentConnection.title%"
       },
       {
-        "command": "redmine-client.refreshProjects",
-        "title": "%command.refreshProjects.title%",
-        "icon": "$(refresh)"
-      },
-      {
         "command": "redmine-client.refreshTickets",
         "title": "%command.refreshTickets.title%",
         "icon": "$(refresh)"
@@ -70,11 +65,6 @@
       {
         "command": "redmine-client.refreshComments",
         "title": "%command.refreshComments.title%",
-        "icon": "$(refresh)"
-      },
-      {
-        "command": "redmine-client.reloadProject",
-        "title": "%command.reloadProject.title%",
         "icon": "$(refresh)"
       },
       {
@@ -104,40 +94,8 @@
         "title": "%command.openExtraTicketEditor.title%"
       },
       {
-        "command": "redmine-client.configureEditorDefaultSubject",
-        "title": "%command.configureEditorDefaultSubject.title%"
-      },
-      {
-        "command": "redmine-client.configureEditorDefaultDescription",
-        "title": "%command.configureEditorDefaultDescription.title%"
-      },
-      {
-        "command": "redmine-client.configureEditorDefaultTracker",
-        "title": "%command.configureEditorDefaultTracker.title%"
-      },
-      {
-        "command": "redmine-client.configureEditorDefaultPriority",
-        "title": "%command.configureEditorDefaultPriority.title%"
-      },
-      {
-        "command": "redmine-client.configureEditorDefaultStatus",
-        "title": "%command.configureEditorDefaultStatus.title%"
-      },
-      {
-        "command": "redmine-client.configureEditorDefaultStartDate",
-        "title": "%command.configureEditorDefaultStartDate.title%"
-      },
-      {
-        "command": "redmine-client.configureEditorDefaultDueDate",
-        "title": "%command.configureEditorDefaultDueDate.title%"
-      },
-      {
-        "command": "redmine-client.resetEditorDefaults",
-        "title": "%command.resetEditorDefaults.title%"
-      },
-      {
-        "command": "redmine-client.createTicket",
-        "title": "%command.createTicket.title%"
+        "command": "redmine-client.configureEditorDefaults",
+        "title": "%command.configureEditorDefaults.title%"
       },
       {
         "command": "redmine-client.createTicketFromMarkdownHeader",
@@ -148,11 +106,6 @@
         "command": "redmine-client.insertRedmineTicketFrontmatter",
         "title": "%command.insertRedmineTicketFrontmatter.title%",
         "icon": "$(symbol-keyword)"
-      },
-      {
-        "command": "redmine-client.createTicketFromList",
-        "title": "%command.createTicketFromList.title%",
-        "icon": "$(add)"
       },
       {
         "command": "redmine-client.createTicketFromDashboard",
@@ -204,21 +157,8 @@
         "icon": "$(cloud-upload)"
       },
       {
-        "command": "redmine-client.syncUnsyncedFile",
-        "title": "%command.syncUnsyncedFile.title%",
-        "icon": "$(cloud-upload)"
-      },
-      {
         "command": "redmine-client.configureOfflineSyncMode",
         "title": "%command.configureOfflineSyncMode.title%"
-      },
-      {
-        "command": "redmine-client.revealActiveTicket",
-        "title": "%command.revealActiveTicket.title%"
-      },
-      {
-        "command": "redmine-client.focusTicketEditor",
-        "title": "%command.focusTicketEditor.title%"
       },
       {
         "command": "redmine-client.syncToRedmine",
@@ -261,6 +201,14 @@
         },
         {
           "command": "redmine-client.openCommentInBrowser",
+          "when": "false"
+        },
+        {
+          "command": "redmine-client.syncOpenEditor",
+          "when": "false"
+        },
+        {
+          "command": "redmine-client.referenceExample",
           "when": "false"
         }
       ],

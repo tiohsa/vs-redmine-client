@@ -5,6 +5,8 @@ import type { IssuesListInput, IssuesListResult } from "../redmine/issues";
 import type { Ticket } from "../redmine/types";
 import type { DashboardServiceContext } from "../dashboard/services/DashboardServiceContext";
 import { DEFAULT_TICKET_LIST_SETTINGS } from "../views/projectListSettings";
+import { getCurrentConnectionScope } from "../config/connectionScope";
+import { clearTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../views/ticketDraftStore";
 
 const makeTicket = (id: number, subject: string): Ticket => ({
   id,
@@ -110,11 +112,11 @@ suite("DashboardTicketService all-project search", () => {
     assert.strictEqual(store.getState().loading.tickets, false);
   });
 
-  test("空検索は未選択状態のまま結果をクリアする", async () => {
+  test("未選択状態での空検索は全プロジェクトの通常一覧を取得する", async () => {
     const store = new DashboardStateStore();
     let tickets: Ticket[] = [makeTicket(1, "old")];
     let totalCount = 1;
-    let called = false;
+    const inputs: IssuesListInput[] = [];
 
     const service = new DashboardTicketService({
       context: makeContext(store),
@@ -131,17 +133,32 @@ suite("DashboardTicketService all-project search", () => {
       loadComments: async () => undefined,
       refreshUnsynced: () => undefined,
       listIssues: async (input): Promise<IssuesListResult> => {
-        called = true;
-        return { tickets: [], totalCount: 0, limit: input.limit, offset: input.offset };
+        inputs.push(input);
+        return {
+          tickets: [makeTicket(5, "all-projects-first")],
+          totalCount: 2,
+          limit: input.limit,
+          offset: input.offset,
+          nextOffset: input.offset + 1,
+        };
       },
     });
 
     await service.searchAllProjects("  ");
 
-    assert.strictEqual(called, false);
-    assert.deepStrictEqual(tickets, []);
-    assert.strictEqual(totalCount, 0);
+    assert.strictEqual(inputs.length, 1);
+    assert.strictEqual(inputs[0].projectId, undefined);
+    assert.strictEqual(inputs[0].includeChildProjects, true);
+    assert.strictEqual(inputs[0].subjectQuery, undefined);
+    assert.deepStrictEqual(tickets.map((ticket) => ticket.id), [5]);
+    assert.strictEqual(totalCount, 2);
+    assert.strictEqual(store.getState().hasMoreTickets, true);
     assert.strictEqual(store.getState().selectedProject, undefined);
+
+    await service.loadMoreTickets();
+    assert.strictEqual(inputs.length, 2);
+    assert.strictEqual(inputs[1].projectId, undefined);
+    assert.strictEqual(inputs[1].offset, 1);
   });
 
   test("後続の件名検索ページに直接IDが現れたら件数が収束し、再試行成功でエラーを消す", async () => {
@@ -174,7 +191,7 @@ suite("DashboardTicketService all-project search", () => {
     });
 
     await service.searchAllProjects("123");
-    assert.strictEqual(totalCount, 2);
+    assert.strictEqual(totalCount, 3);
     await service.loadMoreTickets();
     assert.match(store.getState().errors.moreTickets ?? "", /temporary/);
     const retry = service.loadMoreTickets();
@@ -183,7 +200,7 @@ suite("DashboardTicketService all-project search", () => {
     await retry;
 
     assert.deepStrictEqual(inputs.map((input) => input.offset), [0, 1, 1]);
-    assert.deepStrictEqual(tickets.map((ticket) => ticket.id), [123, 20, 30]);
+    assert.deepStrictEqual(tickets.map((ticket) => ticket.id), [123, 30, 20]);
     assert.strictEqual(tickets.length, totalCount);
     assert.strictEqual(store.getState().loadedTicketCount, store.getState().totalTicketCount);
     assert.strictEqual(store.getState().errors.tickets, undefined);
@@ -427,7 +444,7 @@ suite("Dashboard 共通検索", () => {
       : page([{ ...makeTicket(3, "本文だけ"), description: "検索", parentId: 1 }, makeTicket(2, "検索")]));
     await fixture.service.searchTickets("検索");
     const state = fixture.store.getState();
-    assert.deepStrictEqual(state.tickets.map(ticket => ticket.id), [1, 2, 3]);
+    assert.deepStrictEqual(state.tickets.map(ticket => ticket.id), [3, 2, 1]);
     assert.ok(state.tickets.every(ticket => ticket.level === 0 && ticket.children.length === 0));
     assert.strictEqual(state.loadedTicketCount, 3);
     assert.strictEqual(state.hasMoreTickets, false);
@@ -444,7 +461,7 @@ suite("Dashboard 共通検索", () => {
     assert.strictEqual(fixture.store.getState().hasMoreTickets, true);
     await fixture.service.loadMoreTickets();
     assert.deepStrictEqual(inputs.map(input => input.offset), [0, 0, 1, 2]);
-    assert.deepStrictEqual(fixture.store.getState().tickets.map(ticket => ticket.id), [1, 2, 3]);
+    assert.deepStrictEqual(fixture.store.getState().tickets.map(ticket => ticket.id), [3, 2, 1]);
     assert.strictEqual(fixture.store.getState().hasMoreTickets, false);
   });
 
@@ -492,7 +509,9 @@ suite("Dashboard 共通検索", () => {
     assert.strictEqual(fixture.store.getState().ticketSearch?.query, "");
     fixture.setProject();
     await fixture.service.searchTickets(" ");
-    assert.deepStrictEqual(fixture.store.getState().tickets, []);
+    assert.strictEqual(inputs.at(-1)?.projectId, undefined);
+    assert.strictEqual(inputs.at(-1)?.subjectQuery, undefined);
+    assert.deepStrictEqual(fixture.store.getState().tickets.map(ticket => ticket.id), [1]);
   });
 
   test("一方の検索の失敗を0件扱いせず、両方のoffsetを維持して再試行する", async () => {
@@ -518,7 +537,10 @@ suite("Dashboard 共通検索", () => {
   test("古い範囲の要求と接続切替前の検索応答を反映しない", async () => {
     const response = deferred<IssuesListResult>();
     let calls = 0;
-    const fixture = searchFixture(async () => { calls++; return response.promise; });
+    const fixture = searchFixture(async input => {
+      calls++;
+      return (input.subjectQuery || input.descriptionQuery) ? response.promise : page([]);
+    });
     fixture.setProject(2);
     await fixture.service.searchTickets("stale", { kind: "project", projectId: 1 });
     assert.strictEqual(calls, 0);
@@ -530,5 +552,412 @@ suite("Dashboard 共通検索", () => {
     await pending;
     assert.deepStrictEqual(fixture.store.getState().tickets, []);
     assert.strictEqual(fixture.store.getState().ticketSearch?.query, "");
+  });
+
+  test("クイックフィルターと詳細フィルターを通常一覧・検索APIクエリへ反映する", async () => {
+    const store = new DashboardStateStore();
+    store.update({
+      currentUserId: 7,
+      metadataOptions: {
+        trackers: [{ id: 1, name: "Bug" }],
+        priorities: [{ id: 3, name: "High" }, { id: 2, name: "Normal" }],
+        statuses: [{ id: 1, name: "New", isClosed: false }],
+      },
+    });
+    const settings = structuredClone(DEFAULT_TICKET_LIST_SETTINGS);
+    settings.filters.trackerIds = [1];
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => settings,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listIssues: async input => {
+        inputs.push(input);
+        return page([makeTicket(10, "Open high mine")]);
+      },
+    });
+
+    await service.setQuickFiltersAndReload(["open", "mine", "high", "overdue"]);
+    assert.strictEqual(inputs.length, 1);
+    assert.strictEqual(inputs[0].statusFilter, "open");
+    assert.deepStrictEqual(inputs[0].priorityIds, [3]);
+    assert.deepStrictEqual(inputs[0].trackerIds, [1]);
+    assert.deepStrictEqual(inputs[0].assigneeFilter, { mode: "me" });
+    assert.match(inputs[0].dueDateBefore ?? "", /^\d{4}-\d{2}-\d{2}$/);
+
+    await service.searchTickets("検索語");
+    const searchInputs = inputs.slice(1);
+    assert.ok(searchInputs.length >= 2);
+    assert.ok(searchInputs.every(input => input.statusFilter === "open"));
+    assert.ok(searchInputs.every(input => input.priorityIds?.[0] === 3));
+  });
+
+  test("トラッカー名・担当者名の検索はプロジェクトと全プロジェクトの両方でサーバー問い合わせし統合する", async () => {
+    const store = new DashboardStateStore();
+    store.update({
+      metadataOptions: {
+        trackers: [{ id: 5, name: "Feature" }],
+        priorities: [],
+        statuses: [],
+      },
+    });
+    let tickets: Ticket[] = [];
+    let total = 0;
+    let project: { id: number; name: string } | undefined = { id: 1, name: "Project 1" };
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => project,
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listProjectMembers: async () => [{ id: 42, name: "Taro Sato" }],
+      listIssues: async input => {
+        inputs.push(input);
+        if (input.trackerIds?.includes(5)) {
+          return page([{ ...makeTicket(80, "UI"), trackerId: 5, trackerName: "Feature" }]);
+        }
+        if (input.assigneeFilter && "ids" in input.assigneeFilter && input.assigneeFilter.ids.includes(42)) {
+          return page([{ ...makeTicket(90, "Assigned"), assigneeId: 42, assigneeName: "Taro Sato" }]);
+        }
+        return page([]);
+      },
+    });
+
+    await service.loadTickets();
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    await service.searchTickets("Feature");
+    assert.ok(inputs.some(input => input.trackerIds?.includes(5)));
+    assert.deepStrictEqual(store.getState().tickets.map(ticket => ticket.id), [80]);
+
+    project = undefined;
+    await service.searchAllProjects("Taro");
+    assert.ok(inputs.some(input => input.projectId === undefined && input.assigneeFilter && "ids" in input.assigneeFilter && input.assigneeFilter.ids.includes(42)));
+    assert.deepStrictEqual(store.getState().tickets.map(ticket => ticket.id), [90]);
+  });
+
+  test("loadMoreTickets で件数変化を検出しても2ページ目以降の読み込み幅を維持して再同期する", async () => {
+    const store = new DashboardStateStore();
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listIssues: async input => {
+        inputs.push(input);
+        if (inputs.length === 1) {
+          return { tickets: Array.from({ length: 50 }, (_, idx) => makeTicket(100 - idx, `T${idx}`)), totalCount: 120, offset: 0, limit: 50 };
+        }
+        if (inputs.length === 2) {
+          return { tickets: Array.from({ length: 50 }, (_, idx) => makeTicket(50 - idx, `T${idx + 50}`)), totalCount: 120, offset: 50, limit: 50 };
+        }
+        if (inputs.length === 3) {
+          return { tickets: [makeTicket(1, "Last")], totalCount: 121, offset: 100, limit: 50 };
+        }
+        return { tickets: Array.from({ length: input.limit }, (_, idx) => makeTicket(121 - idx, `Synced${idx}`)), totalCount: 121, offset: 0, limit: input.limit };
+      },
+    });
+
+    await service.loadTickets();
+    await service.loadMoreTickets();
+    assert.strictEqual(tickets.length, 100);
+    await service.loadMoreTickets();
+    assert.strictEqual(inputs[3].offset, 0);
+    assert.ok(inputs[3].limit >= 101, "読み込み済み2ページ分以上のlimitで再同期すること");
+    assert.ok(tickets.length >= 101, "2ページ目以降の表示が失われないこと");
+  });
+
+  test("検索中も ensureTicketIds の補完を受け付け、検索不一致チケットは混入させず totalCount 下限を保つ", async () => {
+    const inputs: IssuesListInput[] = [];
+    const fixtureObj = searchFixture(async input => {
+      inputs.push(input);
+      if (input.issueIds?.includes(777)) {
+        return page([makeTicket(777, "既存の新規チケット"), makeTicket(778, "無関係な件名")]);
+      }
+      return page(Array.from({ length: 50 }, (_, idx) => makeTicket(100 - idx, `既存 ${idx}`)), 80, 0);
+    });
+    fixtureObj.setProject(1);
+    await fixtureObj.service.searchTickets("既存");
+    await fixtureObj.service.loadTickets(false, { ensureTicketIds: [777, 778] });
+    const ids = fixtureObj.store.getState().tickets.map(ticket => ticket.id);
+    assert.ok(ids.includes(777), "検索語に一致する補完チケットは追加されること");
+    assert.ok(!ids.includes(778), "検索語に一致しない補完チケットは混入しないこと");
+    assert.strictEqual(fixtureObj.store.getState().hasMoreTickets, true);
+    assert.strictEqual(fixtureObj.store.getState().totalTicketCount, 80);
+  });
+
+  test("接続切替をまたぐ旧プロジェクトメンバー応答は新接続の担当者候補と検索へ混入しない", async () => {
+    const store = new DashboardStateStore();
+    const pendingMembers = deferred<Array<{ id: number; name: string }>>();
+    let tickets: Ticket[] = [];
+    let total = 0;
+    let memberCalls = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project 1" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listProjectMembers: () => (++memberCalls === 1 ? pendingMembers.promise : Promise.resolve([])),
+      listIssues: async input => {
+        inputs.push(input);
+        return page([makeTicket(1, "Ticket")]);
+      },
+    });
+
+    await service.loadTickets();
+    service.invalidate(true);
+    pendingMembers.resolve([{ id: 99, name: "Stale User" }]);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    assert.strictEqual(store.getState().ticketFilterOptions.assignees.some(a => a.id === 99), false);
+    await service.searchTickets("Stale");
+    assert.ok(inputs.every(input => !input.assigneeFilter || !("ids" in input.assigneeFilter) || !input.assigneeFilter.ids.includes(99)));
+  });
+
+  test("mine クイックフィルター有効かつ currentUserId 未確定時は別担当者名検索で assigned_to_id=me を上書きしない", async () => {
+    const store = new DashboardStateStore();
+    store.update({
+      currentUserId: undefined,
+      quickFilterCapabilities: { mine: "loading", open: "available" },
+    });
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listProjectMembers: async () => [{ id: 99, name: "Other User" }],
+      listIssues: async input => {
+        inputs.push(input);
+        return page([]);
+      },
+    });
+
+    service.setQuickFilters(["mine"]);
+    await service.searchTickets("Other");
+    assert.ok(inputs.length >= 2);
+    assert.ok(inputs.every(input => input.assigneeFilter && "mode" in input.assigneeFilter && input.assigneeFilter.mode === "me"));
+  });
+
+  test("quickFilterCapabilities が unavailable の場合は保存済み mine / open をサーバークエリへ送らない", async () => {
+    const store = new DashboardStateStore();
+    store.update({
+      quickFilterCapabilities: { mine: "unavailable", open: "unavailable" },
+    });
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listIssues: async input => {
+        inputs.push(input);
+        return page([makeTicket(1, "Ticket")]);
+      },
+    });
+
+    await service.setQuickFiltersAndReload(["mine", "open"]);
+    assert.strictEqual(inputs[0].statusFilter, undefined);
+    assert.strictEqual(inputs[0].assigneeFilter, undefined);
+
+    store.update({ quickFilterCapabilities: { mine: "available", open: "available" } });
+    assert.strictEqual(service.requiresMetadataReload(), true);
+  });
+
+  test("詳細フィルター statusIds と open 併用時は未完了ステータスのみサーバーへ送る", async () => {
+    const store = new DashboardStateStore();
+    store.update({
+      quickFilterCapabilities: { mine: "available", open: "available" },
+      metadataOptions: {
+        trackers: [],
+        priorities: [],
+        statuses: [{ id: 1, name: "Open", isClosed: false }, { id: 5, name: "Closed", isClosed: true }],
+      },
+    });
+    const settings = structuredClone(DEFAULT_TICKET_LIST_SETTINGS);
+    settings.filters.statusIds = [1, 5];
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => settings,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listIssues: async input => {
+        inputs.push(input);
+        return page([]);
+      },
+    });
+
+    await service.setQuickFiltersAndReload(["open"]);
+    assert.deepStrictEqual(inputs[0].statusFilter, { ids: [1] });
+  });
+
+  test("ローカル編集 overlay で詳細フィルター条件に一致したチケットを pushTickets で表示する", async () => {
+    const scope = getCurrentConnectionScope();
+    const store = new DashboardStateStore();
+    store.update({
+      metadataOptions: {
+        trackers: [{ id: 1, name: "Bug" }],
+        priorities: [{ id: 2, name: "Normal" }],
+        statuses: [{ id: 1, name: "Open", isClosed: false }, { id: 5, name: "Closed", isClosed: true }],
+      },
+    });
+    const settings = structuredClone(DEFAULT_TICKET_LIST_SETTINGS);
+    settings.filters.statusIds = [1];
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => settings,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listIssues: async input => {
+        if (input.issueIds?.includes(50)) {
+          return page([{ ...makeTicket(50, "Reopened locally"), statusId: 5, statusName: "Closed" }]);
+        }
+        return page([]);
+      },
+    });
+
+    try {
+      initializeTicketDraft(50, "Reopened locally", "Body", { tracker: "Bug", priority: "Normal", status: "Closed", due_date: "" }, undefined, scope);
+      setTicketDraftContent(50, { subject: "Reopened locally", description: "Body", metadata: { tracker: "Bug", priority: "Normal", status: "Open", due_date: "" } }, scope);
+      markDraftStatus(50, "Dirty", scope);
+
+      await service.loadTickets();
+      assert.deepStrictEqual(store.getState().tickets.map(ticket => ticket.id), [50]);
+      assert.strictEqual(store.getState().tickets[0].statusId, 1);
+      assert.strictEqual(store.getState().tickets[0].statusName, "Open");
+    } finally {
+      clearTicketDraft(50, scope);
+    }
+  });
+
+  test("未訪問プロジェクトへ検索語を維持して移動した初回はメンバー取得後に担当者名検索を発行する", async () => {
+    const store = new DashboardStateStore();
+    let tickets: Ticket[] = [];
+    let total = 0;
+    let projectId = 1;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: projectId, name: `Project ${projectId}` }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listProjectMembers: async (id) => id === 2 ? [{ id: 88, name: "Hanako" }] : [],
+      listIssues: async input => {
+        inputs.push(input);
+        if (input.assigneeFilter && "ids" in input.assigneeFilter && input.assigneeFilter.ids.includes(88)) {
+          return page([{ ...makeTicket(201, "Assigned"), projectId: 2, assigneeId: 88, assigneeName: "Hanako" }]);
+        }
+        return page([]);
+      },
+    });
+
+    await service.searchTickets("Hanako");
+    projectId = 2;
+    service.prepareSearch();
+    await service.loadTickets();
+    assert.ok(inputs.some(input => input.projectId === 2 && input.assigneeFilter && "ids" in input.assigneeFilter && input.assigneeFilter.ids.includes(88)));
+    assert.deepStrictEqual(store.getState().tickets.map(ticket => ticket.id), [201]);
+  });
+
+  test("検索結果の loadMoreTickets で件数変動を検出しても読み込み幅を維持して再同期する", async () => {
+    const store = new DashboardStateStore();
+    let tickets: Ticket[] = [];
+    let total = 0;
+    const inputs: IssuesListInput[] = [];
+    const service = new DashboardTicketService({
+      context: makeContext(store),
+      getResolvedProject: () => ({ id: 1, name: "Project" }),
+      getTickets: () => tickets,
+      setTickets: value => { tickets = value; },
+      getTotalCount: () => total,
+      setTotalCount: value => { total = value; },
+      getSettings: () => DEFAULT_TICKET_LIST_SETTINGS,
+      loadComments: async () => undefined,
+      refreshUnsynced: () => undefined,
+      listIssues: async input => {
+        inputs.push(input);
+        if (input.descriptionQuery) { return page([], 0, input.offset); }
+        if (input.offset === 0 && input.limit === 50) {
+          return { tickets: Array.from({ length: 50 }, (_, idx) => makeTicket(200 - idx, `Hit ${idx}`)), totalCount: 120, offset: 0, limit: 50 };
+        }
+        if (input.offset === 50) {
+          return { tickets: Array.from({ length: 50 }, (_, idx) => makeTicket(150 - idx, `Hit ${idx + 50}`)), totalCount: 120, offset: 50, limit: 50 };
+        }
+        if (input.offset === 100) {
+          return { tickets: [makeTicket(100, "Hit 100")], totalCount: 121, offset: 100, limit: 50 };
+        }
+        return { tickets: Array.from({ length: input.limit }, (_, idx) => makeTicket(201 - idx, `Reload ${idx}`)), totalCount: 121, offset: 0, limit: input.limit };
+      },
+    });
+
+    await service.searchTickets("Hit");
+    await service.loadMoreTickets();
+    assert.strictEqual(tickets.length, 100);
+    await service.loadMoreTickets();
+    const reloadCall = [...inputs].reverse().find(input => input.subjectQuery === "Hit" && input.offset === 0);
+    assert.ok(reloadCall && reloadCall.limit >= 101);
+    assert.ok(tickets.length >= 101);
   });
 });

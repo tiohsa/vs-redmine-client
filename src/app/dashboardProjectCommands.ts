@@ -6,9 +6,6 @@ export const registerListRefreshCommands = (
   { ticketsPresentation, commentsPresentation }: Pick<CommandDeps, "ticketsPresentation" | "commentsPresentation">,
 ): void => {
   context.subscriptions.push(
-    vscode.commands.registerCommand("redmine-client.refreshProjects", () =>
-      ticketsPresentation.refresh(),
-    ),
     vscode.commands.registerCommand("redmine-client.refreshTickets", () =>
       ticketsPresentation.refresh(),
     ),
@@ -23,9 +20,6 @@ export const registerProjectSelectionCommands = (
   { ticketsPresentation }: Pick<CommandDeps, "ticketsPresentation">,
 ): void => {
   context.subscriptions.push(
-    vscode.commands.registerCommand("redmine-client.reloadProject", async () => {
-      ticketsPresentation.refresh();
-    }),
     vscode.commands.registerCommand("redmine-client.selectProject", async () => {
       const projectId = await vscode.window.showInputBox({
         prompt: "Enter Redmine project ID",
