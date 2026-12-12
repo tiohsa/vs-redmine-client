@@ -3,6 +3,7 @@ import { getIssueDetail } from "../../redmine/issues";
 import { compareAndRewriteDocumentWithRegisteredFields } from "../../views/editorDocumentRewrite";
 import { updateDraftAfterSave } from "../../views/ticketDraftStore";
 import { buildTicketEditorContent } from "../../views/ticketEditorContent";
+import { getTicketEditors } from "../../views/ticketEditorRegistry";
 import { editorContentFromTicket } from "../../views/ticketSync/ticketRemoteContent";
 import type {
   OperationHandlerContext,
@@ -62,6 +63,14 @@ export async function finalizeTicketUpdateLocal(
     detail.ticket,
   );
 
+  if (typeof detail.ticket.projectId === "number") {
+    for (const record of getTicketEditors(ticketId, context.connectionScope)) {
+      if (record.contentType === "ticket") {
+        record.projectId = detail.ticket.projectId;
+      }
+    }
+  }
+
   const documentUri = operation.documentUri ?? operation.intent?.documentUri;
   if (documentUri && !deps?.skipDocumentRewrite) {
     const replacement = operation.nextIntent
@@ -112,7 +121,7 @@ export async function finalizeTicketUpdateLocal(
       const rewriteRes = await deps.documents.rewriteTicket({
         documentUri,
         ticketId,
-        projectId: operation.projectId ?? reconciled?.ticket?.projectId,
+        projectId: detail.ticket.projectId ?? operation.projectId,
         replacement,
         expected: {
           content: expectedContent,
@@ -130,7 +139,7 @@ export async function finalizeTicketUpdateLocal(
         const rewriteRes = await compareAndRewriteDocumentWithRegisteredFields({
           documentUri,
           ticketId,
-          projectId: operation.projectId ?? reconciled?.ticket?.projectId,
+          projectId: detail.ticket.projectId ?? operation.projectId,
           replacement,
           expected: {
             content: expectedContent,

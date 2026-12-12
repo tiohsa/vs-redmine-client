@@ -1,0 +1,14 @@
+id: no-hollow-assertions
+language: TypeScript
+severity: error
+message: Avoid hollow or self-comparing assertions (assert.ok(true/false), assert.strictEqual(a, a)). Assert concrete observed outputs against expected values.
+note: See agents/rules/testing-anti-patterns.md.
+files:
+  - src/test/**/*.ts
+rule:
+  any:
+    - pattern: assert.ok(true)
+    - pattern: assert.ok(false)
+    - pattern: assert.strictEqual($A, $A)
+    - pattern: assert.equal($A, $A)
+    - pattern: assert.deepStrictEqual($A, $A)

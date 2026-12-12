@@ -176,6 +176,24 @@ export class TicketUpdateHandler implements OperationHandler<TicketUpdateIntent,
         ? computeMetadataChanges(intent.baseMetadata, intent.metadata)
         : (intent.metadata ? computeMetadataChanges({ tracker: "", priority: "", status: "", due_date: "", children: [] }, intent.metadata) : {});
 
+      const requestedProjectId = intent.controlFields?.project_id;
+      let baseProjectId = intent.baseProjectId ?? operation.projectId;
+      if (requestedProjectId !== undefined && baseProjectId === undefined) {
+        try {
+          const remote = await ensureRemoteDetail();
+          baseProjectId = remote?.ticket?.projectId;
+        } catch (err) {
+          return { ok: false, outcome: { kind: "failed_before_commit", ticketId, error: err as Error } };
+        }
+      }
+      const projectIdChanged =
+        requestedProjectId !== undefined &&
+        baseProjectId !== undefined &&
+        requestedProjectId !== baseProjectId;
+      if (projectIdChanged) {
+        projectId = requestedProjectId;
+      }
+
       if (!projectId && (Object.keys(metadataChanges).length > 0 || uniqueChildren.length > 0)) {
         try {
           const remote = await ensureRemoteDetail();
@@ -202,6 +220,7 @@ export class TicketUpdateHandler implements OperationHandler<TicketUpdateIntent,
       changes = {
         ...(contentChanges.subject !== undefined ? { subject: contentChanges.subject } : {}),
         ...(contentChanges.description !== undefined ? { description: contentChanges.description } : {}),
+        ...(projectIdChanged ? { projectId: requestedProjectId } : {}),
         ...resolvedMetadataFields,
       };
 
@@ -548,6 +567,7 @@ export class TicketUpdateHandler implements OperationHandler<TicketUpdateIntent,
 
         if (frozenFields) {
           const values: Array<[number | string | null | undefined, number | string | undefined]> = [
+            [frozenFields.projectId, ticket.projectId],
             [frozenFields.trackerId, ticket.trackerId],
             [frozenFields.statusId, ticket.statusId],
             [frozenFields.priorityId, ticket.priorityId],

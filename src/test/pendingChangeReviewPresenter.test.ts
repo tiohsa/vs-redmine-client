@@ -1,6 +1,8 @@
 import * as assert from "assert";
-import { confirmPendingChangeReview } from "../layers/extension-host/features/delete-redmine-items/pendingChangeReviewPresenter";
-import type { PendingChangeReviewInput } from "../layers/extension-host/features/delete-redmine-items/deletionService";
+import {
+  confirmPendingChangeReview,
+  type PendingChangeReviewInput,
+} from "../layers/extension-host/features/delete-redmine-items";
 
 suite("pending change review presenter", () => {
   const review = (overrides: Partial<PendingChangeReviewInput> = {}): PendingChangeReviewInput => ({

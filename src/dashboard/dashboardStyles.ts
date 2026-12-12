@@ -6,6 +6,7 @@ import { ticketListStyles } from "./webviewStyles/ticketListStyles";
 import { ticketDetailStyles } from "./webviewStyles/ticketDetailStyles";
 import { buttonStyles } from "./webviewStyles/buttonStyles";
 import { unsyncedStyles } from "./webviewStyles/unsyncedStyles";
+import { editingStyles } from "./webviewStyles/editingStyles";
 import { commentStyles } from "./webviewStyles/commentStyles";
 import { settingsStyles } from "./webviewStyles/settingsStyles";
 import { feedbackStyles } from "./webviewStyles/feedbackStyles";
@@ -20,6 +21,7 @@ export const dashboardStyles = [
   ticketDetailStyles.base,
   buttonStyles,
   unsyncedStyles.base,
+  editingStyles,
   commentStyles.base,
   settingsStyles.base,
   feedbackStyles.toast,

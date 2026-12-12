@@ -167,12 +167,14 @@ export const initializeTicketDraft = (
   metadata: IssueMetadata,
   lastKnownRemoteUpdatedAt?: string,
   scope = activeScope,
+  projectId?: number,
 ): TicketDraftState => {
   const draft: TicketDraftState = {
     ticketId,
     baseSubject: subject,
     baseDescription: description,
     baseMetadata: metadata,
+    ...(projectId !== undefined ? { baseProjectId: projectId } : {}),
     lastKnownRemoteUpdatedAt,
     lastSyncedAt: Date.now(),
     status: "Synced",
@@ -189,6 +191,7 @@ export const ensureTicketDraft = (
   metadata: IssueMetadata,
   lastKnownRemoteUpdatedAt?: string,
   scope = activeScope,
+  projectId?: number,
 ): TicketDraftState => {
   const draft = getCache(scope).get(ticketId);
   if (!draft) {
@@ -199,12 +202,16 @@ export const ensureTicketDraft = (
       metadata,
       lastKnownRemoteUpdatedAt,
       scope,
+      projectId,
     );
   }
 
   draft.baseSubject = subject;
   draft.baseDescription = description;
   draft.baseMetadata = metadata;
+  if (projectId !== undefined) {
+    draft.baseProjectId = projectId;
+  }
   draft.lastKnownRemoteUpdatedAt = lastKnownRemoteUpdatedAt ?? draft.lastKnownRemoteUpdatedAt;
   persist(ticketId, draft, scope);
   return draft;
@@ -217,7 +224,7 @@ export const getTicketDraftContent = (
   const draft = getCache(scope).get(ticketId);
   if (
     !draft ||
-    (!draft.draftSubject && !draft.draftDescription && !draft.draftMetadata)
+    (!draft.draftSubject && !draft.draftDescription && !draft.draftMetadata && draft.draftProjectId === undefined)
   ) {
     return undefined;
   }
@@ -226,6 +233,7 @@ export const getTicketDraftContent = (
     subject: draft.draftSubject ?? draft.baseSubject,
     description: draft.draftDescription ?? draft.baseDescription,
     metadata: draft.draftMetadata ?? draft.baseMetadata,
+    ...(draft.draftProjectId !== undefined ? { controlFields: { project_id: draft.draftProjectId } } : {}),
   };
 };
 
@@ -243,10 +251,12 @@ export const setTicketDraftContent = (
     draft.draftSubject = undefined;
     draft.draftDescription = undefined;
     draft.draftMetadata = undefined;
+    draft.draftProjectId = undefined;
   } else {
     draft.draftSubject = content.subject;
     draft.draftDescription = content.description;
     draft.draftMetadata = content.metadata;
+    draft.draftProjectId = content.controlFields?.project_id;
   }
   persist(ticketId, draft, scope);
 };
@@ -264,6 +274,7 @@ export const clearTicketDraftContent = (
   draft.draftSubject = undefined;
   draft.draftDescription = undefined;
   draft.draftMetadata = undefined;
+  draft.draftProjectId = undefined;
   if (status !== undefined) { draft.status = status; }
   persist(ticketId, draft, scope);
 };
@@ -287,17 +298,22 @@ export const updateDraftAfterSave = (
       metadata,
       lastKnownRemoteUpdatedAt,
       scope,
+      remoteTicket?.projectId,
     );
   } else {
     existing.baseSubject = subject;
     existing.baseDescription = description;
     existing.baseMetadata = metadata;
+    if (remoteTicket?.projectId !== undefined) {
+      existing.baseProjectId = remoteTicket.projectId;
+    }
     existing.lastKnownRemoteUpdatedAt = lastKnownRemoteUpdatedAt ?? existing.lastKnownRemoteUpdatedAt;
     existing.lastSyncedAt = Date.now();
     existing.status = "Synced";
     existing.draftSubject = undefined;
     existing.draftDescription = undefined;
     existing.draftMetadata = undefined;
+    existing.draftProjectId = undefined;
     persist(ticketId, existing, scope);
     savedDraft = existing;
   }

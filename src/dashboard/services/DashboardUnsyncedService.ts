@@ -13,6 +13,7 @@ import { buildUnsyncedDashboardItems } from "../viewModels/unsyncedDashboardView
 import type { DashboardServiceContext } from "./DashboardServiceContext";
 import { DashboardSyncConflictService } from "./DashboardSyncConflictService";
 import { DashboardSyncNotifications } from "./DashboardSyncNotifications";
+import { DashboardUnsyncedBulkActions } from "./DashboardUnsyncedBulkActions";
 import { DashboardUnsyncedQueueActions } from "./DashboardUnsyncedQueueActions";
 import { openSnapshot } from "./dashboardPendingDeletionChanges";
 import { buildUnsyncedPendingChanges, pendingChangeFocusId } from "./dashboardUnsyncedPendingChanges";
@@ -22,6 +23,7 @@ export class DashboardUnsyncedService {
   private readonly conflicts: DashboardSyncConflictService;
   private readonly notifications: DashboardSyncNotifications;
   private readonly queueActions: DashboardUnsyncedQueueActions;
+  private readonly bulkActions: DashboardUnsyncedBulkActions;
 
   constructor(private readonly deps: {
     context: DashboardServiceContext;
@@ -40,6 +42,15 @@ export class DashboardUnsyncedService {
     this.conflicts = new DashboardSyncConflictService(deps);
     this.notifications = new DashboardSyncNotifications(deps.context);
     this.queueActions = new DashboardUnsyncedQueueActions(deps, () => this.refreshUnsynced());
+    this.bulkActions = new DashboardUnsyncedBulkActions({
+      context: deps.context,
+      syncOne: (key) => this.syncOne(key),
+      resolveConflictInEditor: (key, result) => this.conflicts.resolveConflictInEditor(key, result),
+      refreshAfterConflict: (key, status) => this.refreshAfterConflict(key, status),
+      refreshUnsynced: () => this.refreshUnsynced(),
+      refreshTicketPresentation: deps.refreshTicketPresentation,
+      collectPendingChanges: () => this.collectPendingChanges(),
+    });
   }
 
   refreshUnsynced(): void {
@@ -105,6 +116,18 @@ export class DashboardUnsyncedService {
 
   handleDiscardOne(requestId: string, key: DashboardUnsyncedKey): Promise<void> {
     return this.queueActions.handleDiscardOne(requestId, key);
+  }
+
+  handleSyncSelected(requestId: string, keys: readonly DashboardUnsyncedKey[]): Promise<void> {
+    return this.bulkActions.handleSyncSelected(requestId, keys);
+  }
+
+  handleDiscardSelected(
+    requestId: string,
+    keys: readonly DashboardUnsyncedKey[],
+    pendingItemIds: readonly string[],
+  ): Promise<void> {
+    return this.bulkActions.handleDiscardSelected(requestId, keys, pendingItemIds);
   }
 
   async handleSyncOne(requestId: string, key: DashboardUnsyncedKey): Promise<void> {
@@ -198,7 +221,7 @@ export class DashboardUnsyncedService {
   async handleSyncSelectedTicket(requestId: string, ticketId: number): Promise<void> {
     const keys = this.buildSelectedTicketSyncKeys(ticketId);
     if (keys.length === 0) {
-      const openTicketRecord = getTicketEditors(ticketId)
+      const openTicketRecord = getTicketEditors(ticketId, getCurrentConnectionScope())
         .filter((record) => record.contentType === "ticket")
         .sort((a, b) => b.lastActiveAt - a.lastActiveAt)[0];
       if (!openTicketRecord) {

@@ -1,0 +1,16 @@
+id: no-file-level-ts-suppression
+language: TypeScript
+severity: error
+message: File-level TypeScript/ESLint suppression directives are forbidden. Fix the underlying type, boundary, or lint violation, or use a rule-scoped inline comment with a reason only on external-SDK boundaries.
+note: See AGENTS.md and agents/rules/project-invariants.md.
+files:
+  - src/**/*.ts
+rule:
+  kind: comment
+  any:
+    - regex: "@ts-(ignore|nocheck)\\b"
+    - regex: "@ts-expect-error\\s*$"
+    - all:
+        - regex: "eslint-disable"
+        - not:
+            regex: "eslint-disable-next-line"

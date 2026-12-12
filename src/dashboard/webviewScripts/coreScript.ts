@@ -12,7 +12,7 @@ let compactMode = persistedUiState.compactMode === true;
 const DEFAULT_DETAIL_HEIGHT_PERCENT = ${DEFAULT_DETAIL_HEIGHT_PERCENT};
 function normalizeDetailHeightPercent(value){ return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 100 ? value : DEFAULT_DETAIL_HEIGHT_PERCENT; }
 let detailHeightPercent = normalizeDetailHeightPercent(persistedUiState.detailHeightPercent);
-const quickFilters = new Set(Array.isArray(persistedUiState.quickFilters) ? persistedUiState.quickFilters.filter(function(value){ return ['mine','open','overdue','high','editing'].includes(value); }) : ['open']);
+const quickFilters = new Set(Array.isArray(persistedUiState.quickFilters) ? persistedUiState.quickFilters.filter(function(value){ return ['mine','open','overdue','high'].includes(value); }) : ['open']);
 
 // 業務状態は DashboardState、Webview 固有のレイアウト選択はvscode.setStateで保持する。
 // 以下はそれ以外の表示用一時状態。
@@ -39,6 +39,7 @@ const collapsedTicketIds = new Set();
 const activeSyncRequests = new Set();
 const activeRefreshRequests = new Set();
 const unsyncedFeedbackRequests = new Set();
+const bulkUnsyncedRequests = new Set();
 
 function esc(value){ return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function send(message){ vscode.postMessage(message); }
@@ -51,7 +52,7 @@ function req(type, extra){
     send(Object.assign({type:type,requestId:requestId}, extra || {}));
     return requestId;
   }
-  const queueAction = ['unsynced.syncOne','unsynced.syncAll','unsynced.discardOne','unsynced.discardPendingChange','unsynced.abandonOne','unsynced.forgetAbandoned','unsynced.forgetAllAbandoned','unsynced.startNewTicketEdit'].includes(type);
+  const queueAction = ['unsynced.syncOne','unsynced.syncAll','unsynced.syncSelected','unsynced.discardOne','unsynced.discardSelected','unsynced.discardPendingChange','unsynced.abandonOne','unsynced.forgetAbandoned','unsynced.forgetAllAbandoned','unsynced.startNewTicketEdit'].includes(type);
   const ticketAction = type === 'ticket.syncSelected' || type === 'ticket.reviewConflict';
   const draftSyncAction = type === 'ticket.syncDraft';
   const commentSyncAction = type === 'comment.syncSelected';
@@ -59,6 +60,7 @@ function req(type, extra){
   if(ticketAction && state?.selectedTicket?.syncState === 'Syncing') return;
   const requestId='req-'+(++requestCounter);
   if(queueAction) unsyncedFeedbackRequests.add(requestId);
+  if(type === 'unsynced.syncSelected' || type === 'unsynced.discardSelected') bulkUnsyncedRequests.add(requestId);
   if(ticketAction) ticketSyncRequests.set(requestId,extra.ticketId);
   if(queueAction || ticketAction || draftSyncAction || commentSyncAction){ activeSyncRequests.add(requestId); updateSyncButtonStates(); }
   send(Object.assign({type:type,requestId:requestId}, extra || {}));
@@ -72,9 +74,13 @@ function safeJson(value){ try { return esc(JSON.stringify(value)); } catch { ret
 function captureFocus(root){
   const element=document.activeElement;
   if(!element || !root.contains(element)) return null;
+  const editingCard=element.closest('#editing-list .editing-card');
+  if(editingCard){
+    return {editingId:editingCard.dataset.editingId,editingIndex:Array.from(editingCard.parentNode.querySelectorAll('.editing-card')).indexOf(editingCard)};
+  }
   const card=element.closest('#unsynced-list .unsynced-card');
   if(card){
-    return {queueKey:card.dataset.queueKey,pendingFocus:card.dataset.pendingFocus,queueIndex:Array.from(card.parentNode.querySelectorAll('.unsynced-card')).indexOf(card),action:element.dataset.unsyncedAction,moreOpen:!!card.querySelector('.unsynced-more[open]')};
+    return {queueKey:card.dataset.queueKey,pendingFocus:card.dataset.pendingFocus,queueIndex:Array.from(card.parentNode.querySelectorAll('.unsynced-card')).indexOf(card),action:element.dataset.unsyncedAction};
   }
   let selector=element.id ? '#'+CSS.escape(element.id) : null;
   if(!selector){
@@ -92,13 +98,21 @@ function captureFocus(root){
 }
 function restoreFocus(focus){
   if(!focus) return;
+  if(focus.editingIndex !== undefined){
+    if(document.getElementById('panel-editing').hidden) return;
+    const cards=Array.from(document.querySelectorAll('#editing-list .editing-card'));
+    const same=cards.find(function(card){ return focus.editingId && card.dataset.editingId === focus.editingId; });
+    const card=same || cards[Math.min(focus.editingIndex,cards.length-1)];
+    if(!card){ document.getElementById('editing-list')?.focus({preventScroll:true}); return; }
+    card.focus({preventScroll:true});
+    return;
+  }
   if(focus.queueIndex !== undefined){
     if(document.getElementById('panel-unsynced').hidden) return;
     const cards=Array.from(document.querySelectorAll('#unsynced-list .unsynced-card'));
     const same=cards.find(function(card){ return focus.queueKey ? card.dataset.queueKey === focus.queueKey : card.dataset.pendingFocus === focus.pendingFocus; });
     const card=same || cards[Math.min(focus.queueIndex,cards.length-1)];
     if(!card){ const feedback=document.getElementById('unsynced-feedback'); (feedback.classList.contains('hidden') ? document.getElementById('unsynced-list') : feedback).focus({preventScroll:true}); return; }
-    if(same && focus.moreOpen) card.querySelector('.unsynced-more').open=true;
     const action=same && focus.action ? card.querySelector('[data-unsynced-action="'+CSS.escape(focus.action)+'"]') : null;
     const target=action && !action.disabled ? action : card;
     target.focus({preventScroll:true});

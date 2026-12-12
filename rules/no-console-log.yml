@@ -1,0 +1,16 @@
+id: no-console-log
+language: TypeScript
+severity: error
+message: Direct console.* calls are forbidden in layered modules. Use logOperation in src/utils/redmineLogger.ts (or an extension-host logging adapter) instead.
+note: See agents/rules/logging-and-secrets.md.
+files:
+  - src/layers/**/*.ts
+  - src/contracts/**/*.ts
+  - src/packages/**/*.ts
+rule:
+  any:
+    - pattern: console.log($$$ARGS)
+    - pattern: console.info($$$ARGS)
+    - pattern: console.debug($$$ARGS)
+    - pattern: console.warn($$$ARGS)
+    - pattern: console.error($$$ARGS)

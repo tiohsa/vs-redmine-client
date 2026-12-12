@@ -1,0 +1,23 @@
+id: no-file-level-ts-suppression
+valid:
+  - |
+    const value: number = 1;
+  - |
+    // @ts-expect-error external SDK type mismatch on legacy callback
+    legacySdkCall(input);
+  - |
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- SDK property name
+    import { some_api } from "external-sdk";
+invalid:
+  - |
+    // @ts-ignore
+    const broken: number = "x";
+  - |
+    // @ts-nocheck
+    export const skipped = 1;
+  - |
+    // @ts-expect-error
+    const missingReason: number = "x";
+  - |
+    /* eslint-disable */
+    const disabled = 1;

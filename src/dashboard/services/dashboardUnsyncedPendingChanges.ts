@@ -11,7 +11,7 @@ export function pendingChangeFocusId(scope: string, generation: number, id: stri
   return createHash("sha256").update(JSON.stringify([scope, generation, id])).digest("hex");
 }
 
-function matchesQueueKey(left: DashboardUnsyncedKey, right: DashboardUnsyncedKey): boolean {
+export function matchesQueueKey(left: DashboardUnsyncedKey, right: DashboardUnsyncedKey): boolean {
   switch (left.kind) {
     case "ticket": return right.kind === "ticket" && left.ticketId === right.ticketId;
     case "newTicket": return right.kind === "newTicket" &&

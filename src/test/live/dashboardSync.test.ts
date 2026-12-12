@@ -108,7 +108,9 @@ liveTest("LIVE-U06", "結果不明を画面から同期放棄してremoteと処�
   const ui = await openLiveDashboard(live);
   try {
     await ui.click("[data-sync-key]");
-    await ui.dom(".unsynced-more summary");
+    await ui.dom("[data-abandon-key]");
+    const moreMenu = await ui.dom(undefined, false, ".unsynced-more");
+    assert.deepStrictEqual(moreMenu.matches, []);
     const confirm = chooseConfirmation(vscode.l10n.t("Abandon sync and exclude"));
     try { await ui.click("[data-abandon-key]"); } finally { confirm.dispose(); }
     assert.strictEqual(ui.store.getState().unsynced.totalCount, 0);

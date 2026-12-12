@@ -344,6 +344,9 @@ export const buildIssueUpdatePayload = (
   if (fields.description !== undefined) {
     payload.description = fields.description;
   }
+  if (fields.projectId !== undefined) {
+    payload.project_id = fields.projectId;
+  }
   if (fields.statusId !== undefined) {
     payload.status_id = fields.statusId;
   }

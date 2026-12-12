@@ -1,8 +1,19 @@
 {
+  "runtime": {
+    "startCommand": "pnpm run test:e2e:up",
+    "healthCheck": "pnpm run test:dashboard-ui",
+    "isolationMode": "ephemeral-process"
+  },
+  "defaultPerformanceBudget": {
+    "maxStartupMs": 5000,
+    "maxActionLatencyMs": 2000,
+    "maxFrameRenderMs": 16
+  },
   "features": [
     {
       "id": "connection",
-      "name": "接続先と API キー",
+      "summary": "接続先と API キー",
+      "entryPoint": "redmine-client.setApiKey",
       "entryPoints": [
         "redmine-clientActivityDashboard",
         "redmine-client.setApiKey",
@@ -10,10 +21,20 @@
         "redmine-client.showApiKeyStatus",
         "redmine-client.assignEditorToCurrentConnection"
       ],
-      "selectors": [
-        "#tab-settings",
-        "#set-apikey-btn",
-        "#clear-api-key-btn"
+      "selectors": {
+        "settingsTab": "#tab-settings",
+        "setApiKeyButton": "#set-apikey-btn",
+        "clearApiKeyButton": "#clear-api-key-btn"
+      },
+      "flows": [
+        {
+          "name": "configure-api-key",
+          "steps": [
+            "Open Settings tab in Dashboard or run redmine-client.setApiKey",
+            "Store normalized connectionScope API key in SecretStorage",
+            "Reject non-loopback HTTP endpoints before sending credentials"
+          ]
+        }
       ],
       "invariants": [
         "API キーは正規化された connectionScope ごとに SecretStorage へ保存する。",
@@ -23,11 +44,15 @@
         "src/test/connectionScope.test.ts",
         "src/test/dashboardConnectionReset.test.ts",
         "src/test/live/dashboardWorkflow.test.ts"
-      ]
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
     },
     {
       "id": "ticket-browsing",
-      "name": "プロジェクト選択とチケット検索",
+      "summary": "プロジェクト選択とチケット検索",
+      "entryPoint": "redmine-client.searchTickets",
       "entryPoints": [
         "redmine-clientActivityDashboard",
         "redmine-client.selectProject",
@@ -36,16 +61,28 @@
         "redmine-client.refreshTickets",
         "redmine-client.toggleCompactMode"
       ],
-      "selectors": [
-        "#project-select-trigger",
-        "#tab-tickets",
-        "#search-input",
-        "#detail-focus-toggle",
-        "#advanced-filter-dialog",
-        ".ticket-row[data-id]",
-        "#tab-settings",
-        "#set-sort-field",
-        "#set-sort-dir"
+      "selectors": {
+        "projectSelectTrigger": "#project-select-trigger",
+        "ticketsTab": "#tab-tickets",
+        "searchInput": "#search-input",
+        "detailFocusToggle": "#detail-focus-toggle",
+        "advancedFilterDialog": "#advanced-filter-dialog",
+        "ticketRow": ".ticket-row[data-id]",
+        "editingTab": "#tab-editing",
+        "editingFilterBar": "#editing-filter-bar",
+        "settingsTab": "#tab-settings",
+        "sortField": "#set-sort-field",
+        "sortDir": "#set-sort-dir"
+      },
+      "flows": [
+        {
+          "name": "search-and-sort-tickets",
+          "steps": [
+            "Select project in Dashboard or run redmine-client.selectProject",
+            "Focus search input via redmine-client.searchTickets while preserving query state",
+            "Apply due/start date sorting while keeping hierarchy and direct match priority"
+          ]
+        }
       ],
       "invariants": [
         "プロジェクト選択と子プロジェクトの設定に従ってチケットを表示する。",
@@ -62,13 +99,18 @@
         "src/test/ticketListSettingsStore.test.ts",
         "src/test/dashboardValidationExtended.test.ts",
         "src/test/createdTicketListSelection.test.ts",
+        "src/test/editingDashboardViewModel.test.ts",
         "scripts/check-dashboard-ui.cjs",
         "src/test/live/dashboardWorkflow.test.ts"
-      ]
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
     },
     {
       "id": "ticket-editing",
-      "name": "チケットの作成・Markdown 編集・削除",
+      "summary": "チケットの作成・Markdown 編集・削除",
+      "entryPoint": "redmine-client.createTicketFromDashboard",
       "entryPoints": [
         "redmine-clientActivityDashboard",
         "redmine-client.createTicketFromDashboard",
@@ -77,15 +119,26 @@
         "redmine-client.openTicketPreview",
         "redmine-client.syncOpenEditor",
         "redmine-client.editFieldViaQuickPick",
+        "redmine-client.changeTicketProject",
         "redmine-client.openInBrowser"
       ],
-      "selectors": [
-        "#ticket-detail-card",
-        ".ticket-hover-actions",
-        "[data-ticket-action=\"sync\"]",
-        "[data-ticket-action=\"browser\"]",
-        "[data-ticket-action=\"delete\"]",
-        "#detail-cancel-btn"
+      "selectors": {
+        "detailCard": "#ticket-detail-card",
+        "hoverActions": ".ticket-hover-actions",
+        "syncAction": "[data-ticket-action=\"sync\"]",
+        "browserAction": "[data-ticket-action=\"browser\"]",
+        "deleteAction": "[data-ticket-action=\"delete\"]",
+        "detailCancelButton": "#detail-cancel-btn"
+      },
+      "flows": [
+        {
+          "name": "create-edit-and-delete-ticket",
+          "steps": [
+            "Create or open a ticket draft isolated per connectionScope",
+            "Sync Markdown header/metadata edits via extension host",
+            "Review pending changes and block deletion when unreadable or unsynced descendants exist"
+          ]
+        }
       ],
       "invariants": [
         "作成時は Markdown の見出しとメタデータをチケットの入力に反映する。",
@@ -106,14 +159,20 @@
         "src/test/dashboardDeletionIntegration.test.ts",
         "src/test/dashboardDeletionProtection.test.ts",
         "src/test/pendingChangeReviewPresenter.test.ts",
+        "src/test/changeTicketProject.test.ts",
+        "src/test/ticketProjectMoveSync.test.ts",
         "scripts/check-dashboard-ui.cjs",
         "src/test/live/dashboardWorkflow.test.ts",
         "src/test/live/editorWorkflowSync.test.ts"
-      ]
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
     },
     {
       "id": "comments",
-      "name": "コメントの閲覧・追加・編集・削除",
+      "summary": "コメントの閲覧・追加・編集・削除",
+      "entryPoint": "redmine-client.addCommentFromComments",
       "entryPoints": [
         "redmine-clientActivityDashboard",
         "redmine-client.refreshComments",
@@ -121,13 +180,23 @@
         "redmine-client.editComment",
         "redmine-client.openInBrowser"
       ],
-      "selectors": [
-        "#comments-list",
-        "#detail-comment-count",
-        "#add-comment-btn",
-        "#reload-comments-btn",
-        "[data-comment-action=\"browser\"]",
-        "[data-comment-action=\"delete\"]"
+      "selectors": {
+        "commentsList": "#comments-list",
+        "commentCount": "#detail-comment-count",
+        "addCommentButton": "#add-comment-btn",
+        "reloadCommentsButton": "#reload-comments-btn",
+        "browserAction": "[data-comment-action=\"browser\"]",
+        "deleteAction": "[data-comment-action=\"delete\"]"
+      },
+      "flows": [
+        {
+          "name": "comment-lifecycle",
+          "steps": [
+            "Display comments for the selected ticket",
+            "Create or edit authorized comment in Markdown editor",
+            "Verify parent ticket and journal ID before approved comment body deletion"
+          ]
+        }
       ],
       "invariants": [
         "選択チケットのコメントを表示する。",
@@ -150,23 +219,37 @@
         "src/test/stabilizeDashboard013SaveSerialization.test.ts",
         "src/test/live/isolationSync.test.ts",
         "src/test/live/dashboardWorkflow.test.ts"
-      ]
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
     },
     {
       "id": "offline-sync",
-      "name": "未同期の変更と同期の復旧",
+      "summary": "未同期の変更と同期の復旧",
+      "entryPoint": "redmine-client.runOfflineSync",
       "entryPoints": [
         "redmine-clientActivityDashboard",
         "redmine-client.runOfflineSync",
         "redmine-client.configureOfflineSyncMode",
         "redmine-client.syncAllOpenEditors"
       ],
-      "selectors": [
-        "#tab-unsynced",
-        "#unsynced-list",
-        "#unsynced-list [data-pending-id]",
-        "#unsynced-list [data-discard-pending-id]",
-        "#sync-all-btn"
+      "selectors": {
+        "unsyncedTab": "#tab-unsynced",
+        "unsyncedList": "#unsynced-list",
+        "pendingItem": "#unsynced-list [data-pending-id]",
+        "discardPendingButton": "#unsynced-list [data-discard-pending-id]",
+        "syncAllButton": "#sync-all-btn"
+      },
+      "flows": [
+        {
+          "name": "offline-sync-and-recovery",
+          "steps": [
+            "Queue local changes under scope transaction boundaries",
+            "Execute remote write -> read-back / reconciliation -> local finalization",
+            "Reject stale revision/attemptGeneration callbacks and never auto-retry commit_unknown"
+          ]
+        }
       ],
       "invariants": [
         "キュー未登録の変更は元のエディターを開け、承認なしの書き込みは行わない。すべて同期はキュー項目だけを処理する。",
@@ -188,20 +271,33 @@
         "src/test/syncLifecycleBoundary.test.ts",
         "src/test/syncLifecycleOwnership.test.ts",
         "src/test/createdTicketListSelection.test.ts"
-      ]
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
     },
     {
       "id": "editor-defaults",
-      "name": "エディターの既定値",
+      "summary": "エディターの既定値",
+      "entryPoint": "redmine-client.configureEditorDefaults",
       "entryPoints": [
         "redmine-clientActivityDashboard",
         "redmine-client.configureEditorDefaults"
       ],
-      "selectors": [
-        "#tab-settings",
-        "#set-editor-subject",
-        "#set-editor-start-date",
-        "#reset-editor-defaults-btn"
+      "selectors": {
+        "settingsTab": "#tab-settings",
+        "subjectInput": "#set-editor-subject",
+        "startDateInput": "#set-editor-start-date",
+        "resetButton": "#reset-editor-defaults-btn"
+      },
+      "flows": [
+        {
+          "name": "apply-editor-defaults",
+          "steps": [
+            "Configure default ticket editor values in Dashboard Settings",
+            "Create a new ticket draft and verify configured defaults are applied"
+          ]
+        }
       ],
       "invariants": [
         "設定した既定値を新規チケットの入力に適用できる。"
@@ -210,216 +306,10 @@
         "src/test/dashboardSettingsState.test.ts",
         "src/test/live/dashboardWorkflow.test.ts",
         "src/test/live/editorWorkflowSync.test.ts"
-      ]
-    }
-  ],
-  "entryPoints": [
-    {
-      "id": "redmine-client.setApiKey",
-      "label": "%command.setApiKey.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.clearApiKey",
-      "label": "%command.clearApiKey.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.showApiKeyStatus",
-      "label": "%command.showApiKeyStatus.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.assignEditorToCurrentConnection",
-      "label": "%command.assignEditorToCurrentConnection.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.refreshTickets",
-      "label": "%command.refreshTickets.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.searchTickets",
-      "label": "%command.searchTickets.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.refreshComments",
-      "label": "%command.refreshComments.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.reloadTicket",
-      "label": "%command.reloadTicket.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.reloadComment",
-      "label": "%command.reloadComment.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.selectProject",
-      "label": "%command.selectProject.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.toggleChildProjects",
-      "label": "%command.toggleChildProjects.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.openTicketPreview",
-      "label": "%command.openTicketPreview.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.openExtraTicketEditor",
-      "label": "%command.openExtraTicketEditor.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.configureEditorDefaults",
-      "label": "%command.configureEditorDefaults.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.createTicketFromMarkdownHeader",
-      "label": "%command.createTicketFromMarkdownHeader.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.insertRedmineTicketFrontmatter",
-      "label": "%command.insertRedmineTicketFrontmatter.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.createChildTicketFromList",
-      "label": "%command.createChildTicketFromList.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.openProjectInBrowser",
-      "label": "%command.openProjectInBrowser.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.openInBrowser",
-      "label": "%command.openInBrowser.title%",
-      "navigation": "Command Palette / Editor title",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.openTicketInBrowser",
-      "label": "%command.openTicketInBrowser.title%",
-      "navigation": "Compatibility command",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.openCommentInBrowser",
-      "label": "%command.openCommentInBrowser.title%",
-      "navigation": "Compatibility command",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.editComment",
-      "label": "%command.editComment.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.addCommentFromComments",
-      "label": "%command.addCommentFromComments.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.runOfflineSync",
-      "label": "%command.runOfflineSync.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.configureOfflineSyncMode",
-      "label": "%command.configureOfflineSyncMode.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.syncToRedmine",
-      "label": "%command.syncToRedmine.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.syncOpenEditor",
-      "label": "%command.syncOpenEditor.title%",
-      "navigation": "Internal command",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.syncAllOpenEditors",
-      "label": "%command.syncAllOpenEditors.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.referenceExample",
-      "label": "%command.referenceExample%",
-      "navigation": "Verification command",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.editFieldViaQuickPick",
-      "label": "%command.editFieldViaQuickPick.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.createTicketFromDashboard",
-      "label": "%command.createTicketFromDashboard.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-client.toggleCompactMode",
-      "label": "%command.toggleCompactMode.title%",
-      "navigation": "Command Palette",
-      "shortcuts": []
-    },
-    {
-      "id": "redmine-clientActivityDashboard",
-      "label": "%view.dashboard.name%",
-      "navigation": "redmine-clientActivity"
-    }
-  ],
-  "scenarios": [
-    {
-      "id": "reference-example",
-      "command": "redmine-client.referenceExample",
-      "expectedResult": "ready",
-      "maxLatencyMs": 2000,
-      "maxCpuMs": 2000,
-      "maxRssBytes": 805306368
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
     }
   ]
 }

@@ -324,15 +324,35 @@ suite("Dashboard メッセージバリデーション", () => {
     assert.strictEqual(r.ok, true);
   });
 
-  test("settings.update: syncFilter は許可値のみ受け入れ、不正値は拒否する", () => {
-    for (const syncFilter of ["all", "dirty", "editing", "unsynced"]) {
+  test("settings.update: syncFilter は拒否される", () => {
+    for (const syncFilter of ["all", "dirty", "editing", "unsynced", "invalid"]) {
       assert.strictEqual(
         validateDashboardMessage({ type: "settings.update", requestId: "r", patch: { filters: { syncFilter } } }).ok,
-        true,
+        false,
       );
     }
+  });
+
+  test("tickets.setQuickFilters: editing は拒否され 4 種のみ許可される", () => {
     assert.strictEqual(
-      validateDashboardMessage({ type: "settings.update", requestId: "r", patch: { filters: { syncFilter: "invalid" } } }).ok,
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "r", quickFilters: ["mine", "open", "overdue", "high"] }).ok,
+      true,
+    );
+    assert.strictEqual(
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "r", quickFilters: ["open", "editing"] }).ok,
+      false,
+    );
+  });
+
+  test("comment.openDraft: 正の ticketId と任意の文字列 documentUri のみ許可される", () => {
+    assert.strictEqual(validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 10 }).ok, true);
+    assert.strictEqual(
+      validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 10, documentUri: "untitled:c.md" }).ok,
+      true,
+    );
+    assert.strictEqual(validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 0 }).ok, false);
+    assert.strictEqual(
+      validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 10, documentUri: 123 }).ok,
       false,
     );
   });
@@ -371,6 +391,46 @@ suite("Dashboard メッセージバリデーション", () => {
     }).ok, true);
     assert.strictEqual(validateDashboardMessage({
       type: "unsynced.syncOne", requestId: "r", key: { kind: "comment", ticketId: 905, operationId: "" },
+    }).ok, false);
+  });
+
+  test("unsynced.syncSelected は 1 件以上の有効なキー配列のみ受け入れる", () => {
+    const valid = validateDashboardMessage({
+      type: "unsynced.syncSelected",
+      requestId: "r-bulk-sync",
+      keys: [{ kind: "ticket", ticketId: 10 }, { kind: "newTicket", queueId: "q1" }],
+    });
+    assert.strictEqual(valid.ok, true);
+    assert.strictEqual(validateDashboardMessage({
+      type: "unsynced.syncSelected", requestId: "r-empty", keys: [],
+    }).ok, false);
+    assert.strictEqual(validateDashboardMessage({
+      type: "unsynced.syncSelected", requestId: "r-bad", keys: [{ kind: "ticket", ticketId: 0 }],
+    }).ok, false);
+    assert.strictEqual(validateDashboardMessage({
+      type: "unsynced.syncSelected",
+      requestId: "r-over",
+      keys: Array.from({ length: 501 }, (_, idx) => ({ kind: "ticket", ticketId: idx + 1 })),
+    }).ok, false);
+  });
+
+  test("unsynced.discardSelected はキー配列と sha256 pendingItemIds を検証する", () => {
+    const validId = "a".repeat(64);
+    const valid = validateDashboardMessage({
+      type: "unsynced.discardSelected",
+      requestId: "r-bulk-discard",
+      keys: [{ kind: "ticket", ticketId: 10 }],
+      pendingItemIds: [validId],
+    });
+    assert.strictEqual(valid.ok, true);
+    assert.strictEqual(validateDashboardMessage({
+      type: "unsynced.discardSelected", requestId: "r-empty", keys: [], pendingItemIds: [],
+    }).ok, false);
+    assert.strictEqual(validateDashboardMessage({
+      type: "unsynced.discardSelected", requestId: "r-bad-id", keys: [], pendingItemIds: ["not-sha256"],
+    }).ok, false);
+    assert.strictEqual(validateDashboardMessage({
+      type: "unsynced.discardSelected", requestId: "r-bad-key", keys: [{ kind: "newTicket" }], pendingItemIds: [validId],
     }).ok, false);
   });
 });

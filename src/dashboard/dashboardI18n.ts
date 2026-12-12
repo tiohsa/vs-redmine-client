@@ -37,8 +37,21 @@ export interface DashboardStrings {
   // Tabs
   tabTickets: string;
   tabUnsynced: string;
+  tabEditing: string;
   tabComments: string;
   tabSettings: string;
+  // Editing tab
+  editingCountLabel: string;
+  editingFilterLabel: string;
+  editingFilterAll: string;
+  editingFilterTicket: string;
+  editingFilterNewTicket: string;
+  editingFilterComment: string;
+  editingKindTicket: string;
+  editingKindNewTicket: string;
+  editingKindComment: string;
+  noEditingItems: string;
+  noMatchingEditingItems: string;
   // Search
   searchPlaceholder: string;
   clearSearch: string;
@@ -51,7 +64,6 @@ export interface DashboardStrings {
   quickOpen: string;
   quickOverdue: string;
   quickHighPriority: string;
-  quickEditing: string;
   quickUnsynced: string;
   clearFilters: string;
   openSettingsJson: string;
@@ -160,6 +172,12 @@ export interface DashboardStrings {
   unsyncedCountLabel: string;
   localPendingChanges: string;
   openPendingPreview: string;
+  selectAllUnsynced: string;
+  selectUnsyncedItem: string;
+  selectedCount: string;
+  syncSelectedBtn: string;
+  discardSelectedBtn: string;
+  selectionUnavailableReason: string;
   // Comments tab
   commentsForTicket: string;
   reloadComments: string;
@@ -200,11 +218,6 @@ export interface DashboardStrings {
   filterIncludeUnassignedLabel: string;
   filterStatusLabel: string;
   filterStatusAria: string;
-  filterSyncStateLabel: string;
-  filterSyncAll: string;
-  filterSyncDirtyOnly: string;
-  filterSyncEditing: string;
-  filterSyncUnsynced: string;
   sectionSort: string;
   sortFieldLabel: string;
   sortDefaultOption: string;
@@ -279,8 +292,21 @@ export const buildDashboardStrings = (): DashboardStrings => ({
   // Tabs
   tabTickets: vscode.l10n.t("Tickets"),
   tabUnsynced: vscode.l10n.t("Unsynced"),
+  tabEditing: vscode.l10n.t("Editing"),
   tabComments: vscode.l10n.t("Comments"),
   tabSettings: vscode.l10n.t("Settings"),
+  // Editing tab
+  editingCountLabel: vscode.l10n.t("Editing: {0}"),
+  editingFilterLabel: vscode.l10n.t("Filter editing items"),
+  editingFilterAll: vscode.l10n.t("All"),
+  editingFilterTicket: vscode.l10n.t("Existing tickets"),
+  editingFilterNewTicket: vscode.l10n.t("New drafts"),
+  editingFilterComment: vscode.l10n.t("Comments"),
+  editingKindTicket: vscode.l10n.t("Ticket"),
+  editingKindNewTicket: vscode.l10n.t("New draft"),
+  editingKindComment: vscode.l10n.t("Comment"),
+  noEditingItems: vscode.l10n.t("No items currently being edited."),
+  noMatchingEditingItems: vscode.l10n.t("No editing items match this filter."),
   // Search
   searchPlaceholder: vscode.l10n.t("Ticket number, subject or description…"),
   clearSearch: vscode.l10n.t("Clear search"),
@@ -293,7 +319,6 @@ export const buildDashboardStrings = (): DashboardStrings => ({
   quickOpen: vscode.l10n.t("Open issues"),
   quickOverdue: vscode.l10n.t("Overdue"),
   quickHighPriority: vscode.l10n.t("High priority"),
-  quickEditing: vscode.l10n.t("Editing"),
   quickUnsynced: vscode.l10n.t("Unsynced"),
   clearFilters: vscode.l10n.t("Clear filters"),
   openSettingsJson: vscode.l10n.t("Open settings.json"),
@@ -402,6 +427,12 @@ export const buildDashboardStrings = (): DashboardStrings => ({
   unsyncedCountLabel: vscode.l10n.t("Unsynced changes: {0}"),
   localPendingChanges: vscode.l10n.t("Local pending changes"),
   openPendingPreview: vscode.l10n.t("Open read-only copy"),
+  selectAllUnsynced: vscode.l10n.t("Select all"),
+  selectUnsyncedItem: vscode.l10n.t("Select {0}"),
+  selectedCount: vscode.l10n.t("{0} selected"),
+  syncSelectedBtn: vscode.l10n.t("Sync selected"),
+  discardSelectedBtn: vscode.l10n.t("Discard selected"),
+  selectionUnavailableReason: vscode.l10n.t("This item cannot be included in bulk actions."),
   // Comments tab
   commentsForTicket: vscode.l10n.t("Comments for ticket"),
   reloadComments: vscode.l10n.t("Refresh"),
@@ -442,11 +473,6 @@ export const buildDashboardStrings = (): DashboardStrings => ({
   filterIncludeUnassignedLabel: vscode.l10n.t("Include unassigned"),
   filterStatusLabel: vscode.l10n.t("Status"),
   filterStatusAria: vscode.l10n.t("Status filter"),
-  filterSyncStateLabel: vscode.l10n.t("Sync state"),
-  filterSyncAll: vscode.l10n.t("All"),
-  filterSyncDirtyOnly: vscode.l10n.t("Editing (existing tickets only)"),
-  filterSyncEditing: vscode.l10n.t("Editing (including #NEW drafts)"),
-  filterSyncUnsynced: vscode.l10n.t("All unsynced"),
   sectionSort: vscode.l10n.t("Sort"),
   sortFieldLabel: vscode.l10n.t("Sort field"),
   sortDefaultOption: vscode.l10n.t("Default"),

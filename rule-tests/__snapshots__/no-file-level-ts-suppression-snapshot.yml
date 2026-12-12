@@ -1,0 +1,26 @@
+id: no-file-level-ts-suppression
+snapshots:
+  "/* eslint-disable */\nconst disabled = 1;\n":
+    labels:
+    - source: /* eslint-disable */
+      style: primary
+      start: 0
+      end: 20
+  "// @ts-expect-error\nconst missingReason: number = \"x\";\n":
+    labels:
+    - source: // @ts-expect-error
+      style: primary
+      start: 0
+      end: 19
+  "// @ts-ignore\nconst broken: number = \"x\";\n":
+    labels:
+    - source: // @ts-ignore
+      style: primary
+      start: 0
+      end: 13
+  "// @ts-nocheck\nexport const skipped = 1;\n":
+    labels:
+    - source: // @ts-nocheck
+      style: primary
+      start: 0
+      end: 14

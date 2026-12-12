@@ -35,6 +35,7 @@ export interface Ticket {
 export interface TicketUpdateFields {
   subject?: string;
   description?: string;
+  projectId?: number;
   statusId?: number;
   assigneeId?: number;
   assignedToId?: number | "";

@@ -5,6 +5,7 @@ import type { TicketUpdateFields } from "../../redmine/types";
 import { resolveEditorBaseDir } from "../../utils/editorBaseDir";
 import { processMarkdownImageUploads } from "../../utils/markdownImageUpload";
 import { applyEditorContent } from "../ticketPreview";
+import { setEditorProjectId } from "../ticketEditorRegistry";
 import {
   buildTicketEditorContent,
   parseTicketEditorContent,
@@ -90,23 +91,42 @@ export const syncTicketDraft = async (
   const metadataChanges = computeMetadataChanges(draft.baseMetadata, metadata);
 
   let remoteDetail: IssueDetailResult | undefined;
+  const requestedProjectId = parsed.controlFields?.project_id;
+  let baseProjectId = draft.baseProjectId;
 
-  if (metadataChanges.tracker !== undefined || metadataChanges.assignee !== undefined) {
+  if (
+    metadataChanges.tracker !== undefined ||
+    metadataChanges.assignee !== undefined ||
+    (requestedProjectId !== undefined && baseProjectId === undefined)
+  ) {
     try {
       remoteDetail = await deps.getIssueDetail(input.ticketId);
+      baseProjectId ??= remoteDetail.ticket.projectId;
     } catch (error) {
       return mapErrorToResult(error);
     }
   }
 
+  const projectIdChanged =
+    requestedProjectId !== undefined &&
+    baseProjectId !== undefined &&
+    requestedProjectId !== baseProjectId;
+  const targetProjectId = projectIdChanged
+    ? requestedProjectId
+    : (baseProjectId ?? remoteDetail?.ticket.projectId);
+
   let metadataFields: TicketUpdateFields = {};
   try {
-    metadataFields = await resolveMetadataUpdates(metadataChanges, deps, remoteDetail?.ticket.projectId);
+    metadataFields = await resolveMetadataUpdates(metadataChanges, deps, targetProjectId);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid metadata.";
     return buildResult("failed", message);
   }
-  const changes = { ...contentChanges, ...metadataFields };
+  const changes: TicketUpdateFields = {
+    ...contentChanges,
+    ...(projectIdChanged ? { projectId: requestedProjectId } : {}),
+    ...metadataFields,
+  };
 
   if (uploadResult.uploads.length > 0) {
     changes.uploads = uploadResult.uploads;
@@ -185,7 +205,10 @@ export const syncTicketDraft = async (
         return mapErrorToResult(error);
       }
     }
-    const projectId = remoteDetail?.ticket.projectId;
+    const projectId =
+      (projectIdChanged ? requestedProjectId : undefined) ??
+      remoteDetail?.ticket.projectId ??
+      draft.baseProjectId;
     if (!projectId) {
       return buildResult("failed", "Missing project ID for child tickets.");
     }
@@ -249,7 +272,16 @@ export const syncTicketDraft = async (
       const detail = await deps.getIssueDetail(input.ticketId);
       syncedTicket = detail.ticket;
       updatedAt = detail.ticket.updatedAt ?? updatedAt;
-      const remoteContent = editorContentFromTicket(detail.ticket, parsed);
+      const rawRemoteContent = editorContentFromTicket(detail.ticket, parsed);
+      const remoteContent = rawRemoteContent.controlFields
+        ? {
+            ...rawRemoteContent,
+            controlFields: {
+              ...rawRemoteContent.controlFields,
+              project_id: detail.ticket.projectId,
+            },
+          }
+        : rawRemoteContent;
       savedContent = buildTicketEditorContent(remoteContent);
       subject = remoteContent.subject;
       description = remoteContent.description;
@@ -271,6 +303,9 @@ export const syncTicketDraft = async (
   );
   if (input.editor) {
     await applyEditorContent(input.editor, savedContent);
+    if (syncedTicket?.projectId !== undefined) {
+      setEditorProjectId(input.editor, syncedTicket.projectId);
+    }
   }
   if (changes.subject && input.onSubjectUpdated) {
     input.onSubjectUpdated(input.ticketId, subject);

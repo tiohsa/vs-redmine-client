@@ -1,0 +1,19 @@
+id: no-raw-timers
+valid:
+  - |
+    import { scheduleTask } from "../../../../../packages/framework-core";
+    const cancel = scheduleTask(() => run(), 100);
+    cancel();
+invalid:
+  - |
+    const timer = setTimeout(() => run(), 100);
+  - |
+    clearTimeout(timer);
+  - |
+    setInterval(() => poll(), 1000);
+  - |
+    clearInterval(intervalId);
+  - |
+    setImmediate(() => flush());
+  - |
+    clearImmediate(immediateId);

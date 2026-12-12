@@ -9,6 +9,7 @@ Provides JavaScript fragments assembled into the Dashboard Webview runtime.
 - `dashboardUpdatesScript.ts`: Applies host events and updates rendered state.
 - `detailResizeScript.ts`: Handles detail-panel resizing and keyboard access.
 - `displayHelpersScript.ts`: Provides shared display and icon helpers.
+- `editingScript.ts`: Renders and handles the independent Editing tab and its kind filter.
 - `layoutScript.ts`: Controls layout modes, popovers, and compact display.
 - `operationFeedbackScript.ts`: Displays operation feedback.
 - `projectPickerScript.ts`: Controls and renders the project picker.

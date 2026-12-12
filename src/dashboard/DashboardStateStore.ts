@@ -22,6 +22,7 @@ const DEFAULT_STATE: DashboardState = {
     statuses: [],
   },
   unsynced: { totalCount: 0, items: [] },
+  editing: { totalCount: 0, items: [] },
   comments: { loading: false, items: [] },
   settings: {
     filters: {
@@ -31,7 +32,6 @@ const DEFAULT_STATE: DashboardState = {
       trackerIds: [],
       assigneeIds: [],
       includeUnassigned: true,
-      syncFilter: "all",
     },
     sort: { direction: "asc" },
     dueDate: {

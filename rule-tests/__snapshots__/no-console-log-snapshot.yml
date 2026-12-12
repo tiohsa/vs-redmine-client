@@ -1,0 +1,32 @@
+id: no-console-log
+snapshots:
+  "console.debug(\"trace\", id);\n":
+    labels:
+    - source: console.debug("trace", id)
+      style: primary
+      start: 0
+      end: 26
+  "console.error(\"failed\", err);\n":
+    labels:
+    - source: console.error("failed", err)
+      style: primary
+      start: 0
+      end: 28
+  "console.info(\"started\");\n":
+    labels:
+    - source: console.info("started")
+      style: primary
+      start: 0
+      end: 23
+  "console.log(\"debug\", payload);\n":
+    labels:
+    - source: console.log("debug", payload)
+      style: primary
+      start: 0
+      end: 29
+  "console.warn(\"warning\", reason);\n":
+    labels:
+    - source: console.warn("warning", reason)
+      style: primary
+      start: 0
+      end: 31

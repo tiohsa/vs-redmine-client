@@ -12,6 +12,7 @@ export interface TicketChangeState {
   subjectChanged: boolean;
   descriptionChanged: boolean;
   metadataChanged: boolean;
+  projectIdChanged: boolean;
   childCreationRequested: boolean;
   hasChanges: boolean;
 }
@@ -20,6 +21,7 @@ export type TicketIntentBase = {
   subject: string;
   description: string;
   metadata: IssueMetadata;
+  projectId?: number;
 };
 
 export const detectTicketIntentChanges = (
@@ -37,17 +39,24 @@ export const detectTicketIntentChanges = (
   const subjectChanged = contentChanges.subject !== undefined;
   const descriptionChanged = contentChanges.description !== undefined;
   const metadataChanged = Object.keys(metadataChanges).length > 0;
+  const requestedProjectId = content.controlFields?.project_id;
+  const projectIdChanged =
+    base.projectId !== undefined &&
+    requestedProjectId !== undefined &&
+    requestedProjectId !== base.projectId;
   const childCreationRequested = (content.metadata.children?.length ?? 0) > 0;
 
   return {
     subjectChanged,
     descriptionChanged,
     metadataChanged,
+    projectIdChanged,
     childCreationRequested,
     hasChanges:
       subjectChanged ||
       descriptionChanged ||
       metadataChanged ||
+      projectIdChanged ||
       childCreationRequested,
   };
 };
@@ -59,6 +68,7 @@ export const detectTicketChanges = (
   subject: draft.baseSubject,
   description: draft.baseDescription,
   metadata: draft.baseMetadata,
+  projectId: draft.baseProjectId,
 }, content);
 
 export const matchesQueuedTicketIntent = (
@@ -69,10 +79,18 @@ export const matchesQueuedTicketIntent = (
   const currentChildren = current.metadata.children ?? [];
   return queuedChildren.length === currentChildren.length &&
     queuedChildren.every((child, index) => child === currentChildren[index]) &&
-    !detectTicketIntentChanges(queued, {
-      ...current,
-      metadata: { ...current.metadata, children: [] },
-    }).hasChanges;
+    !detectTicketIntentChanges(
+      {
+        subject: queued.subject,
+        description: queued.description,
+        metadata: queued.metadata,
+        projectId: queued.controlFields?.project_id,
+      },
+      {
+        ...current,
+        metadata: { ...current.metadata, children: [] },
+      },
+    ).hasChanges;
 };
 
 export const isSafeQueuedTicketUpdate = (

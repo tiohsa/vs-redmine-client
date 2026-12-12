@@ -1,11 +1,9 @@
 # scripts
 
 ## Purpose
-Contains repository maintenance and verification scripts, including architecture checks, Dashboard UI checks, and the real Redmine test workflow. These scripts orchestrate existing verification targets rather than implementing extension behavior.
+Contains repository maintenance and verification scripts, including Dashboard UI checks and the real Redmine test workflow. These scripts orchestrate existing verification targets rather than implementing extension behavior.
 
 ## File Index
-- `architecture-baseline.json`: Records the existing architecture-check baseline.
-- `check-architecture.cjs`: Enforces source architecture rules and baseline accounting.
 - `check-dashboard-ui.cjs`: Drives browser-based Dashboard UI checks.
 - `clean-test-output.js`: Removes generated test output.
 - `redmine-test-env.cjs`: Starts, seeds, tests, or removes the Docker Redmine test environment.

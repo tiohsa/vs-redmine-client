@@ -1110,7 +1110,7 @@ async function main() {
   state.selectedProject = originalSelectedProjectForProjectSearch;
   await push();
   await evaluate(`document.getElementById('tab-tickets').click()`);
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tabs [role="tab"]')).map(tab=>tab.dataset.tab)`), ['tickets','unsynced','settings']);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tabs [role="tab"]')).map(tab=>tab.dataset.tab)`), ['tickets','unsynced','editing','settings']);
   assert.equal(await evaluate(`document.getElementById('tab-comments')`), null);
   assert.equal(await evaluate(`document.getElementById('sync-tray')`), null);
   state.currentUserId = 7;
@@ -1120,8 +1120,7 @@ async function main() {
   state.tickets[0].statusId = 1;
   await push();
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="unsynced"]') === null`), true);
-  assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]') !== null`), true);
-  assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]') === null`), true);
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="open"]').getAttribute('aria-pressed')`), 'true');
   await evaluate(`window.messages.length=0;document.querySelector('[data-quick-filter="mine"]').click()`);
   assert.deepEqual(await evaluate(`window.messages.filter(m=>m.type==='tickets.setQuickFilters').at(-1)?.quickFilters`), ['open','mine']);
@@ -1135,6 +1134,7 @@ async function main() {
   await evaluate(`document.querySelectorAll('[data-quick-filter][aria-pressed="true"]').forEach(button=>button.click())`);
   await evaluate(`document.getElementById('advanced-filters-btn').click()`);
   assert.equal(await evaluate(`document.activeElement.id`), 'advanced-status');
+  assert.equal(await evaluate(`document.getElementById('advanced-sync-filter')`), null);
   await key('Escape');
   assert.equal(await evaluate(`document.activeElement.id`), 'advanced-filters-btn');
 
@@ -1142,7 +1142,7 @@ async function main() {
     { key: { kind: 'newTicket', queueId: 'failed-create' }, label: 'New ticket', lifecycle: 'queued', canRetrySync: true, canSync: true },
   ] };
   await push();
-  assert.ok(await evaluate(`document.querySelector('[data-sync-key]').textContent.includes(${JSON.stringify(strings.retrySync)})`));
+  assert.strictEqual(await evaluate(`document.querySelector('[data-sync-key]').getAttribute('aria-label')`), strings.retrySync);
   await evaluate(`document.querySelector('[data-sync-key]').click()`);
   const retryMessage = await evaluate(`window.messages.filter(m=>m.type==='unsynced.syncOne').at(-1)`);
   assert.equal(retryMessage.key.queueId, 'failed-create');
@@ -1162,7 +1162,53 @@ async function main() {
   await evaluate(`document.querySelectorAll('#unsynced-list button:disabled').forEach(button=>button.click())`);
   assert.equal(await evaluate(`window.messages.filter(m=>m.type==='unsynced.discardOne').length`), discardCount);
   assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list [data-unsynced-action="sync"].btn-primary').length`), 3);
-  assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list .unsynced-more button:disabled[aria-describedby]').length`), 3);
+  assert.equal(await evaluate(`document.querySelector('.unsynced-more')`), null);
+  assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list .unsynced-actions button:disabled[aria-describedby]').length`), 3);
+
+  // Editing タブ: 独立配置・種別ラベル・タブ内フィルター・エディタ表示・フォーカス復元・0件状態
+  assert.equal(await evaluate(`document.getElementById('editing-badge').classList.contains('hidden')`), true);
+  state.editing = {
+    totalCount: 4,
+    items: [
+      { id: 'ticket:901', kind: 'ticket', label: '#901 Other project ticket', ticketId: 901, syncState: 'Dirty' },
+      { id: 'newTicket:q-1', kind: 'newTicket', label: '#NEW Draft ticket', queueId: 'q-1', documentUri: 'untitled:draft-1.md', syncState: 'Draft' },
+      { id: 'comment:902:55', kind: 'comment', label: '#902 Comment #55 update', detail: 'Ticket 902 · edited body', ticketId: 902, commentId: 55, syncState: 'Dirty' },
+      { id: 'comment-draft:903:stored', kind: 'comment', label: '#903 New comment', ticketId: 903, syncState: 'Draft' },
+    ],
+  };
+  await push();
+  assert.equal(await evaluate(`document.getElementById('editing-badge').classList.contains('hidden')`), false);
+  assert.equal(await evaluate(`document.getElementById('editing-badge').textContent`), '4');
+  await evaluate(`document.getElementById('tab-editing').click()`);
+  assert.equal(await evaluate(`document.getElementById('tab-editing').getAttribute('aria-selected')`), 'true');
+  assert.equal(await evaluate(`document.getElementById('panel-editing').hidden`), false);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list .editing-card').length`), 4);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list [data-editing-action="sync"], #editing-list .editing-actions').length`), 0);
+  assert.deepEqual(
+    await evaluate(`Array.from(document.querySelectorAll('#editing-list .editing-kind-tag')).map(el=>el.textContent)`),
+    [strings.editingKindTicket, strings.editingKindNewTicket, strings.editingKindComment, strings.editingKindComment],
+  );
+  await evaluate(`document.querySelector('[data-editing-filter="comment"]').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list .editing-card').length`), 2);
+  assert.equal(await evaluate(`document.querySelector('#editing-list .editing-card').dataset.editingKind`), 'comment');
+  await evaluate(`document.querySelector('[data-editing-filter="all"]').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list .editing-card').length`), 4);
+  await evaluate(`window.messages.length=0;document.querySelector('#editing-list .editing-card[data-editing-id="ticket:901"]').click()`);
+  assert.deepEqual(await evaluate(`window.messages.at(-1)`), { type: 'ticket.openEditor', requestId: await evaluate(`window.messages.at(-1).requestId`), ticketId: 901 });
+  await evaluate(`window.messages.length=0;const card=document.querySelector('#editing-list .editing-card[data-editing-id="newTicket:q-1"]');card.focus();card.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))`);
+  assert.deepEqual(await evaluate(`window.messages.at(-1)`), { type: 'ticket.openDraft', requestId: await evaluate(`window.messages.at(-1).requestId`), queueId: 'q-1', documentUri: 'untitled:draft-1.md' });
+  await evaluate(`document.querySelector('#editing-list .editing-card[data-editing-id="ticket:901"]').focus()`);
+  await push();
+  assert.equal(await evaluate(`document.activeElement.dataset.editingId`), 'ticket:901');
+  state.editing.items.shift();
+  state.editing.totalCount--;
+  await push();
+  assert.equal(await evaluate(`document.activeElement.dataset.editingId`), 'newTicket:q-1');
+  state.editing = { totalCount: 0, items: [] };
+  await push();
+  assert.equal(await evaluate(`document.getElementById('editing-badge').classList.contains('hidden')`), true);
+  assert.equal(await evaluate(`document.querySelector('#editing-list .state-msg').textContent`), strings.noEditingItems);
+  await evaluate(`document.getElementById('tab-unsynced').click()`);
   // 更新しても同じ操作、消えた場合は隣の行にフォーカスを戻す。
   await evaluate(`document.querySelector('[data-sync-key]').focus()`);
   await push();
@@ -1172,18 +1218,14 @@ async function main() {
   assert.equal(await evaluate(`document.activeElement.dataset.queueKey`), JSON.stringify(state.unsynced.items[0].key));
   state.unsynced.items.unshift(focusItem); state.unsynced.totalCount++;
   await push();
-  await evaluate(`const menu=document.querySelector('.unsynced-more');menu.open=true;menu.querySelector('[data-abandon-key]').focus()`);
+  await evaluate(`document.querySelector('[data-abandon-key]').focus()`);
   await push();
   assert.equal(await evaluate(`document.activeElement.dataset.unsyncedAction`), 'abandon');
-  assert.equal(await evaluate(`document.querySelector('.unsynced-more').open`), true);
-  await key('Escape');
-  assert.equal(await evaluate(`document.activeElement.dataset.unsyncedAction`), 'more');
-  assert.equal(await evaluate(`document.querySelector('.unsynced-more').open`), false);
   // nextIntent のみ破棄可能なら同じ queued 表示でも操作が有効になる。
   state.unsynced.items.forEach(item => { item.canDiscard = true; item.discardMode = 'nextIntent'; });
   await push();
   assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list [data-discard-key]').length`), 3);
-  assert.equal(await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').textContent.trim()`), strings.discardLaterChangesAction);
+  assert.equal(await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').getAttribute('aria-label')`), strings.discardLaterChangesAction);
   assert.equal(await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').getAttribute('title')`), strings.discardLaterChangesTitle);
   await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').click()`);
   assert.equal(await evaluate(`window.messages.at(-1).type`), 'unsynced.discardOne');
@@ -1192,7 +1234,7 @@ async function main() {
     { key: { kind: 'ticket', ticketId: 10 }, label: 'Ticket', lifecycle: 'queued', canDiscard: true, discardMode: 'active', canSync: true },
   ] };
   await push();
-  assert.equal(await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').textContent.trim()`), strings.discardAction);
+  assert.equal(await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').getAttribute('aria-label')`), strings.discardAction);
   assert.equal(await evaluate(`document.querySelector('#unsynced-list [data-discard-key]').getAttribute('title')`), strings.discardTitle);
   await evaluate(`document.getElementById('toast-area').replaceChildren()`);
   // Extension Host の応答前にも連打・別入口の同期を抑止する。
@@ -1235,21 +1277,47 @@ async function main() {
   assert.ok(await evaluate(`document.querySelector('.unsynced-state').textContent.includes(${JSON.stringify(strings.syncOutcomeUnknown)})`));
   await evaluate(`window.dispatchEvent(new MessageEvent('message',{data:{type:'operation.success',requestId:'unrelated',message:'完了'}}))`);
   assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list .unsynced-actions button:disabled').length`), 2, 'policy-disabled buttons stay disabled after completion');
+  assert.equal(await evaluate(`document.querySelector('#unsynced-list .unsynced-select').disabled`), true, 'commit_unknown item cannot be selected');
   assert.ok(await evaluate(`document.querySelector('.unsynced-state .badge').classList.contains('sync-review')`));
+  // チェックボックス選択・全選択・一括同期/一括破棄メッセージ送信と完了後クリアを検証する。
+  state.unsynced = {
+    totalCount: 3,
+    items: [
+      { key: { kind: 'ticket', ticketId: 10 }, label: '#10 Ticket', lifecycle: 'queued', canDiscard: true, discardMode: 'active', canSync: true },
+      { key: { kind: 'comment', ticketId: 10, commentId: 20 }, label: '#10 Comment', lifecycle: 'queued', canDiscard: false, discardMode: 'none', canSync: true },
+      { key: { kind: 'newTicket', queueId: 'review-1' }, label: 'Review item', lifecycle: 'commit_unknown', requiresReview: true, canDiscard: false, discardMode: 'none', canSync: false },
+    ],
+  };
+  await push();
+  assert.equal(await evaluate(`document.getElementById('unsynced-bulk-bar').classList.contains('hidden')`), false);
+  await evaluate(`window.messages.length=0; document.getElementById('unsynced-select-all').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list .unsynced-select:checked').length`), 2);
+  await evaluate(`document.getElementById('sync-selected-btn').click()`);
+  const bulkSyncMsg = await evaluate(`window.messages.at(-1)`);
+  assert.equal(bulkSyncMsg.type, 'unsynced.syncSelected');
+  assert.equal(bulkSyncMsg.keys.length, 2);
+  await evaluate(`window.dispatchEvent(new MessageEvent('message',{data:{type:'operation.success',requestId:${JSON.stringify(bulkSyncMsg.requestId)},message:'OK'}}))`);
+  assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list .unsynced-select:checked').length`), 0);
+  await evaluate(`document.querySelector('[data-select-queue-key]').click(); document.getElementById('discard-selected-btn').click()`);
+  const bulkDiscardMsg = await evaluate(`window.messages.at(-1)`);
+  assert.equal(bulkDiscardMsg.type, 'unsynced.discardSelected');
+  assert.equal(bulkDiscardMsg.keys.length, 1);
+  await evaluate(`window.dispatchEvent(new MessageEvent('message',{data:{type:'operation.success',requestId:${JSON.stringify(bulkDiscardMsg.requestId)},message:'OK'}}))`);
   const queueViewport=await evaluate(`({width:innerWidth,height:innerHeight,theme:document.body.className})`);
   for(const width of [320,440,768]){
     await call('Emulation.setDeviceMetricsOverride', {width,height:800,deviceScaleFactor:1,mobile:false});
     for(const theme of ['vscode-light','vscode-dark']){
-      await evaluate(`document.body.className=${JSON.stringify(theme)};document.querySelector('.unsynced-more').open=true;document.getElementById('toast-area').replaceChildren()`);
+      await evaluate(`document.body.className=${JSON.stringify(theme)};document.getElementById('toast-area').replaceChildren()`);
       await settleViewport();
-      assert.equal(await evaluate(`document.querySelector('.unsynced-more-actions').getBoundingClientRect().right <= innerWidth`), true);
-      assert.equal(await evaluate(`document.querySelector('[data-unsynced-action="sync"]').getBoundingClientRect().height < 64`), true, 'expanded menu must not stretch the primary action');
+      assert.equal(await evaluate(`document.querySelector('.unsynced-actions').getBoundingClientRect().right <= innerWidth`), true);
+      assert.equal(await evaluate(`document.querySelector('.unsynced-card').getBoundingClientRect().height < 52`), true, 'unsynced card stays on 1 compact line');
+      assert.equal(await evaluate(`document.querySelector('[data-unsynced-action="sync"]').getBoundingClientRect().height < 48`), true, 'inline action button stays compact');
       const screenshot=await call('Page.captureScreenshot',{format:'png'});
       fs.writeFileSync(path.join(directory,'unsynced-'+width+'-'+theme+'.png'),Buffer.from(screenshot.data,'base64'));
     }
   }
   await call('Emulation.setDeviceMetricsOverride', {width:queueViewport.width,height:queueViewport.height,deviceScaleFactor:1,mobile:false});
-  await evaluate(`document.body.className=${JSON.stringify(queueViewport.theme)};document.getElementById('unsynced-feedback').classList.add('hidden');document.querySelector('.unsynced-more summary').focus()`);
+  await evaluate(`document.body.className=${JSON.stringify(queueViewport.theme)};document.getElementById('unsynced-feedback').classList.add('hidden');document.querySelector('[data-abandon-key]').focus()`);
 
   state.unsynced = { totalCount: 0, items: [] };
   await push();
@@ -1285,20 +1353,20 @@ async function main() {
     await settleViewport();
     const draftCardFits = await evaluate(`(() => {
       const card = document.querySelector('[data-discard-pending-id]').closest('.unsynced-card');
-      const message = [...card.querySelectorAll('.unsynced-detail')].find(detail => detail.textContent === ${JSON.stringify(previewReason)});
       const box = card.getBoundingClientRect();
-      if (!message) return false;
-      const range = document.createRange();
-      range.selectNodeContents(message);
-      const items = [...range.getClientRects(), ...[...card.querySelectorAll('button')].map(button => button.getBoundingClientRect())];
-      return items.every(item => item.left >= box.left && item.right <= box.right && item.top >= box.top && item.bottom <= box.bottom);
+      const bodyTitle = card.querySelector('.unsynced-body')?.getAttribute('title') || '';
+      const buttonsFit = [...card.querySelectorAll('button')].every(button => {
+        const b = button.getBoundingClientRect();
+        return b.left >= box.left && b.right <= box.right && b.top >= box.top && b.bottom <= box.bottom;
+      });
+      return box.height < 52 && box.right <= innerWidth && bodyTitle.includes(${JSON.stringify(previewReason)}) && buttonsFit;
     })()`);
-    assert.equal(draftCardFits, true, `draft card message and buttons stay within the card at ${width}px`);
+    assert.equal(draftCardFits, true, `draft card stays compact and fits within the card at ${width}px`);
   }
   await call('Emulation.setDeviceMetricsOverride', { width: queueViewport.width, height: queueViewport.height, deviceScaleFactor: 1, mobile: false });
   await settleViewport();
   assert.equal(await evaluate(`document.querySelectorAll('[data-discard-pending-id]').length`), 1);
-  assert.equal(await evaluate(`document.querySelector('[data-discard-pending-id]').textContent.trim()`), strings.discardPendingDraft);
+  assert.equal(await evaluate(`document.querySelector('[data-discard-pending-id]').getAttribute('aria-label')`), strings.discardPendingDraft);
   await evaluate(`window.messages.length=0;document.querySelector('[data-discard-pending-id]').focus()`);
   await key('Enter');
   const pendingDiscard = await evaluate(`window.messages.at(-1)`);
@@ -2221,7 +2289,7 @@ async function main() {
   state.loadedTicketCount = 0;
   state.totalTicketCount = 0;
   state.hasMoreTickets = false;
-  state.settings.filters = { subjectQuery: '', statusIds: [9], priorityIds: [2], trackerIds: [1], assigneeIds: [7], includeUnassigned: false, syncFilter: 'editing' };
+  state.settings.filters = { subjectQuery: '', statusIds: [9], priorityIds: [2], trackerIds: [1], assigneeIds: [7], includeUnassigned: false };
   await push();
   assert.equal(await evaluate(`document.getElementById('clear-filters-btn') !== null`), true);
   await evaluate(`window.messages.length=0;document.getElementById('clear-filters-btn').click()`);
@@ -2232,7 +2300,6 @@ async function main() {
     trackerIds: [],
     assigneeIds: [],
     includeUnassigned: true,
-    syncFilter: 'all',
   });
   assert.deepEqual(errors, []);
   assert.deepEqual(await evaluate('window.cspViolations'), [], 'Dashboard は CSP 違反を発生させない');

@@ -1,0 +1,38 @@
+id: no-raw-timers
+snapshots:
+  "clearImmediate(immediateId);\n":
+    labels:
+    - source: clearImmediate(immediateId)
+      style: primary
+      start: 0
+      end: 27
+  "clearInterval(intervalId);\n":
+    labels:
+    - source: clearInterval(intervalId)
+      style: primary
+      start: 0
+      end: 25
+  "clearTimeout(timer);\n":
+    labels:
+    - source: clearTimeout(timer)
+      style: primary
+      start: 0
+      end: 19
+  "const timer = setTimeout(() => run(), 100);\n":
+    labels:
+    - source: setTimeout(() => run(), 100)
+      style: primary
+      start: 14
+      end: 42
+  "setImmediate(() => flush());\n":
+    labels:
+    - source: setImmediate(() => flush())
+      style: primary
+      start: 0
+      end: 27
+  "setInterval(() => poll(), 1000);\n":
+    labels:
+    - source: setInterval(() => poll(), 1000)
+      style: primary
+      start: 0
+      end: 31
