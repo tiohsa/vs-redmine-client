@@ -94,7 +94,10 @@ const syncRecordUri = (record: TicketEditorRecord, nextUri: string): void => {
 };
 
 const getRecord = (editor: vscode.TextEditor): TicketEditorRecord | undefined => {
-  const uri = editor.document.uri.toString();
+  const uri = editor.document?.uri?.toString();
+  if (!uri) {
+    return undefined;
+  }
   const recordFromEditor = editorByEditor.get(editor);
   const recordFromDocument = editorByDocument.get(editor.document);
   const recordFromUri = editorByUri.get(uri);

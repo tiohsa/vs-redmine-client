@@ -42,6 +42,7 @@ export type OfflineTicketUpdate = {
   baseSubject: string;
   baseDescription: string;
   baseMetadata: IssueMetadata;
+  baseProjectId?: number;
   lastKnownRemoteUpdatedAt?: string;
   subject: string;
   description: string;

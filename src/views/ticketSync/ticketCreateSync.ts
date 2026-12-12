@@ -36,9 +36,6 @@ const resolveProjectIdForCreate = (projectId?: number): number | undefined => {
   return parseConfiguredProjectId(getDefaultProjectId());
 };
 
-const resolveProjectIdForEditor = (editor: vscode.TextEditor): number | undefined =>
-  resolveProjectIdForCreate(getProjectIdForEditor(editor));
-
 export const syncNewTicketDraft = async (input: {
   operationScope?: string;
   editor: vscode.TextEditor;
@@ -50,7 +47,6 @@ export const syncNewTicketDraft = async (input: {
   }
   const deps = { ...defaultCreateDeps, ...input.deps };
   const baseDir = resolveEditorBaseDir({ editor: input.editor });
-  const projectId = resolveProjectIdForEditor(input.editor);
 
   let draftId: string | undefined;
   let originalControlFields;
@@ -61,6 +57,10 @@ export const syncNewTicketDraft = async (input: {
   } catch {
     // Ignore parse errors for draft_id lookup.
   }
+
+  const projectId = resolveProjectIdForCreate(
+    originalControlFields?.project_id ?? getProjectIdForEditor(input.editor),
+  );
 
   if (draftId) {
     markNewTicketDraftSyncing(draftId);
@@ -190,7 +190,15 @@ export const createTicketFromContent = async (input: {
   remoteWriteAttempted?: boolean;
   remoteCommitUnknown?: boolean;
 }> => {
-  const projectId = resolveProjectIdForCreate(input.projectId);
+  let parsed: TicketEditorContent;
+  try {
+    parsed = parseTicketEditorContent(input.content, { allowEmptyStatus: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid metadata.";
+    return { result: buildResult("failed", message) };
+  }
+
+  const projectId = resolveProjectIdForCreate(parsed.controlFields?.project_id ?? input.projectId);
   if (!projectId) {
     return {
       result: buildResult(
@@ -198,14 +206,6 @@ export const createTicketFromContent = async (input: {
         "Select a project or set a default project ID before creating tickets.",
       ),
     };
-  }
-
-  let parsed: TicketEditorContent;
-  try {
-    parsed = parseTicketEditorContent(input.content, { allowEmptyStatus: true });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid metadata.";
-    return { result: buildResult("failed", message) };
   }
 
   const subject = parsed.subject.trim();

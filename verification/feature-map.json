@@ -119,6 +119,7 @@
         "redmine-client.openTicketPreview",
         "redmine-client.syncOpenEditor",
         "redmine-client.editFieldViaQuickPick",
+        "redmine-client.changeTicketProject",
         "redmine-client.openInBrowser"
       ],
       "selectors": {
@@ -158,6 +159,8 @@
         "src/test/dashboardDeletionIntegration.test.ts",
         "src/test/dashboardDeletionProtection.test.ts",
         "src/test/pendingChangeReviewPresenter.test.ts",
+        "src/test/changeTicketProject.test.ts",
+        "src/test/ticketProjectMoveSync.test.ts",
         "scripts/check-dashboard-ui.cjs",
         "src/test/live/dashboardWorkflow.test.ts",
         "src/test/live/editorWorkflowSync.test.ts"

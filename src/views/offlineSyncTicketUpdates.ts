@@ -67,6 +67,7 @@ export const mergeOfflineTicketUpdate = (
     baseSubject: existing?.baseSubject ?? update.baseSubject,
     baseDescription: existing?.baseDescription ?? update.baseDescription,
     baseMetadata: existing?.baseMetadata ?? update.baseMetadata,
+    baseProjectId: existing?.baseProjectId ?? update.baseProjectId,
     lastKnownRemoteUpdatedAt:
       existing?.lastKnownRemoteUpdatedAt ?? update.lastKnownRemoteUpdatedAt,
     operationId: existing?.operationId ?? update.operationId ?? `ticket:${ticketId}`,

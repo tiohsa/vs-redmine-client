@@ -9,7 +9,11 @@ import {
   isAbandoned,
   sameDocumentIdentity,
 } from "../offlineSyncStore";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../ticketEditorContent";
+import {
+  buildTicketEditorContent,
+  parseTicketEditorContent,
+  type TicketEditorContent,
+} from "../ticketEditorContent";
 import { getTicketDraft, markDraftStatus, setTicketDraftContent } from "../ticketDraftStore";
 import type { IssueMetadata } from "../ticketMetadataTypes";
 import { applyEditorContent } from "../ticketPreview";
@@ -126,6 +130,7 @@ export const queueTicketDraft = async (
     baseSubject: draft.baseSubject,
     baseDescription: draft.baseDescription,
     baseMetadata: draft.baseMetadata,
+    baseProjectId: draft.baseProjectId,
     lastKnownRemoteUpdatedAt: draft.lastKnownRemoteUpdatedAt,
     content: normalizedContent,
     subject,
@@ -222,24 +227,27 @@ const resolveProjectIdForCreate = (projectId?: number): number | undefined => {
   return parseConfiguredProjectId(getDefaultProjectId());
 };
 
-const resolveProjectIdForEditor = (editor: vscode.TextEditor): number | undefined =>
-  resolveProjectIdForCreate(getProjectIdForEditor(editor));
-
-export const validateNewTicketContent = (content: string): TicketSaveResult | undefined => {
-  let parsed;
+const parseAndValidateNewTicketContent = (
+  content: string,
+): { ok: true; parsed: TicketEditorContent } | { ok: false; error: TicketSaveResult } => {
+  let parsed: TicketEditorContent;
   try {
     parsed = parseTicketEditorContent(content, { allowEmptyStatus: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid metadata.";
-    return buildResult("failed", message);
+    return { ok: false, error: buildResult("failed", message) };
   }
 
-  const subject = parsed.subject.trim();
-  if (!subject) {
-    return buildResult("failed", "Ticket subject is required.");
+  if (!parsed.subject.trim()) {
+    return { ok: false, error: buildResult("failed", "Ticket subject is required.") };
   }
 
-  return undefined;
+  return { ok: true, parsed };
+};
+
+export const validateNewTicketContent = (content: string): TicketSaveResult | undefined => {
+  const result = parseAndValidateNewTicketContent(content);
+  return result.ok ? undefined : result.error;
 };
 
 export const queueNewTicketDraft = async (input: {
@@ -251,13 +259,14 @@ export const queueNewTicketDraft = async (input: {
     isAbandoned(entry) && sameDocumentIdentity(entry.documentUri, input.editor.document.uri.toString()))) {
     return buildResult("failed", vscode.l10n.t("Sync was abandoned for this draft. Review the retained record before creating another ticket."));
   }
-  const validation = validateNewTicketContent(content);
-  if (validation) {
-    return validation;
+  const parsedResult = parseAndValidateNewTicketContent(content);
+  if (!parsedResult.ok) {
+    return parsedResult.error;
   }
+  const parsedControlProjectId = parsedResult.parsed.controlFields?.project_id;
   await addOfflineNewTicketAsync({
     content,
-    projectId: resolveProjectIdForEditor(input.editor),
+    projectId: resolveProjectIdForCreate(parsedControlProjectId ?? getProjectIdForEditor(input.editor)),
     documentUri: input.editor.document.uri.toString(),
     baseDir: resolveEditorBaseDir({ editor: input.editor }),
   }, input.operationScope);

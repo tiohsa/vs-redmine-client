@@ -54,9 +54,11 @@ export interface TicketDraftState {
   baseSubject: string;
   baseDescription: string;
   baseMetadata: IssueMetadata;
+  baseProjectId?: number;
   draftSubject?: string;
   draftDescription?: string;
   draftMetadata?: IssueMetadata;
+  draftProjectId?: number;
   lastKnownRemoteUpdatedAt?: string;
   lastSyncedAt?: number;
   lockVersion?: number;

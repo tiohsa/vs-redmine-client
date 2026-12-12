@@ -2,7 +2,7 @@
   "name": "redmine-client",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "publisher": "tiohsa",
   "author": {
     "name": "tiohsa",
@@ -182,6 +182,11 @@
       {
         "command": "redmine-client.editFieldViaQuickPick",
         "title": "%command.editFieldViaQuickPick.title%"
+      },
+      {
+        "command": "redmine-client.changeTicketProject",
+        "title": "%command.changeTicketProject.title%",
+        "icon": "$(folder-active)"
       }
     ],
     "views": {
@@ -239,6 +244,11 @@
           "command": "redmine-client.openInBrowser",
           "when": "redmine-client.isExistingTicketEditor",
           "group": "navigation@2"
+        },
+        {
+          "command": "redmine-client.changeTicketProject",
+          "when": "redmine-client.isTicketEditor",
+          "group": "navigation@3"
         }
       ],
       "view/item/context": []

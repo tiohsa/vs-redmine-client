@@ -78,6 +78,7 @@ export interface TicketUpdateIntent {
   baseSubject: string;
   baseDescription: string;
   baseMetadata: IssueMetadata;
+  baseProjectId?: number;
   subject: string;
   description: string;
   metadata: IssueMetadata;

@@ -403,7 +403,13 @@ export const showTicketPreview = async (
   };
   const draftContent = options?.freshStart ? undefined : getTicketDraftContent(ticket.id);
   const display = resolveTicketEditorDisplay(savedContent, draftContent);
-  const displayContent: TicketEditorContent = { ...display.content, controlFields };
+  const displayContent: TicketEditorContent = {
+    ...display.content,
+    controlFields: {
+      ...controlFields,
+      ...display.content.controlFields,
+    },
+  };
   const content = withTrailingEditLines(buildTicketEditorContent(displayContent));
   const editor = await openTicketEditor(
     ticket,
@@ -421,6 +427,8 @@ export const showTicketPreview = async (
     ticket.description ?? "",
     savedContent.metadata,
     ticket.updatedAt,
+    undefined,
+    ticket.projectId,
   );
   moveCursorToEnd(editor);
   return editor;

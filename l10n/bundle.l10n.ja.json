@@ -649,5 +649,12 @@
     "New draft": "新規下書き",
     "No items currently being edited.": "編集中の項目はありません。",
     "No editing items match this filter.": "このフィルターに一致する編集中の項目はありません。",
-    "Failed to open ticket #{0}: {1}": "チケット #{0} を開けませんでした: {1}"
+    "Failed to open ticket #{0}: {1}": "チケット #{0} を開けませんでした: {1}",
+    "Open a Redmine ticket editor to change its project.": "プロジェクトを変更するには、Redmine チケットエディタを開いてください。",
+    "Redmine ticket metadata block is missing.": "Redmine チケットのメタデータブロックが見つかりません。",
+    "Failed to load projects: {0}": "プロジェクト一覧の取得に失敗しました: {0}",
+    "No projects available.": "選択可能なプロジェクトがありません。",
+    "Current": "現在",
+    "Select project for this ticket": "このチケットのプロジェクトを選択",
+    "Failed to update project_id in the ticket frontmatter.": "チケットのフロントマターの project_id を更新できませんでした。"
 }
