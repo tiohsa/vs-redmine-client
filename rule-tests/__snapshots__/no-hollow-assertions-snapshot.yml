@@ -1,0 +1,32 @@
+id: no-hollow-assertions
+snapshots:
+  "assert.deepStrictEqual(payload, payload);\n":
+    labels:
+    - source: assert.deepStrictEqual(payload, payload)
+      style: primary
+      start: 0
+      end: 40
+  "assert.equal(value, value);\n":
+    labels:
+    - source: assert.equal(value, value)
+      style: primary
+      start: 0
+      end: 26
+  "assert.ok(false);\n":
+    labels:
+    - source: assert.ok(false)
+      style: primary
+      start: 0
+      end: 16
+  "assert.ok(true);\n":
+    labels:
+    - source: assert.ok(true)
+      style: primary
+      start: 0
+      end: 15
+  "assert.strictEqual(result, result);\n":
+    labels:
+    - source: assert.strictEqual(result, result)
+      style: primary
+      start: 0
+      end: 34

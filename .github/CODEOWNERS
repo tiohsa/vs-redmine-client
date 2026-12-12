@@ -1,11 +1,13 @@
 /.github/CODEOWNERS @tiohsa
 /.github/workflows/ @tiohsa
-/architecture.config.json @tiohsa
+/.dependency-cruiser.cjs @tiohsa
 /eslint.config.mjs @tiohsa
+/sgconfig.yml @tiohsa
+/rules/ @tiohsa
+/rule-tests/ @tiohsa
 /tsconfig.json @tiohsa
 /package.json @tiohsa
-/scripts/check-architecture.cjs @tiohsa
-/scripts/architecture-baseline.json @tiohsa
+/AGENTS.md @tiohsa
+/agents/rules/ @tiohsa
 /verification/ @tiohsa
-/src/test/referenceVerification.ts @tiohsa
 /src/packages/framework-core/ @tiohsa

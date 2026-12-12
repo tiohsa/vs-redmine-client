@@ -340,10 +340,14 @@
     "compile": "webpack",
     "watch": "webpack --watch",
     "package": "webpack --mode production --devtool hidden-source-map",
+    "typecheck": "tsc --noEmit",
     "compile-tests": "node ./scripts/clean-test-output.js && tsc -p . --outDir out",
     "watch-tests": "tsc -p . -w --outDir out",
+    "build:all": "pnpm run compile-tests && pnpm run compile",
     "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
-    "lint": "eslint src \"verification/**/*.test.cjs\" && node scripts/check-architecture.cjs",
+    "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
+    "lint:ast": "ast-grep test && ast-grep scan",
+    "lint": "eslint src && pnpm run lint:deps && pnpm run lint:ast",
     "test": "vscode-test",
     "test:dashboard-ui": "pnpm run compile-tests && node scripts/check-dashboard-ui.cjs",
     "test:live-redmine": "pnpm run compile-tests && node scripts/run-live-redmine-tests.cjs",
@@ -351,8 +355,7 @@
     "test:e2e:down": "node scripts/redmine-test-env.cjs down",
     "test:e2e": "node scripts/redmine-test-env.cjs test",
     "test:unsafe": "bash ./scripts/vscode-test-nosandbox.sh",
-    "verify": "node verification/driver-cli.cjs",
-    "verify:all": "pnpm run lint && node --test verification/architecture.test.cjs verification/test-quality.test.cjs && pnpm run compile-tests && pnpm run compile && pnpm run verify run"
+    "verify": "VERIFY_TYPECHECK_CMD='pnpm run typecheck' VERIFY_LINT_CMD='pnpm run lint' VERIFY_TEST_CMD='pnpm run build:all' node verification/verify-cli.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -361,12 +364,15 @@
     ]
   },
   "devDependencies": {
+    "@ast-grep/cli": "^0.51.3",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
     "@types/vscode": "^1.107.0",
     "@vscode/test-cli": "^0.0.12",
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^3.0.0",
+    "dependency-cruiser": "^18.9.1",
     "eslint": "^9.39.1",
     "ts-loader": "^9.5.4",
     "typescript": "^5.9.3",

@@ -1,0 +1,18 @@
+id: no-raw-timers
+language: TypeScript
+severity: error
+message: Direct timer APIs are forbidden in layered modules. Use scheduleTask from src/packages/framework-core/index.ts instead.
+note: Only src/packages/framework-core may wrap native timer APIs.
+files:
+  - src/layers/**/*.ts
+  - src/contracts/**/*.ts
+ignores:
+  - src/packages/framework-core/**
+rule:
+  any:
+    - pattern: setTimeout($$$ARGS)
+    - pattern: clearTimeout($$$ARGS)
+    - pattern: setInterval($$$ARGS)
+    - pattern: clearInterval($$$ARGS)
+    - pattern: setImmediate($$$ARGS)
+    - pattern: clearImmediate($$$ARGS)

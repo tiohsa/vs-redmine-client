@@ -1,0 +1,19 @@
+id: no-console-log
+valid:
+  - |
+    logOperation({
+      operation_type: "sync",
+      request_time: new Date().toISOString(),
+      issue_id: 123,
+    });
+invalid:
+  - |
+    console.log("debug", payload);
+  - |
+    console.info("started");
+  - |
+    console.debug("trace", id);
+  - |
+    console.warn("warning", reason);
+  - |
+    console.error("failed", err);

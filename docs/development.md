@@ -2,27 +2,28 @@
 
 拡張の起動点は [src/extension.ts](../src/extension.ts) です。Extension Host で接続先と永続ストアを初期化し、同期・エディタイベント・コマンド・ビューを登録します。Dashboard は Webview と Extension Host のプロトコルで通信します。
 
-新規機能の配置と公開 API は [AGENTS.md](../AGENTS.md) の Feature Verification に従います。[参照機能](../src/layers/extension-host/features/reference-example/index.ts) と [アーキテクチャー設定](../architecture.config.json) で実際に適用される境界を確認できます。
+新規機能の配置と公開 API は [AGENTS.md](../AGENTS.md) に従います。[参照機能](../src/layers/extension-host/features/delete-redmine-items/index.ts) と [依存境界ルール](../.dependency-cruiser.cjs) で実際に適用される境界を確認できます。
 
 [コマンド登録の入口](../src/app/commandRegistry.ts) は、既存の登録順で機能別の登録処理を呼び出します。利用できるコマンド ID は [マニフェスト](../package.json) と [機能マップ](../verification/feature-map.json) を参照してください。
 
 | 確認対象 | コマンド |
 | --- | --- |
-| TypeScript の型 | `pnpm exec tsc --noEmit` |
-| ESLint とアーキテクチャーゲート | `pnpm run lint` |
+| 統合検証（型チェック・静的解析・ビルド・機能マップ検証） | `pnpm run verify` |
+| TypeScript の型 | `pnpm run typecheck` |
+| ESLint・依存境界 (`depcruise`)・`ast-grep` | `pnpm run lint` |
 | webpack ビルド | `pnpm run compile` |
 | Extension Host のテスト | `pnpm test` |
 | Docker で Redmine を起動する E2E | `pnpm run test:e2e` |
 | Dashboard のブラウザー検証 | `pnpm run test:dashboard-ui` |
-| 静的ゲートと Extension Host の参照シナリオ | `pnpm run verify:all` |
 
 実 Redmine を使う E2E はローカルで実行します。GitHub Actions の CI と Release は通常の Extension Host テスト設定を使い、Docker E2E と実 Redmine 向けの復旧テストを実行対象から外しています。
 
-ヘッドレス Linux では `xvfb-run -a pnpm run verify:all` を使用できます。コマンドやビューを追加した場合は [機能マップ](../verification/feature-map.json) の入口を更新します。主要操作が変わる場合は、操作に対応するセレクター、確認条件、テストも更新します。
+コマンドやビューを追加した場合は [機能マップ](../verification/feature-map.json) を更新します。主要操作が変わる場合は、操作に対応するセレクター、確認条件、テストも更新します。
 
-アーキテクチャーゲートは、製品コードでトップレベルの実装クラスが2つ以上あるファイルを検出します。同じ責務の型や関数は実装クラスと一緒に置けます。公開入口で別ファイルのクラスを再公開できます。既存の違反はベースラインで管理し、解消した項目は `node scripts/check-architecture.cjs --record-legacy` で削除します。関数同士の責務が独立しているかは、コード作成時とレビュー時に判断します。
-
-`pnpm run lint` は Mocha、実 Redmine 用の `liveTest`、検証用の Node.js テストで、空のテスト、検証に到達しない早期終了、`assert.ok(true)` や `assert.strictEqual(result, result)` などの検証、`skip`・`only`・`todo` を検出します。必要な環境に応じた実行対象はランナーで指定します。ヘルパーを使う場合も実装を意図的に壊したときにテストが失敗することを確認してください。
+`pnpm run lint` は以下をまとめて検証します：
+- ESLint: ルール逸脱・ファイル単位の `eslint-disable` 禁止・テスト内の `**/internal/**` import 禁止・`skip`/`only`/`todo` 禁止
+- `dependency-cruiser`: レイヤー間越境、Webview からのホスト/Node API 参照、`*/internal/*` や `index.ts` バイパス、新規レイヤーの循環依存の禁止
+- `ast-grep`: ルール単体テスト (`ast-grep test`) とスキャン (`ast-grep scan`: ファイル単位 `@ts-*` 抑制禁止、レイヤー層の生 `console.*` / 生タイマー API 禁止、空虚なアサーション禁止)
 
 実際の Redmine で同期を確認する場合は、[ライブ検証スクリプト](../scripts/run-live-redmine-tests.cjs) と [テストシナリオ](../src/test/live/) を参照してください。ライブ検証用に用意した環境で `pnpm run test:live-redmine` を実行します。通常の Extension Host テストの対象から `src/test/live/` を除外しています。専用コマンドではエディター操作のシナリオも実行します。既定の出力先は `docs/reports/` です。
 

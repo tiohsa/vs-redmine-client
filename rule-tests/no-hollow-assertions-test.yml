@@ -1,0 +1,19 @@
+id: no-hollow-assertions
+valid:
+  - |
+    assert.ok(result.accepted);
+  - |
+    assert.strictEqual(actual.status, "synced");
+  - |
+    assert.deepStrictEqual(actual, { ok: true });
+invalid:
+  - |
+    assert.ok(true);
+  - |
+    assert.ok(false);
+  - |
+    assert.strictEqual(result, result);
+  - |
+    assert.equal(value, value);
+  - |
+    assert.deepStrictEqual(payload, payload);
