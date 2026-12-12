@@ -96,9 +96,6 @@ body.is-resizing-detail * {
   .tickets-layout:has(.ticket-detail-card:not(.hidden)) .tickets-master { flex: 0 0 auto; max-height: 40vh; }
   .tickets-detail:has(.ticket-detail-card.hidden) { display: none; }
   .tickets-detail { overflow: visible; }
-  .unsynced-card { grid-template-columns: max-content minmax(0, 1fr); }
-  .unsynced-state, .unsynced-actions { grid-column: 1 / -1; justify-content: flex-start; }
-  .unsynced-actions .btn { flex: 1 1 auto; }
   #settings-content { grid-template-columns: minmax(0, 1fr); }
   .comments-header { flex-direction: column; }
   .comments-header-actions { justify-content: flex-start; }
@@ -145,14 +142,6 @@ body.is-resizing-detail * {
   .project-field { flex-basis: 100%; }
   .header-actions { width: 100%; margin-left: 0; }
   .header-actions .btn { flex: 1 1 0; }
-  .unsynced-card { grid-template-columns: minmax(0, 1fr); }
-  .unsynced-kind-label, .unsynced-state, .unsynced-actions { grid-column: auto; }
-  .unsynced-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 700px) {
-  .unsynced-card { grid-template-columns: max-content minmax(0, 1fr) max-content max-content; }
-  .unsynced-state { grid-column: 3; }
-  .unsynced-actions { grid-column: 4; }
 }
 @media (min-width: 1000px) {
   .tickets-master { flex-basis: 38%; }

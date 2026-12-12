@@ -392,6 +392,8 @@ export type DashboardRequest =
   | { type: "unsynced.forgetAllAbandoned"; requestId: string }
   | { type: "unsynced.startNewTicketEdit"; requestId: string; ticketId: number }
   | { type: "unsynced.syncAll"; requestId: string }
+  | { type: "unsynced.syncSelected"; requestId: string; keys: DashboardUnsyncedKey[] }
+  | { type: "unsynced.discardSelected"; requestId: string; keys: DashboardUnsyncedKey[]; pendingItemIds: string[] }
   | { type: "settings.update"; requestId: string; patch: DashboardSettingsPatch }
   | { type: "settings.reset"; requestId: string }
   | { type: "settings.updateEditorDefault"; requestId: string; field: string; value: string }

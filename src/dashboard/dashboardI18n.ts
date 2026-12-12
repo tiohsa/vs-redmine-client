@@ -160,6 +160,12 @@ export interface DashboardStrings {
   unsyncedCountLabel: string;
   localPendingChanges: string;
   openPendingPreview: string;
+  selectAllUnsynced: string;
+  selectUnsyncedItem: string;
+  selectedCount: string;
+  syncSelectedBtn: string;
+  discardSelectedBtn: string;
+  selectionUnavailableReason: string;
   // Comments tab
   commentsForTicket: string;
   reloadComments: string;
@@ -402,6 +408,12 @@ export const buildDashboardStrings = (): DashboardStrings => ({
   unsyncedCountLabel: vscode.l10n.t("Unsynced changes: {0}"),
   localPendingChanges: vscode.l10n.t("Local pending changes"),
   openPendingPreview: vscode.l10n.t("Open read-only copy"),
+  selectAllUnsynced: vscode.l10n.t("Select all"),
+  selectUnsyncedItem: vscode.l10n.t("Select {0}"),
+  selectedCount: vscode.l10n.t("{0} selected"),
+  syncSelectedBtn: vscode.l10n.t("Sync selected"),
+  discardSelectedBtn: vscode.l10n.t("Discard selected"),
+  selectionUnavailableReason: vscode.l10n.t("This item cannot be included in bulk actions."),
   // Comments tab
   commentsForTicket: vscode.l10n.t("Comments for ticket"),
   reloadComments: vscode.l10n.t("Refresh"),

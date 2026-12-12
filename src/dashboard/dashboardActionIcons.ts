@@ -2,6 +2,7 @@
 export const dashboardActionPaths = {
   browser: "M14 3h7v7M21 3 10 14M10 3H3v18h18v-7",
   delete: "M4 6h16M9 6V4h6v2m-9 0 1 14h10l1-14M10 10v7m4-7v7",
+  abandon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5.6 5.6l12.8 12.8",
   cancel: "M6 6l12 12M18 6 6 18",
   open: "M3 7V5h6l2 3h10v12H3V7Z",
   comment: "M4 4h16v13H9l-5 4V4Z",

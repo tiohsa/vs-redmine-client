@@ -22,7 +22,7 @@ export async function discardReadOnlyDraft(
   getContext: () => DiscardContext,
 ): Promise<"discarded" | "cancelled"> {
   const initialContext = getContext();
-  const initial = findDiscardableEntry(initialContext, itemId);
+  const initial = findDiscardableReadOnlyDraft(initialContext, itemId);
 
   const answer = await vscode.window.showWarningMessage(
     vscode.l10n.t("Discard this local draft? This cannot be undone."),
@@ -35,14 +35,18 @@ export async function discardReadOnlyDraft(
   if (currentContext.scope !== initialContext.scope || currentContext.generation !== initialContext.generation) {
     throw new Error(vscode.l10n.t("The selected draft changed. Refresh the list and try again."));
   }
-  const current = findDiscardableEntry(currentContext, itemId);
-  for (const source of current.members) {
-    discardStoredDraft(currentContext.scope, source);
-  }
+  const current = findDiscardableReadOnlyDraft(currentContext, itemId);
+  discardReadOnlyDraftEntry(currentContext.scope, current.members);
   return "discarded";
 }
 
-function findDiscardableEntry(context: DiscardContext, itemId: string): LocalEntry {
+export function discardReadOnlyDraftEntry(scope: string, members: readonly ChangeSnapshot[]): void {
+  for (const source of members) {
+    discardStoredDraft(scope, source);
+  }
+}
+
+export function findDiscardableReadOnlyDraft(context: DiscardContext, itemId: string): LocalEntry {
   if (context.scope !== getCurrentConnectionScope()) {
     throw new Error(vscode.l10n.t("The selected draft changed. Refresh the list and try again."));
   }

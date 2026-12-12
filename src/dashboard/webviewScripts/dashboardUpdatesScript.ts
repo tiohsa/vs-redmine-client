@@ -29,7 +29,7 @@ window.addEventListener('message',function(event){ const message=event.data || {
     const projectChanged=previous?.selectedProject?.id !== message.state.selectedProject?.id;
     if(projectChanged){ expandedTicketIds.clear(); collapsedTicketIds.clear(); }
     const connectionChanged=previous?.settings?.baseUrl !== message.state.settings?.baseUrl;
-    if(connectionChanged){ closeProjectPicker(false); activeRefreshRequests.clear(); updateRefreshButtonState(); if(searchTimer){ window.clearTimeout(searchTimer); searchTimer=null; } searchComposing=false; searchQuery=message.state.ticketSearch?.query || ''; searchInput.value=searchQuery; updateSearchClearButton(); pendingScrollSelectedTicketId = null; pendingScrollSelectedCommentKey = null; }
+    if(connectionChanged){ closeProjectPicker(false); activeRefreshRequests.clear(); updateRefreshButtonState(); if(searchTimer){ window.clearTimeout(searchTimer); searchTimer=null; } searchComposing=false; searchQuery=message.state.ticketSearch?.query || ''; searchInput.value=searchQuery; updateSearchClearButton(); pendingScrollSelectedTicketId = null; pendingScrollSelectedCommentKey = null; if(typeof clearUnsyncedSelection === 'function') clearUnsyncedSelection(); }
     const ticketChanged=previous?.selectedTicketId !== message.state.selectedTicketId;
     const previousCommentKey=selectedCommentKey(previous?.comments);
     const nextCommentKey=selectedCommentKey(message.state.comments);
@@ -85,7 +85,7 @@ window.addEventListener('message',function(event){ const message=event.data || {
   } else if(message.type === 'view.toggleCompactMode'){ compactMode = !compactMode; persistViewState(); applyCompactMode(); } else if(message.type === 'operation.started'){ startOperation(message.requestId,message.label); } else if(message.type === 'operation.success'){ endOperation(message.requestId); if(!finishOperation(message.level || 'success',message.requestId,message.message)) showToast(message.level || 'success',message.message); } else if(message.type === 'operation.error'){ endOperation(message.requestId); if(!finishOperation('error',message.requestId,message.message)) showToast('error',message.message); } else if(message.type === 'toast'){ showToast(message.level,message.message); } });
 document.addEventListener('keydown',function(event){
   if(event.defaultPrevented || event.key !== 'Escape') return;
-  if(projectPickerOpen || !layoutPopover.classList.contains('hidden') || !filterDialog.classList.contains('hidden') || activeTicketActionMenuId || document.querySelector('details[open].unsynced-more')) return;
+  if(projectPickerOpen || !layoutPopover.classList.contains('hidden') || !filterDialog.classList.contains('hidden') || activeTicketActionMenuId) return;
   const active=document.activeElement;
   if(active && (active.tagName === 'SELECT' || ((active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && active.value))) return;
   const panel=state?.workPanel;

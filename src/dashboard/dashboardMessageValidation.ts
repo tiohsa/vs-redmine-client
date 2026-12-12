@@ -13,6 +13,9 @@ type ValidationResult =
   | { ok: true; request: DashboardRequest }
   | { ok: false; reason: string };
 
+const MAX_BULK_UNSYNCED_ITEMS = 500;
+const isPendingChangeItemId = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const isNonNegativeInt = (v: unknown): v is number => isNumber(v) && Number.isSafeInteger(v) && (v as number) >= 0;
 const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((item) => typeof item === "string");
@@ -436,7 +439,7 @@ export const validateDashboardMessage = (raw: unknown): ValidationResult => {
     case "unsynced.openPendingChange":
     case "unsynced.discardPendingChange": {
       const itemId = raw["itemId"];
-      if (typeof itemId !== "string" || !/^[a-f0-9]{64}$/.test(itemId)) {
+      if (!isPendingChangeItemId(itemId)) {
         return { ok: false, reason: `${type}: invalid itemId` };
       }
       return { ok: true, request: { type, requestId, itemId } };
@@ -464,6 +467,35 @@ export const validateDashboardMessage = (raw: unknown): ValidationResult => {
     case "unsynced.syncAll":
     case "unsynced.forgetAllAbandoned":
       return { ok: true, request: { type, requestId } };
+
+    case "unsynced.syncSelected": {
+      const keys = raw["keys"];
+      if (
+        !Array.isArray(keys) ||
+        keys.length === 0 ||
+        keys.length > MAX_BULK_UNSYNCED_ITEMS ||
+        !keys.every(validateDashboardUnsyncedKey)
+      ) {
+        return { ok: false, reason: "unsynced.syncSelected: keys is invalid" };
+      }
+      return { ok: true, request: { type, requestId, keys } };
+    }
+
+    case "unsynced.discardSelected": {
+      const keys = raw["keys"];
+      const pendingItemIds = raw["pendingItemIds"];
+      if (
+        !Array.isArray(keys) ||
+        !Array.isArray(pendingItemIds) ||
+        keys.length + pendingItemIds.length === 0 ||
+        keys.length + pendingItemIds.length > MAX_BULK_UNSYNCED_ITEMS ||
+        !keys.every(validateDashboardUnsyncedKey) ||
+        !pendingItemIds.every(isPendingChangeItemId)
+      ) {
+        return { ok: false, reason: "unsynced.discardSelected: targets are invalid" };
+      }
+      return { ok: true, request: { type, requestId, keys, pendingItemIds } };
+    }
 
     case "unsynced.startNewTicketEdit": {
       const ticketId = raw["ticketId"];

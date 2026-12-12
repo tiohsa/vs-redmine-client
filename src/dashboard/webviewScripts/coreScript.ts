@@ -39,6 +39,7 @@ const collapsedTicketIds = new Set();
 const activeSyncRequests = new Set();
 const activeRefreshRequests = new Set();
 const unsyncedFeedbackRequests = new Set();
+const bulkUnsyncedRequests = new Set();
 
 function esc(value){ return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function send(message){ vscode.postMessage(message); }
@@ -51,7 +52,7 @@ function req(type, extra){
     send(Object.assign({type:type,requestId:requestId}, extra || {}));
     return requestId;
   }
-  const queueAction = ['unsynced.syncOne','unsynced.syncAll','unsynced.discardOne','unsynced.discardPendingChange','unsynced.abandonOne','unsynced.forgetAbandoned','unsynced.forgetAllAbandoned','unsynced.startNewTicketEdit'].includes(type);
+  const queueAction = ['unsynced.syncOne','unsynced.syncAll','unsynced.syncSelected','unsynced.discardOne','unsynced.discardSelected','unsynced.discardPendingChange','unsynced.abandonOne','unsynced.forgetAbandoned','unsynced.forgetAllAbandoned','unsynced.startNewTicketEdit'].includes(type);
   const ticketAction = type === 'ticket.syncSelected' || type === 'ticket.reviewConflict';
   const draftSyncAction = type === 'ticket.syncDraft';
   const commentSyncAction = type === 'comment.syncSelected';
@@ -59,6 +60,7 @@ function req(type, extra){
   if(ticketAction && state?.selectedTicket?.syncState === 'Syncing') return;
   const requestId='req-'+(++requestCounter);
   if(queueAction) unsyncedFeedbackRequests.add(requestId);
+  if(type === 'unsynced.syncSelected' || type === 'unsynced.discardSelected') bulkUnsyncedRequests.add(requestId);
   if(ticketAction) ticketSyncRequests.set(requestId,extra.ticketId);
   if(queueAction || ticketAction || draftSyncAction || commentSyncAction){ activeSyncRequests.add(requestId); updateSyncButtonStates(); }
   send(Object.assign({type:type,requestId:requestId}, extra || {}));
@@ -74,7 +76,7 @@ function captureFocus(root){
   if(!element || !root.contains(element)) return null;
   const card=element.closest('#unsynced-list .unsynced-card');
   if(card){
-    return {queueKey:card.dataset.queueKey,pendingFocus:card.dataset.pendingFocus,queueIndex:Array.from(card.parentNode.querySelectorAll('.unsynced-card')).indexOf(card),action:element.dataset.unsyncedAction,moreOpen:!!card.querySelector('.unsynced-more[open]')};
+    return {queueKey:card.dataset.queueKey,pendingFocus:card.dataset.pendingFocus,queueIndex:Array.from(card.parentNode.querySelectorAll('.unsynced-card')).indexOf(card),action:element.dataset.unsyncedAction};
   }
   let selector=element.id ? '#'+CSS.escape(element.id) : null;
   if(!selector){
@@ -98,7 +100,6 @@ function restoreFocus(focus){
     const same=cards.find(function(card){ return focus.queueKey ? card.dataset.queueKey === focus.queueKey : card.dataset.pendingFocus === focus.pendingFocus; });
     const card=same || cards[Math.min(focus.queueIndex,cards.length-1)];
     if(!card){ const feedback=document.getElementById('unsynced-feedback'); (feedback.classList.contains('hidden') ? document.getElementById('unsynced-list') : feedback).focus({preventScroll:true}); return; }
-    if(same && focus.moreOpen) card.querySelector('.unsynced-more').open=true;
     const action=same && focus.action ? card.querySelector('[data-unsynced-action="'+CSS.escape(focus.action)+'"]') : null;
     const target=action && !action.disabled ? action : card;
     target.focus({preventScroll:true});

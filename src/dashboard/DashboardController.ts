@@ -492,6 +492,12 @@ export class DashboardController {
       case "unsynced.syncAll":
         await this.unsyncedService.handleSyncAll(req.requestId);
         break;
+      case "unsynced.syncSelected":
+        await this.unsyncedService.handleSyncSelected(req.requestId, req.keys);
+        break;
+      case "unsynced.discardSelected":
+        await this.unsyncedService.handleDiscardSelected(req.requestId, req.keys, req.pendingItemIds);
+        break;
       case "settings.update": {
         const filtersChanged = req.patch.filters !== undefined;
         this.settingsCtrl.updateTicketList(req.patch);
