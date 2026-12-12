@@ -1110,7 +1110,7 @@ async function main() {
   state.selectedProject = originalSelectedProjectForProjectSearch;
   await push();
   await evaluate(`document.getElementById('tab-tickets').click()`);
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tabs [role="tab"]')).map(tab=>tab.dataset.tab)`), ['tickets','unsynced','settings']);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tabs [role="tab"]')).map(tab=>tab.dataset.tab)`), ['tickets','unsynced','editing','settings']);
   assert.equal(await evaluate(`document.getElementById('tab-comments')`), null);
   assert.equal(await evaluate(`document.getElementById('sync-tray')`), null);
   state.currentUserId = 7;
@@ -1120,8 +1120,7 @@ async function main() {
   state.tickets[0].statusId = 1;
   await push();
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="unsynced"]') === null`), true);
-  assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]') !== null`), true);
-  assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await evaluate(`document.querySelector('[data-quick-filter="editing"]') === null`), true);
   assert.equal(await evaluate(`document.querySelector('[data-quick-filter="open"]').getAttribute('aria-pressed')`), 'true');
   await evaluate(`window.messages.length=0;document.querySelector('[data-quick-filter="mine"]').click()`);
   assert.deepEqual(await evaluate(`window.messages.filter(m=>m.type==='tickets.setQuickFilters').at(-1)?.quickFilters`), ['open','mine']);
@@ -1135,6 +1134,7 @@ async function main() {
   await evaluate(`document.querySelectorAll('[data-quick-filter][aria-pressed="true"]').forEach(button=>button.click())`);
   await evaluate(`document.getElementById('advanced-filters-btn').click()`);
   assert.equal(await evaluate(`document.activeElement.id`), 'advanced-status');
+  assert.equal(await evaluate(`document.getElementById('advanced-sync-filter')`), null);
   await key('Escape');
   assert.equal(await evaluate(`document.activeElement.id`), 'advanced-filters-btn');
 
@@ -1164,6 +1164,51 @@ async function main() {
   assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list [data-unsynced-action="sync"].btn-primary').length`), 3);
   assert.equal(await evaluate(`document.querySelector('.unsynced-more')`), null);
   assert.equal(await evaluate(`document.querySelectorAll('#unsynced-list .unsynced-actions button:disabled[aria-describedby]').length`), 3);
+
+  // Editing タブ: 独立配置・種別ラベル・タブ内フィルター・エディタ表示・フォーカス復元・0件状態
+  assert.equal(await evaluate(`document.getElementById('editing-badge').classList.contains('hidden')`), true);
+  state.editing = {
+    totalCount: 4,
+    items: [
+      { id: 'ticket:901', kind: 'ticket', label: '#901 Other project ticket', ticketId: 901, syncState: 'Dirty' },
+      { id: 'newTicket:q-1', kind: 'newTicket', label: '#NEW Draft ticket', queueId: 'q-1', documentUri: 'untitled:draft-1.md', syncState: 'Draft' },
+      { id: 'comment:902:55', kind: 'comment', label: '#902 Comment #55 update', detail: 'Ticket 902 · edited body', ticketId: 902, commentId: 55, syncState: 'Dirty' },
+      { id: 'comment-draft:903:stored', kind: 'comment', label: '#903 New comment', ticketId: 903, syncState: 'Draft' },
+    ],
+  };
+  await push();
+  assert.equal(await evaluate(`document.getElementById('editing-badge').classList.contains('hidden')`), false);
+  assert.equal(await evaluate(`document.getElementById('editing-badge').textContent`), '4');
+  await evaluate(`document.getElementById('tab-editing').click()`);
+  assert.equal(await evaluate(`document.getElementById('tab-editing').getAttribute('aria-selected')`), 'true');
+  assert.equal(await evaluate(`document.getElementById('panel-editing').hidden`), false);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list .editing-card').length`), 4);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list [data-editing-action="sync"], #editing-list .editing-actions').length`), 0);
+  assert.deepEqual(
+    await evaluate(`Array.from(document.querySelectorAll('#editing-list .editing-kind-tag')).map(el=>el.textContent)`),
+    [strings.editingKindTicket, strings.editingKindNewTicket, strings.editingKindComment, strings.editingKindComment],
+  );
+  await evaluate(`document.querySelector('[data-editing-filter="comment"]').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list .editing-card').length`), 2);
+  assert.equal(await evaluate(`document.querySelector('#editing-list .editing-card').dataset.editingKind`), 'comment');
+  await evaluate(`document.querySelector('[data-editing-filter="all"]').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#editing-list .editing-card').length`), 4);
+  await evaluate(`window.messages.length=0;document.querySelector('#editing-list .editing-card[data-editing-id="ticket:901"]').click()`);
+  assert.deepEqual(await evaluate(`window.messages.at(-1)`), { type: 'ticket.openEditor', requestId: await evaluate(`window.messages.at(-1).requestId`), ticketId: 901 });
+  await evaluate(`window.messages.length=0;const card=document.querySelector('#editing-list .editing-card[data-editing-id="newTicket:q-1"]');card.focus();card.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))`);
+  assert.deepEqual(await evaluate(`window.messages.at(-1)`), { type: 'ticket.openDraft', requestId: await evaluate(`window.messages.at(-1).requestId`), queueId: 'q-1', documentUri: 'untitled:draft-1.md' });
+  await evaluate(`document.querySelector('#editing-list .editing-card[data-editing-id="ticket:901"]').focus()`);
+  await push();
+  assert.equal(await evaluate(`document.activeElement.dataset.editingId`), 'ticket:901');
+  state.editing.items.shift();
+  state.editing.totalCount--;
+  await push();
+  assert.equal(await evaluate(`document.activeElement.dataset.editingId`), 'newTicket:q-1');
+  state.editing = { totalCount: 0, items: [] };
+  await push();
+  assert.equal(await evaluate(`document.getElementById('editing-badge').classList.contains('hidden')`), true);
+  assert.equal(await evaluate(`document.querySelector('#editing-list .state-msg').textContent`), strings.noEditingItems);
+  await evaluate(`document.getElementById('tab-unsynced').click()`);
   // 更新しても同じ操作、消えた場合は隣の行にフォーカスを戻す。
   await evaluate(`document.querySelector('[data-sync-key]').focus()`);
   await push();
@@ -2244,7 +2289,7 @@ async function main() {
   state.loadedTicketCount = 0;
   state.totalTicketCount = 0;
   state.hasMoreTickets = false;
-  state.settings.filters = { subjectQuery: '', statusIds: [9], priorityIds: [2], trackerIds: [1], assigneeIds: [7], includeUnassigned: false, syncFilter: 'editing' };
+  state.settings.filters = { subjectQuery: '', statusIds: [9], priorityIds: [2], trackerIds: [1], assigneeIds: [7], includeUnassigned: false };
   await push();
   assert.equal(await evaluate(`document.getElementById('clear-filters-btn') !== null`), true);
   await evaluate(`window.messages.length=0;document.getElementById('clear-filters-btn').click()`);
@@ -2255,7 +2300,6 @@ async function main() {
     trackerIds: [],
     assigneeIds: [],
     includeUnassigned: true,
-    syncFilter: 'all',
   });
   assert.deepEqual(errors, []);
   assert.deepEqual(await evaluate('window.cspViolations'), [], 'Dashboard は CSP 違反を発生させない');

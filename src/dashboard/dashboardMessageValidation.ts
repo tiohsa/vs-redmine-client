@@ -21,7 +21,7 @@ const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((item) => typeof item === "string");
 const METADATA_PATCH_FIELDS = new Set(["tracker", "priority", "status", "due_date", "start_date", "assignee"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const QUICK_FILTERS = new Set<DashboardQuickFilter>(["mine", "open", "overdue", "high", "editing"]);
+const QUICK_FILTERS = new Set<DashboardQuickFilter>(["mine", "open", "overdue", "high"]);
 
 const parseQuickFilters = (v: unknown): DashboardQuickFilter[] | undefined => {
   if (!Array.isArray(v)) {
@@ -385,6 +385,26 @@ export const validateDashboardMessage = (raw: unknown): ValidationResult => {
         return { ok: false, reason: "comment.edit: commentId must be a positive integer" };
       }
       return { ok: true, request: { type, requestId, ticketId, commentId } };
+    }
+
+    case "comment.openDraft": {
+      const ticketId = raw["ticketId"];
+      if (!isPositiveInt(ticketId)) {
+        return { ok: false, reason: "comment.openDraft: ticketId must be a positive integer" };
+      }
+      const rawDocumentUri = raw["documentUri"];
+      if (rawDocumentUri !== undefined && !isString(rawDocumentUri)) {
+        return { ok: false, reason: "comment.openDraft: documentUri must be a string" };
+      }
+      return {
+        ok: true,
+        request: {
+          type,
+          requestId,
+          ticketId,
+          ...(rawDocumentUri !== undefined ? { documentUri: rawDocumentUri } : {}),
+        },
+      };
     }
 
     case "comment.openBrowser": {

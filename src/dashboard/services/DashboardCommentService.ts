@@ -8,6 +8,9 @@ import { buildCommentDashboardItems } from "../viewModels/commentsDashboardViewM
 import { openIssueInBrowser } from "../../commands/openInBrowser";
 import { openCommentUpdateDraft } from "../../commands/openCommentUpdateDraft";
 import { addCommentFromList } from "../../commands/addCommentFromList";
+import { getCurrentConnectionScope } from "../../config/connectionScope";
+import { sameDocumentIdentity } from "../../views/offlineSyncStore";
+import { getTicketEditors } from "../../views/ticketEditorRegistry";
 
 export interface CommentSelectionTarget {
   commentId?: number;
@@ -153,6 +156,17 @@ export class DashboardCommentService {
   }
 
   async editTicketComment(ticketId: number, commentId: number): Promise<void> {
+    const openRecord = getTicketEditors(ticketId, getCurrentConnectionScope())
+      .find((record) => record.contentType === "comment" && record.commentId === commentId);
+    if (openRecord) {
+      const doc = vscode.workspace.textDocuments.find((candidate) =>
+        sameDocumentIdentity(candidate.uri.toString(), openRecord.uri),
+      );
+      if (doc) {
+        await vscode.window.showTextDocument(doc, { preview: false });
+        return;
+      }
+    }
     try {
       const [detail, currentUserId] = await Promise.all([
         getIssueDetail(ticketId),
@@ -182,5 +196,23 @@ export class DashboardCommentService {
   async addComment(ticketId: number): Promise<void> {
     void this.deps.selectTicket(ticketId);
     await addCommentFromList(ticketId);
+  }
+
+  async openCommentDraft(ticketId: number, documentUri?: string): Promise<void> {
+    const records = getTicketEditors(ticketId, getCurrentConnectionScope())
+      .filter((record) => record.contentType === "commentDraft");
+    const targetRecord = documentUri
+      ? records.find((record) => sameDocumentIdentity(record.uri, documentUri)) ?? records[0]
+      : records[0];
+    if (targetRecord) {
+      const doc = vscode.workspace.textDocuments.find((candidate) =>
+        sameDocumentIdentity(candidate.uri.toString(), targetRecord.uri),
+      );
+      if (doc) {
+        await vscode.window.showTextDocument(doc, { preview: false });
+        return;
+      }
+    }
+    await this.addComment(ticketId);
   }
 }

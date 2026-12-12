@@ -324,15 +324,35 @@ suite("Dashboard メッセージバリデーション", () => {
     assert.strictEqual(r.ok, true);
   });
 
-  test("settings.update: syncFilter は許可値のみ受け入れ、不正値は拒否する", () => {
-    for (const syncFilter of ["all", "dirty", "editing", "unsynced"]) {
+  test("settings.update: syncFilter は拒否される", () => {
+    for (const syncFilter of ["all", "dirty", "editing", "unsynced", "invalid"]) {
       assert.strictEqual(
         validateDashboardMessage({ type: "settings.update", requestId: "r", patch: { filters: { syncFilter } } }).ok,
-        true,
+        false,
       );
     }
+  });
+
+  test("tickets.setQuickFilters: editing は拒否され 4 種のみ許可される", () => {
     assert.strictEqual(
-      validateDashboardMessage({ type: "settings.update", requestId: "r", patch: { filters: { syncFilter: "invalid" } } }).ok,
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "r", quickFilters: ["mine", "open", "overdue", "high"] }).ok,
+      true,
+    );
+    assert.strictEqual(
+      validateDashboardMessage({ type: "tickets.setQuickFilters", requestId: "r", quickFilters: ["open", "editing"] }).ok,
+      false,
+    );
+  });
+
+  test("comment.openDraft: 正の ticketId と任意の文字列 documentUri のみ許可される", () => {
+    assert.strictEqual(validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 10 }).ok, true);
+    assert.strictEqual(
+      validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 10, documentUri: "untitled:c.md" }).ok,
+      true,
+    );
+    assert.strictEqual(validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 0 }).ok, false);
+    assert.strictEqual(
+      validateDashboardMessage({ type: "comment.openDraft", requestId: "r", ticketId: 10, documentUri: 123 }).ok,
       false,
     );
   });

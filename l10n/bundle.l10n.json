@@ -471,11 +471,7 @@
     "Could not delete the records. All records were retained.": "Could not delete the records. All records were retained.",
     "The abandoned records changed. Nothing was deleted. Refresh and try again.": "The abandoned records changed. Nothing was deleted. Refresh and try again.",
     "Resize comment panel height": "Resize comment panel height",
-    "Sync state": "Sync state",
     "All": "All",
-    "Editing (existing tickets only)": "Editing (existing tickets only)",
-    "Editing (including #NEW drafts)": "Editing (including #NEW drafts)",
-    "All unsynced": "All unsynced",
     "Deletion is in progress for this Redmine item.": "Deletion is in progress for this Redmine item.",
     "Resolve unsaved changes or pending sync for this Redmine item before deleting it.": "Resolve unsaved changes or pending sync for this Redmine item before deleting it.",
     "The ticket could not be verified.": "The ticket could not be verified.",
@@ -555,5 +551,14 @@
     "The connection changed. Nothing was discarded.": "The connection changed. Nothing was discarded.",
     "Discarded {0} selected items.": "Discarded {0} selected items.",
     "Discarded {0} items; skipped {1} items.": "Discarded {0} items; skipped {1} items.",
-    "No selected items were discarded. Refresh and try again.": "No selected items were discarded. Refresh and try again."
+    "No selected items were discarded. Refresh and try again.": "No selected items were discarded. Refresh and try again.",
+    "Editing: {0}": "Editing: {0}",
+    "Filter editing items": "Filter editing items",
+    "Existing tickets": "Existing tickets",
+    "New drafts": "New drafts",
+    "Ticket": "Ticket",
+    "New draft": "New draft",
+    "No items currently being edited.": "No items currently being edited.",
+    "No editing items match this filter.": "No editing items match this filter.",
+    "Failed to open ticket #{0}: {1}": "Failed to open ticket #{0}: {1}"
 }

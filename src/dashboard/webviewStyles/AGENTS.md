@@ -8,6 +8,7 @@ Defines CSS fragments for the Dashboard Webview, including responsive, compact, 
 - `baseStyles.ts`: Theme variables and shared base styles.
 - `buttonStyles.ts`: Shared button styles.
 - `commentStyles.ts`: Comment and timeline styles.
+- `editingStyles.ts`: Independent Editing tab, filter bar, and kind tag styles.
 - `feedbackStyles.ts`: Toast and refresh feedback styles.
 - `filterStyles.ts`: Filter controls, chips, and dialog styles.
 - `headerStyles.ts`: Header and compact/sidebar variants.

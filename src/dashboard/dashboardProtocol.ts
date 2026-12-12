@@ -151,6 +151,20 @@ export interface DashboardLocalPendingChange {
   reason?: string;
 }
 
+export type DashboardEditingKind = "ticket" | "newTicket" | "comment";
+
+export interface DashboardEditingItem {
+  id: string;
+  kind: DashboardEditingKind;
+  label: string;
+  detail?: string;
+  ticketId?: number;
+  commentId?: number;
+  queueId?: string;
+  documentUri?: string;
+  syncState: DashboardSyncState;
+}
+
 export interface DashboardCommentItem {
   id?: number;
   noteIndex?: number;
@@ -248,7 +262,7 @@ export type DashboardWorkPanel =
 
 export type DashboardSearchScope = { kind: "all" } | { kind: "project"; projectId: number };
 
-export type DashboardQuickFilter = "mine" | "open" | "overdue" | "high" | "editing";
+export type DashboardQuickFilter = "mine" | "open" | "overdue" | "high";
 
 export interface DashboardState {
   connectionGeneration: number;
@@ -277,6 +291,10 @@ export interface DashboardState {
     abandonedItems?: DashboardUnsyncedItem[];
     localChanges?: DashboardLocalPendingChange[];
     reveal?: { sequence: number; focusIds: string[] };
+  };
+  editing: {
+    totalCount: number;
+    items: DashboardEditingItem[];
   };
   comments: {
     ticketId?: number;
@@ -379,6 +397,7 @@ export type DashboardRequest =
   | { type: "ticket.reviewConflict"; requestId: string; ticketId: number }
   | { type: "comment.add"; requestId: string; ticketId: number }
   | { type: "comment.edit"; requestId: string; ticketId: number; commentId: number }
+  | { type: "comment.openDraft"; requestId: string; ticketId: number; documentUri?: string }
   | { type: "comment.openBrowser"; requestId: string; ticketId: number; commentId: number; noteIndex?: number }
   | { type: "comment.syncSelected"; requestId: string; ticketId: number; commentId?: number; documentUri?: string }
   | { type: "comment.reload"; requestId: string; ticketId: number }

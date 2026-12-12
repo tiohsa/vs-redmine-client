@@ -35,6 +35,9 @@ export const getCommentEdit = (
 export const getCommentEditDrafts = (connectionScope: string): CommentEditState[] =>
   Array.from(edits.values()).filter(edit => edit.connectionScope === connectionScope && edit.draftBody !== undefined);
 
+export const getActiveEditingComments = (connectionScope: string): CommentEditingEntry[] =>
+  Array.from(activeEditingComments.values()).filter(entry => entry.connectionScope === connectionScope);
+
 export const initializeCommentEdit = (
   commentId: number,
   ticketId: number,

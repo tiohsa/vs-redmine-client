@@ -5,6 +5,7 @@ Builds Dashboard protocol models from Redmine data, settings, drafts, and synchr
 
 ## File Index
 - `commentsDashboardViewModel.ts`: Builds comment items with editing and unsynced state.
+- `editingDashboardViewModel.ts`: Builds independent Editing tab items (existing Dirty tickets, #NEW drafts, and editing comments).
 - `settingsDashboardViewModel.ts`: Builds settings and API-key status for display.
 - `ticketDashboardViewModel.ts`: Builds ticket trees, details, draft nodes, and sync states.
 - `unsyncedDashboardViewModel.ts`: Builds queue items and available action information.

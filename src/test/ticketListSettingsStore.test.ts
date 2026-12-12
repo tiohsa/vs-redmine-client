@@ -75,9 +75,9 @@ suite("ticketListSettingsStore", () => {
 
   test("不正な保存データはデフォルト値にフォールバックする", () => {
     const memento = makeMemento();
-    // 不正なデータを直接書き込む
+    // 不正なデータを直接書き込む（旧 syncFilter も含まれる想定）
     void memento.update("redmine-client.ticketListSettings", {
-      filters: { subjectQuery: 123, priorityIds: "bad", includeUnassigned: "yes" },
+      filters: { subjectQuery: 123, priorityIds: "bad", includeUnassigned: "yes", syncFilter: "editing" },
       sort: { field: "unknown", direction: "invalid" },
       dueDate: { showWithin7Days: "true" },
     });
@@ -86,7 +86,7 @@ suite("ticketListSettingsStore", () => {
     assert.strictEqual(s.filters.subjectQuery, "");
     assert.deepStrictEqual(s.filters.priorityIds, []);
     assert.strictEqual(s.filters.includeUnassigned, true);
-    assert.strictEqual(s.filters.syncFilter, "all");
+    assert.strictEqual("syncFilter" in s.filters, false);
     assert.strictEqual(s.sort.field, undefined);
     assert.strictEqual(s.sort.direction, "asc");
     assert.strictEqual(s.dueDate.showWithin7Days, true);

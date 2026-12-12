@@ -22,14 +22,14 @@ function render(){
   }
   applyCompactMode();
   updateRefreshButtonState();
-  renderTickets(); renderTicketDetail(); renderFilterChips(); renderUnsynced(); renderComments(); renderSettings(); updateSyncButtonStates(); restoreFocus(focus);
+  renderTickets(); renderTicketDetail(); renderFilterChips(); renderUnsynced(); renderEditing(); renderComments(); renderSettings(); updateSyncButtonStates(); restoreFocus(focus);
 }
 window.addEventListener('message',function(event){ const message=event.data || {}; if(message.type === 'dashboard.state'){
     const previous=state;
     const projectChanged=previous?.selectedProject?.id !== message.state.selectedProject?.id;
     if(projectChanged){ expandedTicketIds.clear(); collapsedTicketIds.clear(); }
     const connectionChanged=previous?.settings?.baseUrl !== message.state.settings?.baseUrl;
-    if(connectionChanged){ closeProjectPicker(false); activeRefreshRequests.clear(); updateRefreshButtonState(); if(searchTimer){ window.clearTimeout(searchTimer); searchTimer=null; } searchComposing=false; searchQuery=message.state.ticketSearch?.query || ''; searchInput.value=searchQuery; updateSearchClearButton(); pendingScrollSelectedTicketId = null; pendingScrollSelectedCommentKey = null; if(typeof clearUnsyncedSelection === 'function') clearUnsyncedSelection(); }
+    if(connectionChanged){ editingKindFilter = 'all'; closeProjectPicker(false); activeRefreshRequests.clear(); updateRefreshButtonState(); if(searchTimer){ window.clearTimeout(searchTimer); searchTimer=null; } searchComposing=false; searchQuery=message.state.ticketSearch?.query || ''; searchInput.value=searchQuery; updateSearchClearButton(); pendingScrollSelectedTicketId = null; pendingScrollSelectedCommentKey = null; if(typeof clearUnsyncedSelection === 'function') clearUnsyncedSelection(); }
     const ticketChanged=previous?.selectedTicketId !== message.state.selectedTicketId;
     const previousCommentKey=selectedCommentKey(previous?.comments);
     const nextCommentKey=selectedCommentKey(message.state.comments);

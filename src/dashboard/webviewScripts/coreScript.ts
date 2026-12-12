@@ -12,7 +12,7 @@ let compactMode = persistedUiState.compactMode === true;
 const DEFAULT_DETAIL_HEIGHT_PERCENT = ${DEFAULT_DETAIL_HEIGHT_PERCENT};
 function normalizeDetailHeightPercent(value){ return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 100 ? value : DEFAULT_DETAIL_HEIGHT_PERCENT; }
 let detailHeightPercent = normalizeDetailHeightPercent(persistedUiState.detailHeightPercent);
-const quickFilters = new Set(Array.isArray(persistedUiState.quickFilters) ? persistedUiState.quickFilters.filter(function(value){ return ['mine','open','overdue','high','editing'].includes(value); }) : ['open']);
+const quickFilters = new Set(Array.isArray(persistedUiState.quickFilters) ? persistedUiState.quickFilters.filter(function(value){ return ['mine','open','overdue','high'].includes(value); }) : ['open']);
 
 // 業務状態は DashboardState、Webview 固有のレイアウト選択はvscode.setStateで保持する。
 // 以下はそれ以外の表示用一時状態。
@@ -74,6 +74,10 @@ function safeJson(value){ try { return esc(JSON.stringify(value)); } catch { ret
 function captureFocus(root){
   const element=document.activeElement;
   if(!element || !root.contains(element)) return null;
+  const editingCard=element.closest('#editing-list .editing-card');
+  if(editingCard){
+    return {editingId:editingCard.dataset.editingId,editingIndex:Array.from(editingCard.parentNode.querySelectorAll('.editing-card')).indexOf(editingCard)};
+  }
   const card=element.closest('#unsynced-list .unsynced-card');
   if(card){
     return {queueKey:card.dataset.queueKey,pendingFocus:card.dataset.pendingFocus,queueIndex:Array.from(card.parentNode.querySelectorAll('.unsynced-card')).indexOf(card),action:element.dataset.unsyncedAction};
@@ -94,6 +98,15 @@ function captureFocus(root){
 }
 function restoreFocus(focus){
   if(!focus) return;
+  if(focus.editingIndex !== undefined){
+    if(document.getElementById('panel-editing').hidden) return;
+    const cards=Array.from(document.querySelectorAll('#editing-list .editing-card'));
+    const same=cards.find(function(card){ return focus.editingId && card.dataset.editingId === focus.editingId; });
+    const card=same || cards[Math.min(focus.editingIndex,cards.length-1)];
+    if(!card){ document.getElementById('editing-list')?.focus({preventScroll:true}); return; }
+    card.focus({preventScroll:true});
+    return;
+  }
   if(focus.queueIndex !== undefined){
     if(document.getElementById('panel-unsynced').hidden) return;
     const cards=Array.from(document.querySelectorAll('#unsynced-list .unsynced-card'));

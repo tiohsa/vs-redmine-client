@@ -18,6 +18,7 @@ import {
   buildDraftTicketDashboardNodes,
   buildTicketDetail,
 } from "./viewModels/ticketDashboardViewModel";
+import { buildEditingDashboardItems } from "./viewModels/editingDashboardViewModel";
 import { DashboardStateStore } from "./DashboardStateStore";
 import { SettingsController } from "./SettingsController";
 import type {
@@ -236,7 +237,7 @@ export class DashboardController {
       cancelDetail: () => this.cancelDetail(),
     });
     this.disposables.push(
-      new DashboardPendingChangesObserver(() => this.unsyncedService.refreshUnsynced()),
+      new DashboardPendingChangesObserver(() => this.refreshUnsynced()),
       { dispose: onOfflineSyncQueueChanged(() => this.refreshUnsynced()) },
       { dispose: onTicketDraftSaved((event) => this.handleTicketDraftSaved(event)) },
     );
@@ -424,6 +425,9 @@ export class DashboardController {
         }
         await this.commentService.editTicketComment(req.ticketId, req.commentId);
         break;
+      case "comment.openDraft":
+        await this.commentService.openCommentDraft(req.ticketId, req.documentUri);
+        break;
       case "comment.openBrowser":
         await this.commentService.openCommentInBrowser(req.ticketId, req.commentId);
         break;
@@ -603,7 +607,11 @@ export class DashboardController {
 
   private refreshUnsynced(): void {
     this.unsyncedService.refreshUnsynced();
-    this.opts.store.update({ draftTickets: this.buildCurrentDraftTickets() });
+    const editingItems = buildEditingDashboardItems({ tickets: this.cache.tickets });
+    this.opts.store.update({
+      draftTickets: this.buildCurrentDraftTickets(),
+      editing: { totalCount: editingItems.length, items: editingItems },
+    });
     const selectedTicketId = this.opts.store.getState().selectedTicketId;
     if (selectedTicketId !== undefined) {
       this.commentService.refreshPresentation(selectedTicketId);

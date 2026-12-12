@@ -221,7 +221,7 @@ export class DashboardUnsyncedService {
   async handleSyncSelectedTicket(requestId: string, ticketId: number): Promise<void> {
     const keys = this.buildSelectedTicketSyncKeys(ticketId);
     if (keys.length === 0) {
-      const openTicketRecord = getTicketEditors(ticketId)
+      const openTicketRecord = getTicketEditors(ticketId, getCurrentConnectionScope())
         .filter((record) => record.contentType === "ticket")
         .sort((a, b) => b.lastActiveAt - a.lastActiveAt)[0];
       if (!openTicketRecord) {

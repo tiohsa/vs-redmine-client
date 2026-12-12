@@ -10,6 +10,7 @@ import { displayHelpersScript } from "./webviewScripts/displayHelpersScript";
 import { ticketListScript } from "./webviewScripts/ticketListScript";
 import { ticketDetailScript } from "./webviewScripts/ticketDetailScript";
 import { unsyncedScript } from "./webviewScripts/unsyncedScript";
+import { editingScript } from "./webviewScripts/editingScript";
 import { commentsScript } from "./webviewScripts/commentsScript";
 import { settingsScript } from "./webviewScripts/settingsScript";
 import { dashboardUpdatesScript } from "./webviewScripts/dashboardUpdatesScript";
@@ -36,6 +37,7 @@ export const dashboardWebviewScript = [
   ticketFiltersScript.filterChips,
   unsyncedScript,
   commentsScript,
+  editingScript,
   settingsScript,
   projectPickerScript.rendering,
   dashboardUpdatesScript,

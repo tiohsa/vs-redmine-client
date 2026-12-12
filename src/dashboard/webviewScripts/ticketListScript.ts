@@ -210,11 +210,10 @@ function renderTickets(){
           (currentFilters.priorityIds && currentFilters.priorityIds.length) ||
           (currentFilters.trackerIds && currentFilters.trackerIds.length) ||
           (currentFilters.assigneeIds && currentFilters.assigneeIds.length) ||
-          currentFilters.includeUnassigned === false ||
-          (currentFilters.syncFilter && currentFilters.syncFilter !== 'all')
+          currentFilters.includeUnassigned === false
         ));
         if(hasAdvancedFilters){
-          req('settings.update',{patch:{filters:{subjectQuery:'',statusIds:[],priorityIds:[],trackerIds:[],assigneeIds:[],includeUnassigned:true,syncFilter:'all'}}});
+          req('settings.update',{patch:{filters:{subjectQuery:'',statusIds:[],priorityIds:[],trackerIds:[],assigneeIds:[],includeUnassigned:true}}});
         }
         if(searchInput.value){ clearSearch(); }
         else { renderTickets(); }

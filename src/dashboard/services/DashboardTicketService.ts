@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import type { DashboardMetadataOption, DashboardQuickFilter, DashboardSearchScope, DashboardState } from "../dashboardProtocol";
 import type { DashboardServiceContext } from "./DashboardServiceContext";
 import { getIncludeChildProjects, getTicketListLimit } from "../../config/settings";
-import { listIssues as fetchIssues, type IssuesListInput } from "../../redmine/issues";
+import { listIssues as fetchIssues, getIssueDetail, type IssuesListInput } from "../../redmine/issues";
 import { listProjectMembers as fetchProjectMembers } from "../../redmine/projects";
 import { rememberTicketSummaries } from "../../views/ticketSummaryStore";
 import type { Ticket } from "../../redmine/types";
@@ -12,12 +12,13 @@ import { showTicketPreview } from "../../views/ticketPreview";
 import { openIssueInBrowser } from "../../commands/openInBrowser";
 import type { ResolvedProject } from "../resolveProject";
 import { getCurrentConnectionScope } from "../../config/connectionScope";
+import { sameDocumentIdentity } from "../../views/offlineSyncStore";
+import { getTicketEditors } from "../../views/ticketEditorRegistry";
 import {
   buildServerIssueFilters,
   collectLocalSyncCandidateIds,
   hasActiveServerFilter,
   mergeTicketsById,
-  needsLocalEditingOnly,
   toIssuesListFilterOptions,
   type ServerIssueFilterParams,
 } from "./ticketServerFilter";
@@ -203,10 +204,7 @@ export class DashboardTicketService {
       : undefined;
     try {
       const serverFilters = this.resolveServerFilters();
-      const editingOnly = needsLocalEditingOnly(this.quickFilters, this.deps.getSettings().filters.syncFilter);
-      if (editingOnly) {
-        await this.loadEditingTickets(project?.id, includeChildProjects, normalizedEnsureIds, generation);
-      } else if (this.search) {
+      if (this.search) {
         await this.loadSearchPage(this.search, generation, true, serverFilters, options?.limitOverride);
         if (generation !== this.ticketLoadGeneration) { return; }
         await this.ensureSupplementalTickets(
@@ -326,9 +324,6 @@ export class DashboardTicketService {
       errors: { ...store.getState().errors, moreTickets: undefined },
     });
     try {
-      if (needsLocalEditingOnly(this.quickFilters, this.deps.getSettings().filters.syncFilter)) {
-        return;
-      }
       if (this.search) {
         await this.loadSearchPage(this.search, generation, false, serverFilters);
       } else if (!serverFilters.impossibleFilter) {
@@ -522,64 +517,6 @@ export class DashboardTicketService {
     this.deps.setTotalCount(this.hasMoreTickets() ? Math.max(tickets.length, ...knownTotals) : tickets.length);
   }
 
-  private async loadEditingTickets(
-    projectId: number | undefined,
-    includeChildProjects: boolean,
-    ensureTicketIds: readonly number[],
-    generation: number,
-  ): Promise<void> {
-    const candidateIds = Array.from(
-      new Set([
-        ...collectLocalSyncCandidateIds(getCurrentConnectionScope()),
-        ...ensureTicketIds,
-      ]),
-    );
-    if (candidateIds.length === 0) {
-      this.projectIssueOffset = 0;
-      this.deps.setTickets([]);
-      this.deps.setTotalCount(0);
-      return;
-    }
-    const effectiveIncludeChildren = projectId !== undefined ? includeChildProjects : true;
-    const result = await this.listIssues({
-      ...(projectId !== undefined ? { projectId } : {}),
-      includeChildProjects: effectiveIncludeChildren,
-      limit: candidateIds.length,
-      offset: 0,
-      issueIds: candidateIds,
-    });
-    if (generation !== this.ticketLoadGeneration) { return; }
-    let loaded = mergeTicketsById([], result.tickets);
-    if (this.search) {
-      const queryLower = this.search.query.toLowerCase();
-      const onlyId = /^#\d+$/.test(this.search.query);
-      const numericId = /^#?\d+$/.test(this.search.query)
-        ? Number(this.search.query.replace(/^#/, ""))
-        : undefined;
-      loaded = loaded.filter((ticket) => {
-        if (onlyId) {
-          return ticket.id === numericId;
-        }
-        return (
-          (numericId !== undefined && ticket.id === numericId) ||
-          ticket.subject.toLowerCase().includes(queryLower) ||
-          (ticket.description?.toLowerCase().includes(queryLower) ?? false) ||
-          (ticket.trackerName?.toLowerCase().includes(queryLower) ?? false) ||
-          (ticket.assigneeName?.toLowerCase().includes(queryLower) ?? false)
-        );
-      });
-      if (numericId !== undefined && loaded.some((ticket) => ticket.id === numericId)) {
-        this.search.directId = numericId;
-      }
-      this.search.subject = { offset: 0, total: 0 };
-      this.search.description = { offset: 0, total: 0 };
-    }
-    loaded.sort((a, b) => Number(b.id === this.search?.directId) - Number(a.id === this.search?.directId) || b.id - a.id);
-    this.projectIssueOffset = loaded.length;
-    this.deps.setTickets(loaded);
-    this.deps.setTotalCount(loaded.length);
-  }
-
   private matchesActiveSearch(ticket: Ticket, search: TicketSearch): boolean {
     const queryLower = search.query.toLowerCase();
     const onlyId = /^#\d+$/.test(search.query);
@@ -754,6 +691,25 @@ export class DashboardTicketService {
     const ticket = this.deps.getTickets().find((t) => t.id === ticketId);
     if (ticket) {
       await showTicketPreview(ticket, { preserveFocus });
+      return;
+    }
+    const openRecord = getTicketEditors(ticketId, getCurrentConnectionScope())
+      .find((record) => record.contentType === "ticket");
+    if (openRecord) {
+      const doc = vscode.workspace.textDocuments.find((candidate) =>
+        sameDocumentIdentity(candidate.uri.toString(), openRecord.uri),
+      );
+      if (doc) {
+        await vscode.window.showTextDocument(doc, { preview: false, preserveFocus });
+        return;
+      }
+    }
+    try {
+      const detail = await getIssueDetail(ticketId);
+      await showTicketPreview(detail.ticket, { preserveFocus });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      void vscode.window.showErrorMessage(vscode.l10n.t("Failed to open ticket #{0}: {1}", ticketId, message));
     }
   }
 
@@ -833,9 +789,6 @@ export class DashboardTicketService {
   }
 
   private hasMoreTickets(): boolean {
-    if (needsLocalEditingOnly(this.quickFilters, this.deps.getSettings().filters.syncFilter)) {
-      return false;
-    }
     if (this.search) {
       return [this.search.subject, this.search.description, this.search.tracker, this.search.assignee]
         .some(page => page !== undefined && page.total !== undefined && page.offset < page.total);

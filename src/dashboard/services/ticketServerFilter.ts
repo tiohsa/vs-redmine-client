@@ -144,11 +144,6 @@ export const buildServerIssueFilters = (input: {
   };
 };
 
-export const needsLocalEditingOnly = (
-  quickFilters: ReadonlySet<DashboardQuickFilter>,
-  syncFilter: TicketFilterSelection["syncFilter"],
-): boolean => quickFilters.has("editing") || (syncFilter !== undefined && syncFilter !== "all");
-
 export const collectLocalSyncCandidateIds = (scope: string): number[] => {
   const ids = new Set<number>();
   for (const id of getPendingTicketDraftIds(scope)) {

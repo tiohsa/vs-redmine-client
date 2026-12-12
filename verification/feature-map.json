@@ -68,6 +68,8 @@
         "detailFocusToggle": "#detail-focus-toggle",
         "advancedFilterDialog": "#advanced-filter-dialog",
         "ticketRow": ".ticket-row[data-id]",
+        "editingTab": "#tab-editing",
+        "editingFilterBar": "#editing-filter-bar",
         "settingsTab": "#tab-settings",
         "sortField": "#set-sort-field",
         "sortDir": "#set-sort-dir"
@@ -97,6 +99,7 @@
         "src/test/ticketListSettingsStore.test.ts",
         "src/test/dashboardValidationExtended.test.ts",
         "src/test/createdTicketListSelection.test.ts",
+        "src/test/editingDashboardViewModel.test.ts",
         "scripts/check-dashboard-ui.cjs",
         "src/test/live/dashboardWorkflow.test.ts"
       ],
