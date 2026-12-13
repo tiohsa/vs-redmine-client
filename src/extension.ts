@@ -124,6 +124,15 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // ── オフライン同期モード ─────────────────────────────────────────────────
   void refreshOfflineSyncContext();
+  let pendingConnectionReset: Promise<void> = Promise.resolve();
+  const waitForPendingConnectionReset = async (): Promise<void> => {
+    let current = pendingConnectionReset;
+    await current;
+    while (current !== pendingConnectionReset) {
+      current = pendingConnectionReset;
+      await current;
+    }
+  };
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("redmine-client.baseUrl")) {
@@ -136,9 +145,10 @@ export async function activate(context: vscode.ExtensionContext) {
             createGlobalStateDraftStorage(context.globalState, nextBaseUrl),
             nextBaseUrl,
           );
-          void views.dashboardProvider.resetForConnectionChange().catch((err: unknown) => {
+          const resetOperation = views.dashboardProvider.resetForConnectionChange().catch((err: unknown) => {
             console.error("[vs-redmine-client] Failed to reset connection state", err);
           });
+          pendingConnectionReset = pendingConnectionReset.then(() => resetOperation);
         }
       }
       const affectsDashboardSettings =
@@ -221,6 +231,10 @@ export async function activate(context: vscode.ExtensionContext) {
   const initialEditor = vscode.window.activeTextEditor;
   refreshTicketEditorContexts(initialEditor);
   updateTicketStatus(initialEditor);
+
+  return {
+    waitForPendingConnectionReset,
+  };
 }
 
 export function deactivate() {}

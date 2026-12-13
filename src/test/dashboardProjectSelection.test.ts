@@ -3,6 +3,51 @@ import * as vscode from "vscode";
 import { clearProjectSelection, getProjectSelection, setProjectSelection } from "../config/projectSelection";
 import { DashboardStateStore } from "../dashboard/DashboardStateStore";
 import { DashboardProjectService } from "../dashboard/services/DashboardProjectService";
+import { waitForExtensionConnectionReset, withConfiguration } from "./helpers/configuration";
+
+type ConfigUpdateInterceptor = (
+  key: string,
+  value: unknown,
+  target: vscode.ConfigurationTarget | boolean | null | undefined,
+  delegate: () => Thenable<void>,
+) => Thenable<void>;
+
+const withConfigurationUpdateInterceptor = async (
+  intercept: ConfigUpdateInterceptor,
+  operation: () => Promise<void>,
+): Promise<void> => {
+  const original = Object.getOwnPropertyDescriptor(vscode.workspace, "getConfiguration");
+  const originalGetConfiguration = vscode.workspace.getConfiguration.bind(vscode.workspace);
+  Object.defineProperty(vscode.workspace, "getConfiguration", {
+    configurable: true,
+    value: (section?: string, scope?: vscode.ConfigurationScope | null): vscode.WorkspaceConfiguration => {
+      const real = originalGetConfiguration(section, scope);
+      if (section !== "redmine-client") {
+        return real;
+      }
+      return {
+        get: real.get.bind(real),
+        has: real.has.bind(real),
+        inspect: real.inspect.bind(real),
+        update: (
+          key: string,
+          value: unknown,
+          configTarget?: vscode.ConfigurationTarget | boolean | null,
+          overrideInLanguage?: boolean,
+        ) => intercept(key, value, configTarget, () => real.update(key, value, configTarget, overrideInLanguage)),
+      };
+    },
+  });
+  try {
+    await operation();
+  } finally {
+    if (original) {
+      Object.defineProperty(vscode.workspace, "getConfiguration", original);
+    } else {
+      Reflect.deleteProperty(vscode.workspace, "getConfiguration");
+    }
+  }
+};
 
 const createService = () => {
   const store = new DashboardStateStore();
@@ -32,6 +77,7 @@ suite("Dashboard プロジェクト選択の永続化", () => {
     }
   });
   setup(async () => {
+    await waitForExtensionConnectionReset();
     await clearProjectSelection();
     await update("defaultProjectId", "1");
   });
@@ -80,5 +126,92 @@ suite("Dashboard プロジェクト選択の永続化", () => {
     assert.strictEqual(getProjectSelection().allProjects, undefined);
     assert.strictEqual(getProjectSelection().id, undefined);
     assert.strictEqual(createService().getResolvedProject()?.id, 1);
+  });
+
+  test("resetForConnectionChange を連続呼び出ししても最新世代のみ設定クリアを実行する", async () => {
+    const service = createService();
+    let markStarted!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let clearIdUpdateCount = 0;
+
+    await withConfigurationUpdateInterceptor(async (key, value, _target, delegate) => {
+      if (key === "selectedProjectId" && value === "2") {
+        markStarted();
+        await gate;
+      }
+      if (key === "selectedProjectId" && value === undefined) {
+        clearIdUpdateCount++;
+      }
+      return delegate();
+    }, async () => {
+      try {
+        const pendingSelect = service.selectProject(2);
+        await started;
+        const firstReset = service.resetForConnectionChange();
+        const secondReset = service.resetForConnectionChange();
+        release();
+        await Promise.all([pendingSelect, firstReset, secondReset]);
+      } finally {
+        release();
+      }
+    });
+
+    assert.strictEqual(clearIdUpdateCount, 1);
+    assert.strictEqual(getProjectSelection().id, undefined);
+    assert.strictEqual(getProjectSelection().name, undefined);
+  });
+
+  test("clearProjectSelection は未設定時に不要な設定更新を発行しない", async () => {
+    await clearProjectSelection();
+    let updateCalls = 0;
+
+    await withConfigurationUpdateInterceptor((_key, _value, _target, delegate) => {
+      updateCalls++;
+      return delegate();
+    }, async () => {
+      await clearProjectSelection();
+    });
+
+    assert.strictEqual(updateCalls, 0);
+    assert.deepStrictEqual(getProjectSelection(), { id: undefined, name: undefined });
+  });
+
+  test("resetForConnectionChange で設定クリアが失敗しても後続の選択とリセットを継続できる", async () => {
+    const service = createService();
+    await setProjectSelection(2, "Beta");
+    let shouldFail = true;
+
+    await withConfigurationUpdateInterceptor((key, value, _target, delegate) => {
+      if (shouldFail && key === "selectedProjectId" && value === undefined) {
+        shouldFail = false;
+        return Promise.reject(new Error("config write failed"));
+      }
+      return delegate();
+    }, async () => {
+      await assert.rejects(() => service.resetForConnectionChange(), /config write failed/);
+      await service.selectProject();
+      assert.deepStrictEqual(getProjectSelection(), { allProjects: true });
+      await service.resetForConnectionChange();
+      assert.strictEqual(getProjectSelection().allProjects, undefined);
+      assert.strictEqual(getProjectSelection().id, undefined);
+    });
+  });
+
+  test("withConfiguration で baseUrl を切替・復元した直後の選択保存が残留リセットで上書きされない", async () => {
+    const extension = vscode.extensions.getExtension("tiohsa.redmine-client");
+    assert.ok(extension);
+    await extension.activate();
+
+    await withConfiguration("baseUrl", "https://selection-race-a.invalid/", async () => {
+      await vscode.workspace.getConfiguration("redmine-client").update(
+        "baseUrl",
+        "https://selection-race-b.invalid/",
+        vscode.ConfigurationTarget.Global,
+      );
+    });
+    await setProjectSelection(2, "Beta");
+    assert.strictEqual(createService().getResolvedProject()?.id, 2);
   });
 });
