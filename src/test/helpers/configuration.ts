@@ -1,5 +1,17 @@
 import * as vscode from "vscode";
 
+interface RedmineExtensionExports {
+  waitForPendingConnectionReset?: () => Promise<void>;
+}
+
+export const waitForExtensionConnectionReset = async (): Promise<void> => {
+  const extension = vscode.extensions.getExtension<RedmineExtensionExports>("tiohsa.redmine-client");
+  if (!extension?.isActive) {
+    return;
+  }
+  await extension.exports?.waitForPendingConnectionReset?.();
+};
+
 /** effective value ではなく各レイヤーを復元し、ユーザーの override を残す。 */
 export const withConfiguration = async <T>(
   key: string,
@@ -22,6 +34,9 @@ export const withConfiguration = async <T>(
       await settings.update(key, undefined, vscode.ConfigurationTarget.Workspace);
     }
     await settings.update(key, value, vscode.ConfigurationTarget.Global);
+    if (key === "baseUrl") {
+      await waitForExtensionConnectionReset();
+    }
     return await operation();
   } finally {
     await settings.update(key, before?.globalValue, vscode.ConfigurationTarget.Global);
@@ -32,6 +47,9 @@ export const withConfiguration = async <T>(
       if (folder.before?.workspaceFolderValue !== undefined) {
         await folder.configuration.update(key, folder.before.workspaceFolderValue, vscode.ConfigurationTarget.WorkspaceFolder);
       }
+    }
+    if (key === "baseUrl") {
+      await waitForExtensionConnectionReset();
     }
   }
 };

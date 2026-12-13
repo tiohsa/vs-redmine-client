@@ -18,6 +18,7 @@ import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
 import { clearTicketDrafts } from "../views/ticketDraftStore";
 import { clearRegistry, registerNewTicketDraft, setEditorProjectId } from "../views/ticketEditorRegistry";
 import { createTestMemento } from "./helpers/vscodeMemento";
+import { waitForExtensionConnectionReset } from "./helpers/configuration";
 import { createMutableEditorStub } from "./helpers/editorStubs";
 import { buildTicketEditorContent } from "../views/ticketEditorContent";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
@@ -358,6 +359,7 @@ suite("新規チケット作成後の一覧反映と自動選択", () => {
       releaseLoad();
       controller.dispose();
       await config.update("baseUrl", previousBaseUrl, vscode.ConfigurationTarget.Global);
+      await waitForExtensionConnectionReset();
     }
   });
 

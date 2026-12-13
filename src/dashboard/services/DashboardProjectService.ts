@@ -55,13 +55,18 @@ export class DashboardProjectService {
   }
 
   async resetForConnectionChange(): Promise<void> {
-    this.connectionGeneration++;
+    const generation = ++this.connectionGeneration;
     this.loadGeneration++;
     this.selectedProject = {};
     this.deps.setProjects([]);
     this.deps.resetTickets(undefined);
     // 旧接続の保存が完了してから消去し、新接続の選択とも順序を揃える。
-    const operation = this.selectionQueue.then(() => clearProjectSelection());
+    const operation = this.selectionQueue.then(() => {
+      if (generation !== this.connectionGeneration) {
+        return;
+      }
+      return clearProjectSelection();
+    });
     this.selectionQueue = operation.catch(() => undefined);
     await operation;
   }

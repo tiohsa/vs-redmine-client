@@ -49,8 +49,12 @@ export const setProjectSelection = async (id: number, name: string): Promise<voi
 
 export const clearProjectSelection = async (): Promise<void> => {
   const config = vscode.workspace.getConfiguration(CONFIG_SECTION);
-  await config.update("selectedProjectId", undefined, vscode.ConfigurationTarget.Global);
-  await config.update("selectedProjectName", undefined, vscode.ConfigurationTarget.Global);
+  if (config.inspect<string>("selectedProjectId")?.globalValue !== undefined) {
+    await config.update("selectedProjectId", undefined, vscode.ConfigurationTarget.Global);
+  }
+  if (config.inspect<string>("selectedProjectName")?.globalValue !== undefined) {
+    await config.update("selectedProjectName", undefined, vscode.ConfigurationTarget.Global);
+  }
 };
 
 /** 未選択（defaultProjectId を使用）とは区別して全プロジェクトを保存する。 */
