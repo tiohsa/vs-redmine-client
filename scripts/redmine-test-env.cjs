@@ -7,6 +7,11 @@ const { spawnSync } = require("node:child_process");
 const repoRoot = path.resolve(__dirname, "..");
 const composeFile = path.join(repoRoot, "docker", "redmine", "compose.yml");
 const serviceName = "redmine";
+const DEFAULT_REDMINE_IMAGE = "redmine:6";
+
+function resolveRedmineImage() {
+  return process.env.REDMINE_IMAGE?.trim() || DEFAULT_REDMINE_IMAGE;
+}
 
 const SEED_RUBY = `
 require "json"
@@ -97,9 +102,24 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function getContainerId() {
-  const result = runCompose(["ps", "-q", serviceName], { capture: true });
+function getContainerId(includeAll = false) {
+  const args = includeAll ? ["ps", "-a", "-q", serviceName] : ["ps", "-q", serviceName];
+  const result = runCompose(args, { capture: true });
   return result.stdout.trim();
+}
+
+function getExistingContainerImage() {
+  const containerId = getContainerId(true);
+  if (!containerId) {
+    return undefined;
+  }
+  const inspect = spawnSync("docker", ["inspect", "--format", "{{.Config.Image}}", containerId], {
+    encoding: "utf8",
+  });
+  if (inspect.status !== 0) {
+    return undefined;
+  }
+  return inspect.stdout.trim() || undefined;
 }
 
 async function waitForHealthy(timeoutMs = 120_000) {
@@ -128,7 +148,14 @@ async function waitForHealthy(timeoutMs = 120_000) {
 }
 
 async function up() {
-  process.stderr.write("[redmine-test-env] Starting Redmine container...\n");
+  const targetImage = resolveRedmineImage();
+  const existingImage = getExistingContainerImage();
+  if (existingImage && existingImage !== targetImage) {
+    throw new Error(
+      `Existing Redmine container uses "${existingImage}", but "${targetImage}" was requested. Run "pnpm run test:e2e:down" first to remove incompatible SQLite volumes before switching images.`
+    );
+  }
+  process.stderr.write(`[redmine-test-env] Starting Redmine container (${targetImage})...\n`);
   runCompose(["up", "-d"]);
   process.stderr.write("[redmine-test-env] Waiting for Redmine to become healthy...\n");
   await waitForHealthy();

@@ -1,6 +1,6 @@
 services:
   redmine:
-    image: redmine:6
+    image: ${REDMINE_IMAGE:-redmine:6}
     ports:
       - "127.0.0.1:${REDMINE_PORT:-3000}:3000"
     volumes:

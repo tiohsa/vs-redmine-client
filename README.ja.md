@@ -1,6 +1,6 @@
 # Redmine Client
 
-Redmine Client は Redmine 6.1 のチケット運用を VS Code に統合します。Activity Bar のダッシュボード Webview から、チケットの閲覧・作成・コメント管理・変更の同期をエディタ内で完結できます。
+Redmine Client は Redmine 6.1 / 7.0 のチケット運用を VS Code に統合します。Activity Bar のダッシュボード Webview から、チケットの閲覧・作成・コメント管理・変更の同期をエディタ内で完結できます。
 
 English README: `README.md`
 
@@ -20,7 +20,7 @@ English README: `README.md`
 
 ## 必要要件
 
-- Redmine 6.1 サーバー
+- Redmine 6.1 / 7.0 サーバー
 - 対象プロジェクトにアクセス可能な API キー
 
 ## セキュリティ

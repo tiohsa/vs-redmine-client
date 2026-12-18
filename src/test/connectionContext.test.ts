@@ -3,7 +3,7 @@ import * as http from "http";
 import https = require("https");
 import * as vscode from "vscode";
 import { initializeApiKeyStore, setApiKeyForScope } from "../layers/extension-host/features/connection";
-import { requestJson, requestText, runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
+import { RedmineHttpError, requestJson, requestText, runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
 import { withConfiguration } from "./helpers/configuration";
 import { MemorySecretStorage } from "./helpers/secretStorage";
 
@@ -218,6 +218,20 @@ suite("Redmine HTTP response limits", () => {
     }, async () => {
       assert.deepStrictEqual(await requestJson({ method: "GET", path: "/ok" }), { ok: true });
       await assert.rejects(requestJson({ method: "GET", path: "/invalid" }), /Redmine request failed \(422\): validation failure/);
+    });
+  });
+
+  test("WWW-AuthenticateなしのHTTP 401応答でもRedmineHttpErrorを送出しAPIキーを含めない", async () => {
+    await withServer((_request, response) => {
+      response.writeHead(401, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ errors: ["Invalid API key"] }));
+    }, async () => {
+      await assert.rejects(requestJson({ method: "GET", path: "/issues.json" }), (error: unknown) => {
+        assert.ok(error instanceof RedmineHttpError);
+        assert.strictEqual(error.statusCode, 401);
+        assert.ok(!error.message.includes("test-response-key"));
+        return true;
+      });
     });
   });
 });
