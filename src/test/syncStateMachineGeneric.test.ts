@@ -3,12 +3,12 @@ import {
   applyGenericTransition,
   isTransitionAllowed,
   normalizeOperationOnRestart,
-} from "../app/ticketSync/syncStateMachine";
+} from "../layers/extension-host/features/sync-core";
 import type {
   GenericLifecycleAction,
   GenericSyncPhase,
   UnifiedSyncOperation,
-} from "../app/ticketSync/syncOperationTypes";
+} from "../layers/extension-host/features/sync-core";
 
 const makeOp = (phase: GenericSyncPhase, overrides: Partial<UnifiedSyncOperation> = {}): UnifiedSyncOperation => ({
   operationId: "op-1",

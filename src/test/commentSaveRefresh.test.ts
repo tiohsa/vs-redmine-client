@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { shouldRefreshComments } from "../views/commentSaveSync";
+import { shouldRefreshComments } from "../layers/extension-host/features/sync-core";
 
 suite("Comment save refresh", () => {
   test("refreshes on created/success", () => {

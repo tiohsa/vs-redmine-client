@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardWorkPanel } from "../dashboard/dashboardProtocol";
-import type { IssuesListInput, IssuesListResult } from "../redmine/issues";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardWorkPanel } from "../contracts/dashboardProtocol";
+import type { IssuesListInput, IssuesListResult } from "../layers/extension-host/features/redmine-api";
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void;

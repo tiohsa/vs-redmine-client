@@ -3,7 +3,7 @@ import {
   buildTicketEditorContent,
   parseTicketEditorContent,
   resolveTicketEditorDisplay,
-} from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 suite("Ticket editor content", () => {

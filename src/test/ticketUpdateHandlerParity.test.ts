@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { TicketUpdateHandler } from "../app/ticketSync/operationHandlers";
-import { UnifiedSyncOperation, TicketUpdateIntent } from "../app/ticketSync/syncOperationTypes";
+import { TicketUpdateHandler } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketUpdateIntent } from "../layers/extension-host/features/sync-core";
 
 suite("RT-05: TicketUpdateHandler Parity (ticketUpdateHandlerParity.test.ts)", () => {
   const scope = "test-scope-rt-05";

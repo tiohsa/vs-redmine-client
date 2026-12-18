@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { insertRedmineTicketFrontmatter, InsertFrontmatterDeps } from "../commands/insertRedmineTicketFrontmatter";
+import { insertRedmineTicketFrontmatter, InsertFrontmatterDeps } from "../layers/extension-host/features/workspace-commands";
 
 const createMockEditor = (content: string, languageId = "markdown", pathStr = "/tmp/task.md"): vscode.TextEditor => {
   return {

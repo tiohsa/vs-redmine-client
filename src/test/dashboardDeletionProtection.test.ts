@@ -1,14 +1,14 @@
 import * as assert from "node:assert/strict";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { beginSyncUnlessDeleting } from "../app/ticketSync/syncDeletionGuard";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import type { UnifiedSyncOperation } from "../app/ticketSync/syncOperationTypes";
-import { assertCanDelete, runProtectedDelete } from "../dashboard/services/dashboardDeletionProtection";
-import { computeNotesHash } from "../utils/notesHash";
-import { clearCommentDraft, setCommentDraft } from "../views/commentDraftStore";
-import { clearCommentEdit, initializeCommentEdit, setCommentDraftBody } from "../views/commentEditStore";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { addOfflineCommentUpdateAsync, clearOfflineSyncQueueAsync } from "../views/offlineSyncStore";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { beginSyncUnlessDeleting } from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import type { UnifiedSyncOperation } from "../layers/extension-host/features/sync-core";
+import { assertCanDelete, runProtectedDelete } from "../layers/extension-host/features/dashboard";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { clearCommentDraft, setCommentDraft } from "../layers/extension-host/features/ticket-workspace";
+import { clearCommentEdit, initializeCommentEdit, setCommentDraftBody } from "../layers/extension-host/features/ticket-workspace";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { addOfflineCommentUpdateAsync, clearOfflineSyncQueueAsync } from "../layers/extension-host/features/sync-core";
 
 const scope = "https://dashboard-deletion-protection.invalid/";
 const root = 42;

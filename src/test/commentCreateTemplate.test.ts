@@ -5,7 +5,7 @@ import {
   extractCommentBody,
   hasCommentUpdateMetadataMarkers,
   parseCommentCreateFile,
-} from "../views/commentUpdateFile";
+} from "../layers/extension-host/features/ticket-workspace";
 
 suite("Comment Create Template (mode: comment-create)", () => {
   test("buildCommentCreateFileContent は mode: comment-create と issue_id のテンプレートを生成する", () => {

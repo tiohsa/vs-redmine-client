@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { getSaveNotification } from "../views/ticketSaveNotifications";
+import { getSaveNotification } from "../layers/extension-host/features/sync-core";
 
 suite("Ticket save notifications", () => {
   test("returns no notification for no_change", () => {

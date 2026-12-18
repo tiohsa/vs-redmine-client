@@ -1,22 +1,22 @@
 import * as assert from "assert";
-import { Ticket } from "../redmine/types";
+import { Ticket } from "../contracts/redmineTypes";
 import {
   buildTicketDashboardNodes,
   buildTicketDetail,
   resolveTicketSyncState,
-} from "../dashboard/viewModels/ticketDashboardViewModel";
-import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
+} from "../layers/extension-host/features/dashboard";
+import { buildUnsyncedDashboardItems } from "../layers/extension-host/features/dashboard";
 import {
   clearOfflineSyncQueueAsync,
   replaceOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   clearTicketDrafts,
   markDraftStatus,
   initializeTicketDraft,
   setTicketDraftContent,
-} from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+} from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 
 const makeTicket = (overrides: Partial<Ticket> & { id: number }): Ticket => ({
   id: overrides.id,
@@ -363,13 +363,13 @@ suite("Dashboard ViewModel — 未同期アイテム変換", () => {
 // ── テスト用ヘルパー ────────────────────────────────────────────────────────
 
 function initializeDraftStoreForTests(): void {
-  const { initializeDraftStore } = require("../views/ticketDraftStore");
+  const { initializeDraftStore } = require("../layers/extension-host/features/sync-core");
   initializeDraftStore(createInMemoryDraftStorage());
 }
 
 function setupDraft(
   ticketId: number,
-  status: import("../views/ticketSaveTypes").TicketDraftStatus,
+  status: import("../layers/extension-host/features/sync-core").TicketDraftStatus,
 ): void {
   initializeTicketDraft(
     ticketId,

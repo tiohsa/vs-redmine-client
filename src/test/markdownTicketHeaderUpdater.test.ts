@@ -2,8 +2,8 @@ import * as assert from "assert";
 import {
   updateMarkdownTicketHeader,
   validateMarkdownTicketHeader,
-} from "../views/markdownTicketHeaderUpdater";
-import { parseTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 
 const buildMarkdown = (controlLines: string[] = ["mode: new-ticket"]): string =>
   [

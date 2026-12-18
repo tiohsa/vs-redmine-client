@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardTicketDetail } from "../dashboard/dashboardProtocol";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardTicketDetail } from "../contracts/dashboardProtocol";
 
 // DashboardController.selectTicket が行う store.update パターンを検証する。
 // openEditor / comment.add / openBrowser / createChild / comment.edit は
@@ -43,7 +43,7 @@ suite("Dashboard アクション自動選択 — Store 状態遷移", () => {
 
   test("openEditor / comment.add / openBrowser / createChild に ticketId フィールドが存在する", () => {
     // DashboardRequest の型定義を確認し、これらのアクションが ticketId を持つことを保証する
-    type Req = import("../dashboard/dashboardProtocol").DashboardRequest;
+    type Req = import("../contracts/dashboardProtocol").DashboardRequest;
 
     const openEditor: Req = { type: "ticket.openEditor", requestId: "r1", ticketId: 7 };
     const commentAdd: Req = { type: "comment.add", requestId: "r2", ticketId: 7 };

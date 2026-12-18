@@ -1,34 +1,34 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
-import type { Ticket } from "../redmine/types";
-import type { DashboardServiceContext } from "../dashboard/services/DashboardServiceContext";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
+import type { Ticket } from "../contracts/redmineTypes";
+import type { DashboardServiceContext } from "../layers/extension-host/features/dashboard";
 import {
   addOfflineCommentUpdateAsync,
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { clearCommentDrafts } from "../views/commentDraftStore";
+} from "../layers/extension-host/features/sync-core";
+import { clearCommentDrafts } from "../layers/extension-host/features/ticket-workspace";
 import {
   clearRegistry,
   registerCommentDocument,
   registerNewCommentDraft,
   setEditorCommentId,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { createMutableEditorStub } from "./helpers/editorStubs";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { createSyncEngine } from "../app/syncEngine";
-import { performSyncOnSave } from "../app/saveSyncExecutor";
-import { createSyncController } from "../app/syncController";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { performSyncOnSave } from "../layers/extension-host/features/sync-core";
+import { createSyncController } from "../layers/extension-host/features/sync-core";
 import type {
   CommentPresentationPort,
   TicketPresentationPort,
   UnsyncedPresentationPort,
-} from "../app/presentationPorts";
-import type { NotificationController } from "../app/notificationController";
+} from "../layers/extension-host/features/sync-core";
+import type { NotificationController } from "../layers/extension-host/features/sync-core";
 
 const makeTicket = (id: number, projectId = 1): Ticket => ({
   id,

@@ -3,10 +3,10 @@ import * as vscode from "vscode";
 import {
   buildCommentEditorContent,
   buildTicketPreviewContent,
-} from "../views/ticketPreview";
-import { finalizeNewCommentDraftDocument } from "../views/commentSaveSync";
-import { getCommentEdit } from "../views/commentEditStore";
-import { getCommentIdForDocument } from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
+import { finalizeNewCommentDraftDocument } from "../layers/extension-host/features/sync-core";
+import { getCommentEdit } from "../layers/extension-host/features/ticket-workspace";
+import { getCommentIdForDocument } from "../layers/extension-host/features/sync-core";
 import { createDocumentStub } from "./helpers/editorStubs";
 
 suite("Comment editor binding", () => {

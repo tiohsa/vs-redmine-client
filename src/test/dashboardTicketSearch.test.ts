@@ -1,12 +1,12 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardTicketService } from "../dashboard/services/DashboardTicketService";
-import type { IssuesListInput, IssuesListResult } from "../redmine/issues";
-import type { Ticket } from "../redmine/types";
-import type { DashboardServiceContext } from "../dashboard/services/DashboardServiceContext";
-import { DEFAULT_TICKET_LIST_SETTINGS } from "../views/projectListSettings";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { clearTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../views/ticketDraftStore";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardTicketService } from "../layers/extension-host/features/dashboard";
+import type { IssuesListInput, IssuesListResult } from "../layers/extension-host/features/redmine-api";
+import type { Ticket } from "../contracts/redmineTypes";
+import type { DashboardServiceContext } from "../layers/extension-host/features/dashboard";
+import { DEFAULT_TICKET_LIST_SETTINGS } from "../layers/extension-host/features/ticket-workspace";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { clearTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../layers/extension-host/features/sync-core";
 
 const makeTicket = (id: number, subject: string): Ticket => ({
   id,

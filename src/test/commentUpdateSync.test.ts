@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { applyQueuedCommentUpdate } from "../views/commentSaveSync";
-import { computeNotesHash } from "../utils/notesHash";
-import { Comment } from "../redmine/types";
-import type { CommentSaveDependencies } from "../views/commentSaveSync";
+import { applyQueuedCommentUpdate } from "../layers/extension-host/features/sync-core";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { Comment } from "../contracts/redmineTypes";
+import type { CommentSaveDependencies } from "../layers/extension-host/features/sync-core";
 
 const makeComment = (id: number, body: string): Comment => ({
   id,

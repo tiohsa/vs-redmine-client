@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { buildUniqueUntitledName } from "../views/untitledPath";
+import { buildUniqueUntitledName } from "../layers/extension-host/features/ticket-workspace";
 
 suite("Untitled name builder", () => {
   test("returns original name when not taken", () => {

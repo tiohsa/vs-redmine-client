@@ -7,15 +7,15 @@ import * as vscode from "vscode";
 import {
   CommentCreateHandler, CommentUpdateHandler, TicketCreateHandler, TicketUpdateHandler,
   type OperationHandlerDeps, type PreparedCommentData, type PreparedTicketCreate, type PreparedTicketUpdate,
-} from "../app/ticketSync/operationHandlers";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { DurableUploadSpoolStore } from "../app/ticketSync/uploadSpoolStore";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { DurableUploadSpoolStore } from "../layers/extension-host/features/sync-core";
 import type {
   CommentCreateIntent, CommentUpdateIntent, TicketCreateIntent, TicketUpdateIntent, UnifiedSyncOperation,
-} from "../app/ticketSync/syncOperationTypes";
-import type { DurableSyncEffect } from "../app/syncEffects";
-import { extractMarkdownImageLinks } from "../utils/markdownImageLinks";
-import { getOfflineSyncQueue, initializeOfflineSyncStore } from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
+import type { DurableSyncEffect } from "../layers/extension-host/features/sync-core";
+import { extractMarkdownImageLinks } from "../layers/extension-host/features/shared-utils";
+import { getOfflineSyncQueue, initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://markdown-filename.example.org";

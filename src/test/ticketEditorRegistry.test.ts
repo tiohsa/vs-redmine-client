@@ -30,8 +30,8 @@ import {
   getConnectionScopeForDocument,
   removeTicketEditorByDocument,
   removeTicketEditorByUri,
-} from "../views/ticketEditorRegistry";
-import { getConnectionScopeHash } from "../config/connectionScope";
+} from "../layers/extension-host/features/sync-core";
+import { getConnectionScopeHash } from "../layers/extension-host/features/connection";
 import { createDocumentStub, createEditorStub } from "./helpers/editorStubs";
 
 suite("Ticket editor registry", () => {

@@ -3,23 +3,23 @@ import * as fs from "fs";
 import * as path from "path";
 import { randomUUID } from "crypto";
 import * as vscode from "vscode";
-import { createSyncEngine, type SyncEngine } from "../../app/syncEngine";
-import type { SyncOperationKey, TicketCreateIntent, TicketUpdateIntent } from "../../app/ticketSync/syncOperationTypes";
-import { clearApiKeyForScope, initializeApiKeyStore, setApiKeyForScope } from "../../config/apiKeyStore";
-import { requestJson, runWithConnectionScope, type RequestOptions } from "../../redmine/client";
-import { createIssue, getIssueDetail, type IssueCreateInput, type IssueDetailResult } from "../../redmine/issues";
-import { initializeDraftStore } from "../../views/ticketDraftStore";
-import { createGlobalStateDraftStorage } from "../../views/draftPersistence";
-import { metadataFromTicket } from "../../views/ticketSync/ticketRemoteContent";
-import type { IssueMetadata } from "../../views/ticketMetadataTypes";
+import { createSyncEngine, type SyncEngine } from "../../layers/extension-host/features/sync-core";
+import type { SyncOperationKey, TicketCreateIntent, TicketUpdateIntent } from "../../layers/extension-host/features/sync-core";
+import { clearApiKeyForScope, initializeApiKeyStore, setApiKeyForScope } from "../../layers/extension-host/features/connection";
+import { requestJson, runWithConnectionScope, type RequestOptions } from "../../layers/extension-host/features/redmine-api";
+import { createIssue, getIssueDetail, type IssueCreateInput, type IssueDetailResult } from "../../layers/extension-host/features/redmine-api";
+import { initializeDraftStore } from "../../layers/extension-host/features/sync-core";
+import { createGlobalStateDraftStorage } from "../../layers/extension-host/features/sync-core";
+import { metadataFromTicket } from "../../layers/extension-host/features/sync-core";
+import type { IssueMetadata } from "../../layers/extension-host/features/ticket-workspace";
 import {
   addOfflineCommentUpdateAsync,
   clearOfflineSyncQueueAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
   type OfflineCommentUpdate,
-} from "../../views/offlineSyncStore";
-import { DurableUploadSpoolStore, setDefaultUploadSpoolStore } from "../../app/ticketSync/uploadSpoolStore";
+} from "../../layers/extension-host/features/sync-core";
+import { DurableUploadSpoolStore, setDefaultUploadSpoolStore } from "../../layers/extension-host/features/sync-core";
 import { getLiveHostContext } from "./hostContext";
 import { createFaultProxy, type FaultProxy, type ProxyTrace } from "./faultProxy";
 

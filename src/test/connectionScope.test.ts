@@ -3,7 +3,7 @@ import {
   CONNECTION_SCOPE_MISMATCH_MESSAGE,
   getConnectionScope,
   getConnectionScopeHash,
-} from "../config/connectionScope";
+} from "../layers/extension-host/features/connection";
 
 suite("Redmine connection scope", () => {
   test("末尾スラッシュだけが異なるbaseUrlは同じ接続先として扱う", () => {

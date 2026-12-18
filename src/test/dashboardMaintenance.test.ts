@@ -1,41 +1,41 @@
 import * as assert from "assert";
 import { runInNewContext } from "vm";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { dashboardWebviewScript } from "../dashboard/dashboardWebviewScript";
-import type { DashboardMetadataOption, DashboardProjectNode, DashboardStatusMetadata } from "../dashboard/dashboardProtocol";
-import type { DashboardTicketNode } from "../dashboard/dashboardProtocol";
-import type { Ticket } from "../redmine/types";
-import type { DurableSyncEffect } from "../app/syncEffects";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { clearTicketSummaries, getTicketSummary, rememberTicketSummary } from "../views/ticketSummaryStore";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { dashboardWebviewScript } from "../layers/webview/features/dashboard-ui";
+import type { DashboardMetadataOption, DashboardProjectNode, DashboardStatusMetadata } from "../contracts/dashboardProtocol";
+import type { DashboardTicketNode } from "../contracts/dashboardProtocol";
+import type { Ticket } from "../contracts/redmineTypes";
+import type { DurableSyncEffect } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { clearTicketSummaries, getTicketSummary, rememberTicketSummary } from "../layers/extension-host/features/ticket-workspace";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import {
   getCommentDraftState,
   setCommentDraft,
   clearCommentDrafts,
-} from "../views/commentDraftStore";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   getCommentEdit,
   initializeCommentEdit,
   setCommentDraftBody,
   clearCommentEdits,
-} from "../views/commentEditStore";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   clearTicketDrafts,
   getTicketDraft,
   initializeDraftStore,
   initializeTicketDraft,
   setTicketDraftContent,
-} from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+} from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 import {
   createNewTicketDraft,
   getAllNewTicketDrafts,
   initializeNewTicketDraftStore,
   clearNewTicketDrafts,
-} from "../views/newTicketDraftStore";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
@@ -44,7 +44,7 @@ import {
   type OfflineNewTicket,
   type OfflineSyncQueue,
   type OfflineTicketUpdate,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 
 const ticketId = 410;
 const commentId = 511;

@@ -2,7 +2,7 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { processMarkdownImageUploads } from "../utils/markdownImageUpload";
+import { processMarkdownImageUploads } from "../layers/extension-host/features/shared-utils";
 import { MARKDOWN_IMAGE_FIXTURES } from "./helpers/markdownImageFixtures";
 
 suite("Markdown image upload", () => {

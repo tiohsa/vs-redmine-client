@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { getCommentSaveNotification } from "../views/commentSaveNotifications";
+import { getCommentSaveNotification } from "../layers/extension-host/features/sync-core";
 
 suite("Comment save notifications", () => {
   test("returns no notification for no_change", () => {

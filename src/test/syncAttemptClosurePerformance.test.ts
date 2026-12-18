@@ -3,7 +3,7 @@ import {
   evaluateAttemptClosure,
   type DurableSyncEffect,
   type TicketCreateRequestSnapshot,
-} from "../app/syncEffects";
+} from "../layers/extension-host/features/sync-core";
 
 suite("Attempt Closure coverage performance", () => {
   test("多数 uploads と attachment の membership 判定は線形で、Array.some に依存しない", () => {

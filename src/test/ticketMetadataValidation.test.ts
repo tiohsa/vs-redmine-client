@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { parseIssueMetadataYaml, serializeIssueMetadataYaml } from "../views/ticketMetadataYaml";
+import { parseIssueMetadataYaml, serializeIssueMetadataYaml } from "../layers/extension-host/features/sync-core";
 
 suite("Ticket metadata validation", () => {
   test("rejects missing issue block", () => {

@@ -1,22 +1,22 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { TicketUpdateHandler } from "../app/ticketSync/operationHandlers";
-import type { TicketUpdateIntent, UnifiedSyncOperation } from "../app/ticketSync/syncOperationTypes";
-import { finalizeTicketUpdateLocal } from "../app/ticketSync/ticketUpdateLocalFinalization";
-import { buildIssueUpdatePayload } from "../redmine/issues";
-import { clearOfflineSyncQueueAsync, getOfflineSyncQueue } from "../views/offlineSyncStore";
-import { clearTicketDrafts, getTicketDraft, initializeTicketDraft } from "../views/ticketDraftStore";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { TicketUpdateHandler } from "../layers/extension-host/features/sync-core";
+import type { TicketUpdateIntent, UnifiedSyncOperation } from "../layers/extension-host/features/sync-core";
+import { finalizeTicketUpdateLocal } from "../layers/extension-host/features/sync-core";
+import { buildIssueUpdatePayload } from "../layers/extension-host/features/redmine-api";
+import { clearOfflineSyncQueueAsync, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts, getTicketDraft, initializeTicketDraft } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   getProjectIdForEditor,
   getProjectIdForUri,
   registerNewTicketDraft,
   registerTicketEditor,
-} from "../views/ticketEditorRegistry";
-import { detectTicketChanges } from "../views/ticketSync/ticketChangeDetector";
-import { queueNewTicketDraft } from "../views/ticketSync/ticketQueueSync";
-import { syncTicketDraft } from "../views/ticketSync/ticketUpdateSync";
+} from "../layers/extension-host/features/sync-core";
+import { detectTicketChanges } from "../layers/extension-host/features/sync-core";
+import { queueNewTicketDraft } from "../layers/extension-host/features/sync-core";
+import { syncTicketDraft } from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub } from "./helpers/editorStubs";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

@@ -5,7 +5,7 @@ import {
   getLastActiveEditor,
   markEditorActive,
   registerTicketEditor,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createEditorStub } from "./helpers/editorStubs";
 
 suite("Ticket selection focus", () => {

@@ -10,21 +10,21 @@ import {
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
   replaceOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { createSyncCoordinator } from "../app/ticketSync/syncCoordinator";
+import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { createSyncCoordinator } from "../layers/extension-host/features/sync-core";
 import {
   TicketCreateHandler,
   TicketUpdateHandler,
   CommentCreateHandler,
   CommentUpdateHandler,
-} from "../app/ticketSync/operationHandlers";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import type { TicketCreateIntent, TicketUpdateIntent, CommentUpdateIntent } from "../app/ticketSync/syncOperationTypes";
-import { applyGenericTransition, retainDurableEffectsForRetry } from "../app/ticketSync/syncStateMachine";
+} from "../layers/extension-host/features/sync-core";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import type { TicketCreateIntent, TicketUpdateIntent, CommentUpdateIntent } from "../layers/extension-host/features/sync-core";
+import { applyGenericTransition, retainDurableEffectsForRetry } from "../layers/extension-host/features/sync-core";
 
 
 const SCOPE = "https://redmine.example.org/t01-t24-suite";
@@ -635,7 +635,7 @@ suite("T-01 〜 T-24: Sync Lifecycle Integration, Remote Certainty & Completion 
     assert.ok(typeof repo.transitionEffect === "function");
     assert.ok(typeof repo.completeOperation === "function");
 
-    // 静的境界検証: src/app/ 内のファイル（ports/adapter/test 除く）で legacy lifecycle API が呼ばれていないこと
+    // 静的境界検証: production sync app コード（ports/adapter/test 除く）で legacy lifecycle API が呼ばれていないこと
     const legacyPatterns = [
       "transitionOfflineNewTicketLifecycleAsync",
       "transitionOfflineTicketUpdateLifecycleAsync",
@@ -643,8 +643,14 @@ suite("T-01 〜 T-24: Sync Lifecycle Integration, Remote Certainty & Completion 
       "transitionOfflineSyncEffectAsync",
     ];
 
-    const appDir = path.resolve(__dirname, "../../src/app");
-    if (fs.existsSync(appDir)) {
+    const appDirs = [
+      path.resolve(__dirname, "../../src/layers/extension-host/features/sync-core/internal/app"),
+      path.resolve(__dirname, "../../src/layers/extension-host/entry-points"),
+    ];
+    for (const appDir of appDirs) {
+      if (!fs.existsSync(appDir)) {
+        continue;
+      }
       const files = fs.readdirSync(appDir, { recursive: true }) as string[];
       for (const relFile of files) {
         if (

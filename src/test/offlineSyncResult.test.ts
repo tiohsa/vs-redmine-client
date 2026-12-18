@@ -5,8 +5,8 @@ import {
   clearOfflineSyncQueueAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { runOfflineSync, type OfflineSyncRunResult } from "../commands/offlineSync";
+} from "../layers/extension-host/features/sync-core";
+import { runOfflineSync, type OfflineSyncRunResult } from "../layers/extension-host/features/workspace-commands";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

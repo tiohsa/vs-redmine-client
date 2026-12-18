@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as path from "path";
 import * as vscode from "vscode";
-import { buildNewTicketDraftUri } from "../commands/createTicketFromList";
+import { buildNewTicketDraftUri } from "../layers/extension-host/features/workspace-commands";
 
 suite("New ticket draft uri", () => {
   test("builds untitled uri in workspace", () => {

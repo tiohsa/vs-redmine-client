@@ -6,21 +6,21 @@ import {
   transitionOfflineNewTicketLifecycleAsync,
   type OfflineNewTicket,
   type OfflineTicketUpdate,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   createSyncOperationRepository,
   withAttemptGenerationFence,
-} from "../app/ticketSync/syncRepository";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import {
   evaluateAttemptClosure,
   getRecoveryItemsForOperation,
   isAttemptClosureSafe,
   type DurableSyncEffect,
-} from "../app/syncEffects";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import type { TicketUpdateIntent, SyncOperationKey } from "../app/ticketSync/syncOperationTypes";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import type { TicketUpdateIntent, SyncOperationKey } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { createTestMemento, type TestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://redmine.example.org/attempt-closure-p1-suite/";

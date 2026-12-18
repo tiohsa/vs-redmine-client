@@ -2,7 +2,7 @@ import * as assert from "assert";
 import {
   buildTicketEditorContent,
   parseTicketEditorContent,
-} from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 suite("Ticket metadata block", () => {

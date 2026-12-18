@@ -2,11 +2,11 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { TicketCreateHandler } from "../app/ticketSync/operationHandlers";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { UnifiedSyncOperation, TicketCreateIntent } from "../app/ticketSync/syncOperationTypes";
-import { initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { TicketCreateHandler } from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketCreateIntent } from "../layers/extension-host/features/sync-core";
+import { initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 suite("RT-04: Secondary Effect Restart Safety (secondaryEffectRestart.test.ts)", () => {

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
 
 // ── DashboardStateStore の購読・更新テスト ─────────────────────────────────
 

@@ -1,15 +1,15 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { createSyncEngine } from "../app/syncEngine";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { clearRegistry, registerTicketEditor } from "../views/ticketEditorRegistry";
-import { addOfflineCommentUpdateAsync, getOfflineSyncQueue, initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { clearRegistry, registerTicketEditor } from "../layers/extension-host/features/sync-core";
+import { addOfflineCommentUpdateAsync, getOfflineSyncQueue, initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { createEditorStub } from "./helpers/editorStubs";
-import type { DashboardUnsyncedKey } from "../dashboard/dashboardProtocol";
-import type { CommentConflictContext } from "../views/commentSaveTypes";
+import type { DashboardUnsyncedKey } from "../contracts/dashboardProtocol";
+import type { CommentConflictContext } from "../layers/extension-host/features/sync-core";
 
 suite("Dashboard comment conflict identity", () => {
   const uri10 = "test://comments/10";

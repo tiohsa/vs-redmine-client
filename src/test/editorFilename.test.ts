@@ -7,7 +7,7 @@ import {
   buildTicketEditorFilename,
   parseEditorFilename,
   parseNewCommentDraftFilename,
-} from "../views/editorFilename";
+} from "../layers/extension-host/features/sync-core";
 
 suite("Editor filename builder", () => {
   test("builds stable ticket filename", () => {

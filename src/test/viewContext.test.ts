@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { clearViewContext, getViewContext, setViewContext } from "../views/viewContext";
+import { clearViewContext, getViewContext, setViewContext } from "../layers/extension-host/features/ticket-workspace";
 
 suite("View context helpers", () => {
   teardown(() => {

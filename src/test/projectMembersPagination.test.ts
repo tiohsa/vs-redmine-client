@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { listProjectMembers } from "../redmine/projects";
-import type { RequestOptions } from "../redmine/client";
+import { listProjectMembers } from "../layers/extension-host/features/redmine-api";
+import type { RequestOptions } from "../layers/extension-host/features/redmine-api";
 
 suite("Project member pagination", () => {
   test("uses the server page size and returns members beyond the first page", async () => {

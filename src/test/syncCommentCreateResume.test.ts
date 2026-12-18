@@ -3,11 +3,11 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { createSyncEngine } from "../app/syncEngine";
-import { toUnifiedOperationFromComment } from "../app/ticketSync/syncRepository";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { computeNotesHash } from "../utils/notesHash";
-import { parseCommentUpdateFile } from "../views/commentUpdateFile";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { toUnifiedOperationFromComment } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { parseCommentUpdateFile } from "../layers/extension-host/features/ticket-workspace";
 import {
   addOfflineCommentUpdateAsync,
   completeOfflineCommentAsync,
@@ -15,7 +15,7 @@ import {
   initializeOfflineSyncStore,
   switchOfflineSyncStore,
   type OfflineCommentUpdate,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://redmine.example.org/comment-create-resume/";

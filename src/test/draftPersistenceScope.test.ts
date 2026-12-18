@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { createGlobalStateDraftStorage } from "../views/draftPersistence";
-import type { TicketDraftState } from "../views/ticketSaveTypes";
+import { createGlobalStateDraftStorage } from "../layers/extension-host/features/sync-core";
+import type { TicketDraftState } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

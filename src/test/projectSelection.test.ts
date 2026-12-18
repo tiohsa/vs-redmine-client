@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { buildProjectsViewItems, ProjectTreeItem } from "../views/projectsView";
+import { buildProjectsViewItems, ProjectTreeItem } from "../layers/extension-host/features/ticket-workspace";
 
 suite("Project selection", () => {
   test("marks the selected project", () => {

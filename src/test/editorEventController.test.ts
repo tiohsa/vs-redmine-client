@@ -5,7 +5,7 @@ import {
   clearCommentEditingFromDocument,
   updateCommentEditingStatusFromDocument,
   updateTicketDraftStatusFromDocument,
-} from "../app/editorEventController";
+} from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   getCommentIdForDocument,
@@ -15,18 +15,18 @@ import {
   NEW_TICKET_DRAFT_ID,
   registerCommentDocument,
   registerTicketDocument,
-} from "../views/ticketEditorRegistry";
-import { clearCommentEdits, isCommentEditing } from "../views/commentEditStore";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { computeNotesHash } from "../utils/notesHash";
+} from "../layers/extension-host/features/sync-core";
+import { clearCommentEdits, isCommentEditing } from "../layers/extension-host/features/ticket-workspace";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
 import {
   addOfflineCommentUpdateAsync,
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { createDocumentStub, createMutableDocumentStub } from "./helpers/editorStubs";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import {
   clearTicketDrafts,
@@ -36,9 +36,9 @@ import {
   markDraftStatus,
   setTicketDraftContent,
   updateDraftAfterSave,
-} from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
-import { releaseSaveSync, suppressSaveSync } from "../views/saveSyncSuppression";
+} from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
+import { releaseSaveSync, suppressSaveSync } from "../layers/extension-host/features/ticket-workspace";
 
 const buildSyncedNewTicketDraftText = (issueId: number, projectId?: number): string =>
   buildTicketEditorContent({

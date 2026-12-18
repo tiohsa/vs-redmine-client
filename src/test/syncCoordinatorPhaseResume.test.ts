@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { OperationHandler } from "../app/ticketSync/operationHandlers";
-import { SyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { UnifiedSyncOperation, TicketUpdateIntent, SyncIntent } from "../app/ticketSync/syncOperationTypes";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { OperationHandler } from "../layers/extension-host/features/sync-core";
+import { SyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketUpdateIntent, SyncIntent } from "../layers/extension-host/features/sync-core";
 
 suite("RT-D: SyncCoordinator Phase Resume Matrix (syncCoordinatorPhaseResume.test.ts)", () => {
   const scope = "test-scope-rt-d";

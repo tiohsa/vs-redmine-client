@@ -2,7 +2,7 @@ import * as assert from "assert";
 import {
   shouldSeedStoredCommentDraft,
   shouldSeedUntitledCommentDraft,
-} from "../commands/openCommentUpdateDraft";
+} from "../layers/extension-host/features/workspace-commands";
 
 suite("Comment update draft reopen", () => {
   test("初回オープン時だけサーバー内容で保存ファイルを作成する", () => {

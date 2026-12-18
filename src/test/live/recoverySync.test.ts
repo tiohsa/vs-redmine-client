@@ -1,10 +1,10 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as vscode from "vscode";
-import { getPrimaryEffectForRevision } from "../../app/syncEffects";
-import type { SyncOperationKey } from "../../app/ticketSync/syncOperationTypes";
-import { addComment } from "../../redmine/comments";
-import { addOfflineTicketUpdateAsync, getOfflineSyncQueue } from "../../views/offlineSyncStore";
+import { getPrimaryEffectForRevision } from "../../layers/extension-host/features/sync-core";
+import type { SyncOperationKey } from "../../layers/extension-host/features/sync-core";
+import { addComment } from "../../layers/extension-host/features/redmine-api";
+import { addOfflineTicketUpdateAsync, getOfflineSyncQueue } from "../../layers/extension-host/features/sync-core";
 import { liveTest, type LiveFixture } from "./liveFixture";
 
 const getOperation = (live: LiveFixture, key: SyncOperationKey) =>

@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { SettingsController } from "../dashboard/SettingsController";
-import { buildSettingsDashboardViewModel } from "../dashboard/viewModels/settingsDashboardViewModel";
-import { DEFAULT_TICKET_LIST_SETTINGS } from "../views/projectListSettings";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { SettingsController } from "../layers/extension-host/features/dashboard";
+import { buildSettingsDashboardViewModel } from "../layers/extension-host/features/dashboard";
+import { DEFAULT_TICKET_LIST_SETTINGS } from "../layers/extension-host/features/ticket-workspace";
 
 suite("dashboardSettingsState — 初期設定状態", () => {
   let store: DashboardStateStore;

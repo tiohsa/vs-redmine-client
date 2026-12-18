@@ -12,14 +12,14 @@ import {
   parseCommentUpdateFilename,
   parseCommentUpdateFile,
   updateCommentUpdateFileAfterSync,
-} from "../views/commentUpdateFile";
-import { computeNotesHash } from "../utils/notesHash";
-import { buildRegisterEditorDocument } from "../app/editorEventController";
+} from "../layers/extension-host/features/ticket-workspace";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { buildRegisterEditorDocument } from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   getCommentIdForDocument,
   getEditorContentTypeForDocument,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 
 suite("commentUpdateFile", () => {
   test("buildCommentUpdateFilename", () => {

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { buildAddCommentPayload } from "../redmine/comments";
+import { buildAddCommentPayload } from "../layers/extension-host/features/redmine-api";
 
 suite("Comment submission payload", () => {
   test("builds payload with notes", () => {

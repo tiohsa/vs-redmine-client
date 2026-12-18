@@ -3,29 +3,29 @@ import * as vscode from "vscode";
 import { mkdtemp, rm } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
-import { TicketSyncService } from "../app/ticketSync";
-import { isSaveSyncSuppressed } from "../views/saveSyncSuppression";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
-import { performSyncOnSave } from "../app/saveSyncExecutor";
-import { createSyncController } from "../app/syncController";
-import { registerEditorEvents } from "../app/editorEventController";
-import { updateTicketDraftStatusFromDocument } from "../app/editorDocumentPreview";
-import { resolveTicketSyncState } from "../dashboard/viewModels/ticketDashboardViewModel";
-import { clearTicketDrafts, getTicketDraftContent, initializeTicketDraft, updateDraftAfterSave } from "../views/ticketDraftStore";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
-import { clearOfflineSyncQueueAsync, getOfflineSyncQueue, initializeOfflineSyncStore, onOfflineSyncQueueChanged } from "../views/offlineSyncStore";
+import { TicketSyncService } from "../layers/extension-host/features/sync-core";
+import { isSaveSyncSuppressed } from "../layers/extension-host/features/ticket-workspace";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { performSyncOnSave } from "../layers/extension-host/features/sync-core";
+import { createSyncController } from "../layers/extension-host/features/sync-core";
+import { registerEditorEvents } from "../layers/extension-host/features/sync-core";
+import { updateTicketDraftStatusFromDocument } from "../layers/extension-host/features/sync-core";
+import { resolveTicketSyncState } from "../layers/extension-host/features/dashboard";
+import { clearTicketDrafts, getTicketDraftContent, initializeTicketDraft, updateDraftAfterSave } from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { clearOfflineSyncQueueAsync, getOfflineSyncQueue, initializeOfflineSyncStore, onOfflineSyncQueueChanged } from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   registerNewCommentDraft,
   registerNewTicketDraft,
   registerTicketEditor,
   setEditorCommentId,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub, createTicketContentFixture } from "./helpers/editorStubs";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { createSyncEngine } from "../app/syncEngine";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 
 const scope = getCurrentConnectionScope();
 
@@ -98,7 +98,7 @@ suite("saveSyncExecutor auto/manual mode policy (RT-01, RT-02)", () => {
       notifications: {
         notifyTicketSaveResult: (r: { status: string; message: string }) => notifications.push(r),
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
       offlineSyncMode: "manual",
       syncEngine: createSyncEngine({
@@ -295,7 +295,7 @@ suite("saveSyncExecutor auto/manual mode policy (RT-01, RT-02)", () => {
       notifications: {
         notifyTicketSaveResult: (r: { status: string; message: string }) => notifications.push(r),
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
       offlineSyncMode: "auto",
       syncEngine: createSyncEngine({
@@ -408,7 +408,7 @@ suite("saveSyncExecutor auto/manual mode policy (RT-01, RT-02)", () => {
         notifyTicketSaveResult: () => undefined,
         notifyCommentSaveResult: (result: { status: string; message: string }) =>
           notifications.push(result),
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
       offlineSyncMode: "auto",
       syncEngine,
@@ -452,7 +452,7 @@ suite("saveSyncExecutor auto/manual mode policy (RT-01, RT-02)", () => {
         notifyTicketSaveResult: () => undefined,
         notifyCommentSaveResult: (result: { status: string; message: string }) =>
           notifications.push(result),
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
       offlineSyncMode: "auto",
       syncEngine,
@@ -486,7 +486,7 @@ suite("saveSyncExecutor auto/manual mode policy (RT-01, RT-02)", () => {
       notifications: {
         notifyTicketSaveResult: (r: { status: string; message: string }) => notifications.push(r),
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
       offlineSyncMode: "auto",
       syncEngine: createSyncEngine({
@@ -525,7 +525,7 @@ suite("saveSyncExecutor auto/manual mode policy (RT-01, RT-02)", () => {
       notifications: {
         notifyTicketSaveResult: (r: { status: string; message: string }) => notifications.push(r),
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
       offlineSyncMode: "auto",
       syncEngine: createSyncEngine({

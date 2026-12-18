@@ -1,4 +1,4 @@
-import { IssueMetadata } from "../../views/ticketMetadataTypes";
+import { IssueMetadata } from "../../layers/extension-host/features/ticket-workspace";
 
 export const buildIssueMetadataFixture = (
   overrides: Partial<IssueMetadata> = {},

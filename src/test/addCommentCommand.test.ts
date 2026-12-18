@@ -1,9 +1,9 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { addCommentForIssue } from "../commands/addComment";
-import { validateComment, getCommentLimitGuidance } from "../utils/commentValidation";
+import { addCommentForIssue } from "../layers/extension-host/features/workspace-commands";
+import { validateComment, getCommentLimitGuidance } from "../layers/extension-host/features/shared-utils";
 import { createTempImage } from "./helpers/markdownImageTestUtils";
-import { initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 suite("Add comment command", () => {

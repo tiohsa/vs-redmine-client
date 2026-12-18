@@ -8,8 +8,8 @@ import {
   replaceOfflineSyncQueueAsync,
   OfflineNewTicket,
   OfflineTicketUpdate,
-} from "../views/offlineSyncStore";
-import { createSyncEngine, SyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine, SyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import {
   getRecoveryItemsForOperation,
@@ -17,14 +17,14 @@ import {
   DurableSyncEffect,
   RecoveryActionKind,
   restoreDurableSyncEffect,
-} from "../app/syncEffects";
-import { createSyncCoordinator, SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { buildTicketEditorContent, TicketEditorContent } from "../views/ticketEditorContent";
-import { queueTicketDraft } from "../views/ticketSaveSync";
-import { initializeTicketDraft } from "../views/ticketDraftStore";
-import { syncUnsyncedFile } from "../commands/syncUnsyncedFile";
-import { compareAndRewriteDocumentWithRegisteredFields } from "../views/editorDocumentRewrite";
-import { runWithConnectionScope } from "../redmine/client";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncCoordinator, SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, TicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { queueTicketDraft } from "../layers/extension-host/features/sync-core";
+import { initializeTicketDraft } from "../layers/extension-host/features/sync-core";
+import { syncUnsyncedFile } from "../layers/extension-host/features/workspace-commands";
+import { compareAndRewriteDocumentWithRegisteredFields } from "../layers/extension-host/features/sync-core";
+import { runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
 
 const SCOPE = "https://redmine.example.org/tr10-tf11-suite/";
 

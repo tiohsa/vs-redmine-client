@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { createPendingDocumentChangeScheduler } from "../app/editorDocumentChangeScheduler";
+import { createPendingDocumentChangeScheduler } from "../layers/extension-host/features/sync-core";
 import { createDocumentStub } from "./helpers/editorStubs";
 
 suite("editor document change scheduler", () => {

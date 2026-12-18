@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardFocusCoordinator } from "../dashboard/DashboardFocusCoordinator";
+import { DashboardFocusCoordinator } from "../layers/extension-host/features/dashboard";
 import { scheduleTask } from "../packages/framework-core";
 
 suite("Dashboard search focus", () => {

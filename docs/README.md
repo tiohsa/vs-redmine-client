@@ -1,6 +1,6 @@
 # Redmine Client の開発者向け仕様
 
-現行の機能仕様と変更時に守る条件は、以下の文書を正本とします。利用手順は [日本語 README](../README.ja.md)、作業ルールは [AGENTS.md](../AGENTS.md)、公開するコマンド・ビュー・設定の定義は [package.json](../package.json) を参照してください。
+現行の機能仕様と変更時に守る条件は、以下の文書を正本とします。利用手順は [日本語 README](../README.ja.md)、作業ルールは [AGENTS.md](../AGENTS.md)、汎用 Agent-First アーキテクチャ規約仕様はルートの [SPEC.md](../SPEC.md)、公開するコマンド・ビュー・設定の定義は [package.json](../package.json) を参照してください。
 
 | 機能 | 仕様 |
 | --- | --- |

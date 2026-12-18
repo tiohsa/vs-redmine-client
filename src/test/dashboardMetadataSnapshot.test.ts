@@ -1,14 +1,14 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardMetadataService } from "../dashboard/services/DashboardMetadataService";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import type { Ticket } from "../redmine/types";
-import { addOfflineTicketUpdateAsync, getOfflineSyncQueue, initializeOfflineSyncStore, updateQueuedTicketIntentAsync, type OfflineTicketUpdate } from "../views/offlineSyncStore";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
-import { clearRegistry, registerTicketDocument } from "../views/ticketEditorRegistry";
-import { clearTicketDrafts, getTicketDraft, getTicketDraftContent, initializeDraftStore, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+import { DashboardMetadataService } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import type { Ticket } from "../contracts/redmineTypes";
+import { addOfflineTicketUpdateAsync, getOfflineSyncQueue, initializeOfflineSyncStore, updateQueuedTicketIntentAsync, type OfflineTicketUpdate } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { clearRegistry, registerTicketDocument } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts, getTicketDraft, getTicketDraftContent, initializeDraftStore, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
 

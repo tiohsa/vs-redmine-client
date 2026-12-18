@@ -1,4 +1,4 @@
-import { Project, Ticket } from "../../redmine/types";
+import { Project, Ticket } from "../../contracts/redmineTypes";
 
 export const buildProjectFixture = (overrides: Partial<Project> = {}): Project => ({
   id: 1,

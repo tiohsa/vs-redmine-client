@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineTicketUpdateAsync,
@@ -9,7 +9,7 @@ import {
   rebaseOfflineTicketUpdateAfterConflictAsync,
   removeOfflineCommentEntryIfMatchesAsync,
   removeOfflineTicketUpdateIfMatchesAsync,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
 

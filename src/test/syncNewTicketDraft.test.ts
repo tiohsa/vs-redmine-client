@@ -1,16 +1,16 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { syncNewTicketDraft } from "../views/ticketSync/ticketCreateSync";
-import { clearTicketDrafts } from "../views/ticketDraftStore";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
-import { registerNewTicketDraft, setEditorProjectId } from "../views/ticketEditorRegistry";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+import { syncNewTicketDraft } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { registerNewTicketDraft, setEditorProjectId } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import {
   suppressSaveSync,
   releaseSaveSync,
   isSaveSyncSuppressed,
-} from "../views/saveSyncSuppression";
+} from "../layers/extension-host/features/ticket-workspace";
 
 const buildNewTicketContent = (
   subject: string,

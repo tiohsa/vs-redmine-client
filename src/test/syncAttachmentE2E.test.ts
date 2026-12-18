@@ -3,10 +3,10 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { TicketCreateHandler } from "../app/ticketSync/operationHandlers";
-import { SyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { UnifiedSyncOperation, TicketCreateIntent, SyncIntent } from "../app/ticketSync/syncOperationTypes";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { TicketCreateHandler } from "../layers/extension-host/features/sync-core";
+import { SyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketCreateIntent, SyncIntent } from "../layers/extension-host/features/sync-core";
 
 suite("RT-A: Attachment E2E Pipeline (syncAttachmentE2E.test.ts)", () => {
   const scope = "test-scope-rt-a";

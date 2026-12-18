@@ -3,17 +3,17 @@ import * as vscode from "vscode";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { createSyncEngine } from "../app/syncEngine";
-import type { DocumentPort } from "../app/ticketSync/ports";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import type { DocumentPort } from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub } from "./helpers/editorStubs";
-import { clearOfflineSyncQueueAsync, addOfflineNewTicketAsync, getOfflineSyncQueue, updateOfflineNewTicketAsync } from "../views/offlineSyncStore";
-import { clearTicketDrafts } from "../views/ticketDraftStore";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+import { clearOfflineSyncQueueAsync, addOfflineNewTicketAsync, getOfflineSyncQueue, updateOfflineNewTicketAsync } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import {
   buildRegisteredDocumentContent,
   compareAndRewriteDocumentWithRegisteredFields,
-} from "../views/editorDocumentRewrite";
+} from "../layers/extension-host/features/sync-core";
 
 const buildNewTicketText = (): string =>
   buildTicketEditorContent({

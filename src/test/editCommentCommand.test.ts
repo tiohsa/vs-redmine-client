@@ -1,12 +1,12 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { editComment } from "../commands/editComment";
-import { validateComment, getCommentLimitGuidance } from "../utils/commentValidation";
+import { editComment } from "../layers/extension-host/features/workspace-commands";
+import { validateComment, getCommentLimitGuidance } from "../layers/extension-host/features/shared-utils";
 import { createTempImage } from "./helpers/markdownImageTestUtils";
-import { getOfflineSyncQueue, initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { getOfflineSyncQueue, initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { computeNotesHash } from "../utils/notesHash";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
 
 suite("Edit comment command", () => {
   setup(() => initializeOfflineSyncStore(createTestMemento()));

@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import { runInNewContext } from "vm";
-import { dashboardWebviewScript } from "../dashboard/dashboardWebviewScript";
+import { dashboardWebviewScript } from "../layers/webview/features/dashboard-ui";
 
 type Ticket = { assigneeId?: number; statusId?: number; dueDate?: string; priorityName?: string; syncState: string };
 type Capabilities = { mine: "loading" | "available" | "unavailable"; open: "loading" | "available" | "unavailable" };

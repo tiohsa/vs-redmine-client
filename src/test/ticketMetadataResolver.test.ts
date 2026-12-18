@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { resolveMetadataForCreate } from "../views/ticketSync/ticketMetadataResolver";
-import { IssueMetadata } from "../views/ticketMetadataTypes";
+import { resolveMetadataForCreate } from "../layers/extension-host/features/sync-core";
+import { IssueMetadata } from "../layers/extension-host/features/ticket-workspace";
 
 const baseMetadata: IssueMetadata = {
   tracker: "Task",

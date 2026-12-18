@@ -31,11 +31,11 @@ import {
   getTicketEditAuthorization,
   getOfflineCommentUpdate,
   completeOfflineCommentAsync,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { createSyncEngine } from "../app/syncEngine";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 
 const ticketUpdate = (ticketId: number) => {
   const metadata = buildIssueMetadataFixture();

@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardEvent, DashboardState, DashboardUnsyncedKey } from "../dashboard/dashboardProtocol";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardEvent, DashboardState, DashboardUnsyncedKey } from "../contracts/dashboardProtocol";
 
 /**
  * DashboardWebviewProvider の send() キャッシュ動作を模倣したミニ実装。

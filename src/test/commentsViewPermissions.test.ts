@@ -2,11 +2,11 @@ import * as assert from "assert";
 import {
   clearCommentViewContext,
   getCommentAddContext,
-} from "../views/commentViewContext";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   evaluateAddCommentPermission,
   refreshAddCommentContext,
-} from "../views/commentsView";
+} from "../layers/extension-host/features/ticket-workspace";
 
 suite("Comments view permissions", () => {
   teardown(() => {

@@ -1,13 +1,13 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { classifyDocumentSave } from "../app/saveSyncClassifier";
-import { computeNotesHash } from "../utils/notesHash";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
+import { classifyDocumentSave } from "../layers/extension-host/features/sync-core";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
 import {
   clearRegistry,
   registerNewCommentDraft,
   setEditorCommentId,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub } from "./helpers/editorStubs";
 
 const createNewCommentEditor = (content: string) =>

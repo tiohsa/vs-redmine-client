@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { buildNewTicketDraftContent } from "../views/ticketDraftStore";
+import { buildNewTicketDraftContent } from "../layers/extension-host/features/sync-core";
 
 suite("getProjectTrackers API レスポンス解析", () => {
   test("buildNewTicketDraftContent: initialValues でトラッカーを上書きできる", () => {

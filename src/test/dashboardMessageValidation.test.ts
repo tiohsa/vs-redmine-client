@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
+import { validateDashboardMessage } from "../layers/extension-host/features/dashboard";
 
 suite("Dashboard メッセージバリデーション", () => {
   test("null は拒否される", () => {

@@ -3,19 +3,19 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { syncUnsyncedFile } from "../commands/syncUnsyncedFile";
-import { syncNewCommentDraft, applyQueuedCommentUpdate } from "../views/commentSaveSync";
+import { syncUnsyncedFile } from "../layers/extension-host/features/workspace-commands";
+import { syncNewCommentDraft, applyQueuedCommentUpdate } from "../layers/extension-host/features/sync-core";
 import {
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
   replaceOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
-import { computeNotesHash } from "../utils/notesHash";
-import { parseCommentUpdateFile } from "../views/commentUpdateFile";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { parseCommentUpdateFile } from "../layers/extension-host/features/ticket-workspace";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 
 const SCOPE = "https://comments.example/";
 

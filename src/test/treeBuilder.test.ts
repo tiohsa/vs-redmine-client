@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { buildTree, collectTreeNodeIds } from "../views/treeBuilder";
-import { TreeSource } from "../views/treeTypes";
+import { buildTree, collectTreeNodeIds } from "../layers/extension-host/features/ticket-workspace";
+import { TreeSource } from "../layers/extension-host/features/ticket-workspace";
 import { buildProjectFixture } from "./helpers/treeFixtures";
 
 suite("Tree builder", () => {

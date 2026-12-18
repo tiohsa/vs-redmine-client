@@ -1,10 +1,10 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import { initializeTicketDraft, clearTicketDrafts } from "../views/ticketDraftStore";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
-import { syncTicketDraft } from "../views/ticketSync/ticketUpdateSync";
-import { syncNewTicketDraftContent } from "../views/ticketSync/ticketCreateSync";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { initializeTicketDraft, clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { syncTicketDraft } from "../layers/extension-host/features/sync-core";
+import { syncNewTicketDraftContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 suite("0.1.3 安定化: プロジェクト固有トラッカー検証", () => {

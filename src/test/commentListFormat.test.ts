@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { formatCommentDescription, formatCommentLabel } from "../views/commentListFormat";
+import { formatCommentDescription, formatCommentLabel } from "../layers/extension-host/features/ticket-workspace";
 
 suite("Comment list formatting", () => {
   test("formats label with comment number", () => {

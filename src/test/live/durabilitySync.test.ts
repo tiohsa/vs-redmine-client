@@ -3,13 +3,13 @@ import * as fs from "fs";
 import * as path from "path";
 import { createHash } from "crypto";
 import * as vscode from "vscode";
-import { buildTicketEditorContent } from "../../views/ticketEditorContent";
-import { getPrimaryEffectForRevision } from "../../app/syncEffects";
-import { getDefaultUploadSpoolStore } from "../../app/ticketSync/uploadSpoolStore";
+import { buildTicketEditorContent } from "../../layers/extension-host/features/sync-core";
+import { getPrimaryEffectForRevision } from "../../layers/extension-host/features/sync-core";
+import { getDefaultUploadSpoolStore } from "../../layers/extension-host/features/sync-core";
 import {
   getPersistedUploadSpoolReferences, getOfflineSyncQueue,
   initializeOfflineSyncStore, persistAsync,
-} from "../../views/offlineSyncStore";
+} from "../../layers/extension-host/features/sync-core";
 import { liveTest, type LiveFixture } from "./liveFixture";
 
 const failUpload = async (live: LiveFixture) => {

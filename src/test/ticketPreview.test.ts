@@ -9,8 +9,8 @@ import {
   resolveEditorStorageDir,
   ensureScopedEditorFile,
   withTrailingEditLines,
-} from "../views/ticketPreview";
-import { getConnectionScopeHash } from "../config/connectionScope";
+} from "../layers/extension-host/features/sync-core";
+import { getConnectionScopeHash } from "../layers/extension-host/features/connection";
 
 suite("Ticket preview", () => {
   test("renders subject and description", () => {
@@ -29,7 +29,7 @@ suite("Ticket preview", () => {
   });
 
   test("ticket-update editor content includes mode, project_id, and issue_id control fields", () => {
-    const { buildTicketEditorContent } = require("../views/ticketEditorContent");
+    const { buildTicketEditorContent } = require("../layers/extension-host/features/sync-core");
     const content: string = buildTicketEditorContent({
       subject: "Existing ticket",
       description: "Body",

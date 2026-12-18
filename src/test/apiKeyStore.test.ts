@@ -3,9 +3,9 @@ import * as vscode from "vscode";
 import {
   initializeApiKeyStore, resolveApiKeyForScope, setApiKeyForScope, clearApiKeyForScope,
   resolveApiKey, isApiKeyConfigured, getApiKeyStatus,
-} from "../config/apiKeyStore";
-import { getConnectionScope, getConnectionScopeHash } from "../config/connectionScope";
-import { runWithConnectionScope } from "../redmine/client";
+} from "../layers/extension-host/features/connection";
+import { getConnectionScope, getConnectionScopeHash } from "../layers/extension-host/features/connection";
+import { runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
 import { withConfiguration } from "./helpers/configuration";
 import { MemorySecretStorage } from "./helpers/secretStorage";
 

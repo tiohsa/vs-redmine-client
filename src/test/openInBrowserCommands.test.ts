@@ -1,11 +1,11 @@
 import * as assert from "assert";
-import { browserTargetForDashboard } from "../app/browserCommandTarget";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
+import { browserTargetForDashboard } from "../layers/extension-host/entry-points/browserCommandTarget";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
 import {
   openCommentInBrowser,
   openProjectInBrowser,
   openTicketInBrowser,
-} from "../commands/openInBrowser";
+} from "../layers/extension-host/features/workspace-commands";
 
 suite("Open in browser commands", () => {
   test("reports missing project identifier", async () => {

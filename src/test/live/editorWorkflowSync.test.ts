@@ -2,33 +2,33 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
-import { createTicketSyncService } from "../../app/ticketSync";
-import { createTicketFromMarkdownHeader } from "../../commands/createTicketFromMarkdownHeader";
-import { syncEditorToRedmine } from "../../commands/syncToRedmine";
-import { resolveEditorBaseDir } from "../../utils/editorBaseDir";
-import { previewMarkdownTicketCreation } from "../../views/markdownTicketCreateService";
-import { getOfflineSyncQueue } from "../../views/offlineSyncStore";
+import { createTicketSyncService } from "../../layers/extension-host/features/sync-core";
+import { createTicketFromMarkdownHeader } from "../../layers/extension-host/features/workspace-commands";
+import { syncEditorToRedmine } from "../../layers/extension-host/features/sync-core";
+import { resolveEditorBaseDir } from "../../layers/extension-host/features/shared-utils";
+import { previewMarkdownTicketCreation } from "../../layers/extension-host/features/sync-core";
+import { getOfflineSyncQueue } from "../../layers/extension-host/features/sync-core";
 import {
   buildNewTicketDraftContent,
   initializeTicketDraft,
-} from "../../views/ticketDraftStore";
+} from "../../layers/extension-host/features/sync-core";
 import {
   buildTicketEditorContent,
   parseTicketEditorContent,
-} from "../../views/ticketEditorContent";
+} from "../../layers/extension-host/features/sync-core";
 import {
   getTicketEditorDefaults,
   resetTicketEditorDefaultFields,
   resetTicketEditorDefaults,
   setTicketEditorDefaults,
   updateTicketEditorDefaultField,
-} from "../../views/ticketEditorDefaultsStore";
-import { resolveRelativeDateDefault } from "../../views/relativeDateDefault";
+} from "../../layers/extension-host/features/ticket-workspace";
+import { resolveRelativeDateDefault } from "../../layers/extension-host/features/ticket-workspace";
 import {
   NEW_TICKET_DRAFT_ID,
   registerTicketEditor,
-} from "../../views/ticketEditorRegistry";
-import { metadataFromTicket } from "../../views/ticketSync/ticketRemoteContent";
+} from "../../layers/extension-host/features/sync-core";
+import { metadataFromTicket } from "../../layers/extension-host/features/sync-core";
 import { liveTest, type LiveFixture } from "./liveFixture";
 
 const lf = (text: string | undefined): string | undefined => text?.replace(/\r\n/g, "\n");

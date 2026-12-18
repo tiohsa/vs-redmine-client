@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { RedmineHttpError, extractHttpStatusCode } from "../redmine/httpError";
-import { isRemoteCommitUnknownError } from "../views/ticketSync/ticketSyncResult";
+import { RedmineHttpError, extractHttpStatusCode } from "../layers/extension-host/features/redmine-api";
+import { isRemoteCommitUnknownError } from "../layers/extension-host/features/sync-core";
 
 suite("HTTP応答と結果不明の分類", () => {
   test("HTTPステータスを本文のnetwork/timeoutや別の数値より優先する", () => {

@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { clearRegistry, getTicketEditors, registerTicketEditor } from "../views/ticketEditorRegistry";
+import { clearRegistry, getTicketEditors, registerTicketEditor } from "../layers/extension-host/features/sync-core";
 import { createEditorStub } from "./helpers/editorStubs";
 
 suite("Extra ticket editors", () => {

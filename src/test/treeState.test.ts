@@ -5,7 +5,7 @@ import {
   isTreeExpanded,
   setTreeExpanded,
   setTreeExpandedBulk,
-} from "../views/treeState";
+} from "../layers/extension-host/features/ticket-workspace";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 suite("Tree state", () => {

@@ -1,8 +1,8 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { clearProjectSelection, getProjectSelection, setProjectSelection } from "../config/projectSelection";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardProjectService } from "../dashboard/services/DashboardProjectService";
+import { clearProjectSelection, getProjectSelection, setProjectSelection } from "../layers/extension-host/features/connection";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardProjectService } from "../layers/extension-host/features/dashboard";
 import { waitForExtensionConnectionReset, withConfiguration } from "./helpers/configuration";
 
 type ConfigUpdateInterceptor = (

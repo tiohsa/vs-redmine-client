@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { buildIssuesListQuery, listIssues } from "../redmine/issues";
-import type { RedmineIssueListResponse } from "../redmine/types";
+import { buildIssuesListQuery, listIssues } from "../layers/extension-host/features/redmine-api";
+import type { RedmineIssueListResponse } from "../contracts/redmineTypes";
 
 suite("Ticket list query", () => {
   test("builds query with required parameters", () => {

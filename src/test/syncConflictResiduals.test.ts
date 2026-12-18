@@ -1,24 +1,24 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { performSyncOnSave } from "../app/saveSyncExecutor";
-import { createSyncEngine } from "../app/syncEngine";
-import { createSyncController } from "../app/syncController";
-import type { NotificationController } from "../app/notificationController";
+import { performSyncOnSave } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { createSyncController } from "../layers/extension-host/features/sync-core";
+import type { NotificationController } from "../layers/extension-host/features/sync-core";
 import type {
   CommentPresentationPort,
   TicketPresentationPort,
   UnsyncedPresentationPort,
-} from "../app/presentationPorts";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { computeNotesHash } from "../utils/notesHash";
-import { clearCommentEdits, initializeCommentEdit } from "../views/commentEditStore";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
+} from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { clearCommentEdits, initializeCommentEdit } from "../layers/extension-host/features/ticket-workspace";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
 import {
   forceCommentSaveLocal,
   forceSaveLocal,
   handleConflict,
-} from "../views/conflictResolver";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
+} from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineTicketUpdateAsync,
@@ -27,13 +27,13 @@ import {
   initializeOfflineSyncStore,
   rebaseOfflineTicketUpdateAfterConflictAsync,
   transitionOfflineTicketUpdateLifecycleAsync,
-} from "../views/offlineSyncStore";
-import { clearTicketDrafts, initializeTicketDraft } from "../views/ticketDraftStore";
+} from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts, initializeTicketDraft } from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   registerCommentDocument,
   registerTicketEditor,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub, createTicketContentFixture } from "./helpers/editorStubs";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";

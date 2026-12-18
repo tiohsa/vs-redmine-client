@@ -2,7 +2,7 @@ import * as assert from "assert";
 import {
   applyMarkdownImageReplacements,
   extractMarkdownImageLinks,
-} from "../utils/markdownImageLinks";
+} from "../layers/extension-host/features/shared-utils";
 import { MARKDOWN_IMAGE_FIXTURES } from "./helpers/markdownImageFixtures";
 
 suite("Markdown image links", () => {

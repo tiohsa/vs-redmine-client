@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { UnifiedSyncOperation, TicketUpdateIntent } from "../app/ticketSync/syncOperationTypes";
-import { initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketUpdateIntent } from "../layers/extension-host/features/sync-core";
+import { initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 suite("RT-08: Concurrency and CAS Safety (syncConcurrency.test.ts)", () => {

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { convertMermaidBlocks } from "../utils/mermaid";
+import { convertMermaidBlocks } from "../layers/extension-host/features/shared-utils";
 
 suite("Mermaid conversion", () => {
   test("converts mermaid code blocks", () => {

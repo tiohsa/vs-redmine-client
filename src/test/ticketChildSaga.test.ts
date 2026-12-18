@@ -1,12 +1,12 @@
 import * as assert from "assert";
-import { getEffectsForRevision } from "../app/syncEffects";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { RedmineHttpError } from "../redmine/httpError";
-import type { TicketCreateDependencies } from "../views/ticketSync/types";
-import { getOfflineSyncQueue, initializeOfflineSyncStore, replaceOfflineSyncQueueAsync } from "../views/offlineSyncStore";
+import { getEffectsForRevision } from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { RedmineHttpError } from "../layers/extension-host/features/redmine-api";
+import type { TicketCreateDependencies } from "../layers/extension-host/features/sync-core";
+import { getOfflineSyncQueue, initializeOfflineSyncStore, replaceOfflineSyncQueueAsync } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { TicketCreateHandler } from "../app/ticketSync/operationHandlers";
-import { UnifiedSyncOperation, TicketCreateIntent } from "../app/ticketSync/syncOperationTypes";
+import { TicketCreateHandler } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketCreateIntent } from "../layers/extension-host/features/sync-core";
 
 suite("RT-06: Ticket Child Saga (ticketChildSaga.test.ts)", () => {
   const scope = "test-scope-rt-06";

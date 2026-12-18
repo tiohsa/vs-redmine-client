@@ -15,8 +15,8 @@ import {
   type OfflineSyncQueue,
   type OfflineTicketUpdate,
   type QueuedTicketCancellationExpectation,
-} from "../views/offlineSyncStore";
-import type { DurableSyncEffect, DurableSyncEffectState } from "../app/syncEffects";
+} from "../layers/extension-host/features/sync-core";
+import type { DurableSyncEffect, DurableSyncEffectState } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 type WriteGate = {

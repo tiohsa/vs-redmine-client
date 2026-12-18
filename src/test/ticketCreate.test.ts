@@ -1,7 +1,7 @@
 import * as assert from "assert";
-import { buildIssueCreatePayload } from "../redmine/issues";
-import { createTicketFromQueuedContent, syncNewTicketDraftContent } from "../views/ticketSync/ticketCreateSync";
-import { clearTicketDrafts, getTicketDraft } from "../views/ticketDraftStore";
+import { buildIssueCreatePayload } from "../layers/extension-host/features/redmine-api";
+import { createTicketFromQueuedContent, syncNewTicketDraftContent } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts, getTicketDraft } from "../layers/extension-host/features/sync-core";
 import {
   buildTicketEditorMetadataContent,
   buildTicketEditorMetadataContentWithChildren,

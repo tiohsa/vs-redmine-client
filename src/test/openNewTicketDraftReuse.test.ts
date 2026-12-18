@@ -4,10 +4,10 @@ import {
   clearRegistry,
   registerNewTicketDraft,
   removeTicketEditorByUri,
-} from "../views/ticketEditorRegistry";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { clearTicketDrafts } from "../views/ticketDraftStore";
+import { clearTicketDrafts } from "../layers/extension-host/features/sync-core";
 
 const buildNewTicketText = (): string =>
   buildTicketEditorContent({
@@ -41,7 +41,7 @@ suite("openNewTicketDraft – reuse prevention after sync", () => {
 
     removeTicketEditorByUri(uri);
 
-    const { getNewTicketDraftUri } = require("../views/ticketEditorRegistry") as typeof import("../views/ticketEditorRegistry");
+    const { getNewTicketDraftUri } = require("../layers/extension-host/features/sync-core") as typeof import("../layers/extension-host/features/sync-core");
     assert.strictEqual(
       getNewTicketDraftUri(),
       undefined,
@@ -58,7 +58,7 @@ suite("openNewTicketDraft – reuse prevention after sync", () => {
 
     // Simulate syncUnsyncedFile: clean up old entry, register with new ticketId
     removeTicketEditorByUri(uri);
-    const { registerTicketDocument, getNewTicketDraftUri } = require("../views/ticketEditorRegistry") as typeof import("../views/ticketEditorRegistry");
+    const { registerTicketDocument, getNewTicketDraftUri } = require("../layers/extension-host/features/sync-core") as typeof import("../layers/extension-host/features/sync-core");
     registerTicketDocument(12345, document, "ticket", 5);
 
     assert.strictEqual(
@@ -76,7 +76,7 @@ suite("openNewTicketDraft – reuse prevention after sync", () => {
     registerNewTicketDraft(editor);
 
     // Without cleanup (old behavior)
-    const { registerTicketDocument, getNewTicketDraftUri } = require("../views/ticketEditorRegistry") as typeof import("../views/ticketEditorRegistry");
+    const { registerTicketDocument, getNewTicketDraftUri } = require("../layers/extension-host/features/sync-core") as typeof import("../layers/extension-host/features/sync-core");
     registerTicketDocument(99999, document, "ticket", 5);
 
     // The URI is no longer eligible for the current connection after the

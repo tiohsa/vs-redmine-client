@@ -1,7 +1,7 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { SettingsController } from "../dashboard/SettingsController";
-import { getTicketListLimit } from "../config/settings";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { SettingsController } from "../layers/extension-host/features/dashboard";
+import { getTicketListLimit } from "../layers/extension-host/features/connection";
 
 suite("dashboardTicketLimit — チケット取得件数", () => {
   test("getTicketListLimit() はデフォルト 50 を返す", () => {

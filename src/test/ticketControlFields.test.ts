@@ -2,13 +2,13 @@ import * as assert from "assert";
 import {
   parseFrontmatterControlFields,
   serializeFrontmatterControlFields,
-} from "../views/ticketMetadataYaml";
+} from "../layers/extension-host/features/sync-core";
 import {
   withNewTicketControlFields,
   withRegisteredTicketControlFields,
-} from "../views/ticketControlFields";
-import { buildNewTicketDraftContent } from "../views/ticketDraftStore";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { buildNewTicketDraftContent } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 suite("Ticket control fields – issue_id parse/serialize", () => {

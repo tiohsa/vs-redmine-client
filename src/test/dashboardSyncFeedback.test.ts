@@ -1,15 +1,15 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { createSyncEngine, type SyncEngineOutcome } from "../app/syncEngine";
-import { TicketSyncService } from "../app/ticketSync";
-import { syncUnsyncedFile } from "../commands/syncUnsyncedFile";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { RedmineHttpError, createOperationHttpError } from "../redmine/httpError";
-import { initializeOfflineSyncStore, addOfflineCommentUpdateAsync, addOfflineNewTicketAsync, getOfflineSyncQueue } from "../views/offlineSyncStore";
-import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
-import { describeOfflineSync } from "../views/offlineSyncPresentation";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { createSyncEngine, type SyncEngineOutcome } from "../layers/extension-host/features/sync-core";
+import { TicketSyncService } from "../layers/extension-host/features/sync-core";
+import { syncUnsyncedFile } from "../layers/extension-host/features/workspace-commands";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { RedmineHttpError, createOperationHttpError } from "../layers/extension-host/features/redmine-api";
+import { initializeOfflineSyncStore, addOfflineCommentUpdateAsync, addOfflineNewTicketAsync, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
+import { buildUnsyncedDashboardItems } from "../layers/extension-host/features/dashboard";
+import { describeOfflineSync } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
 

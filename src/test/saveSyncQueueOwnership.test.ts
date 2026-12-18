@@ -12,7 +12,7 @@ const runQueue = async (scenario: string): Promise<{
     global.Map = class extends NativeMap {
       constructor(...args) { super(...args); maps.push(this); }
     };
-    const { enqueueSave, scheduleSave } = require(${JSON.stringify(require.resolve("../app/saveSyncQueue"))});
+    const { enqueueSave, scheduleSave } = require(${JSON.stringify(require.resolve("../layers/extension-host/features/save-queue"))});
     global.Map = NativeMap;
     const errors = [], unhandled = [], order = [];
     process.on("unhandledRejection", error => unhandled.push(error.message));

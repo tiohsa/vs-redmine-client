@@ -7,8 +7,8 @@ import {
   formatDueDateIndicator,
   resolveDueDateWindow,
   TicketListSettings,
-} from "../views/projectListSettings";
-import { Ticket } from "../redmine/types";
+} from "../layers/extension-host/features/ticket-workspace";
+import { Ticket } from "../contracts/redmineTypes";
 
 const baseRule: DueDateDisplayRule = {
   showWithin7Days: true,
