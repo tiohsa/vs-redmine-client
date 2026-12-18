@@ -1,6 +1,6 @@
 # Redmine Client
 
-Redmine Client brings Redmine 6.1 ticket workflows into VS Code through a single Dashboard Webview in the Activity Bar.
+Redmine Client brings Redmine 6.1 / 7.0 ticket workflows into VS Code through a single Dashboard Webview in the Activity Bar.
 
 Japanese README: `README.ja.md`
 
@@ -20,7 +20,7 @@ Japanese README: `README.ja.md`
 
 ## Requirements
 
-- Redmine 6.1 server
+- Redmine 6.1 / 7.0 server
 - Redmine API key with access to target projects
 
 ## Security

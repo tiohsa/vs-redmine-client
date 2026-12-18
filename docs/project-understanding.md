@@ -24,7 +24,7 @@
 
 ## Summary
 
-- Purpose: Redmine 6.1 のチケット・コメント運用を VS Code 内の単一 Activity Bar Dashboard Webview（`redmine-clientActivityDashboard`）と Markdown エディタ上で完結させる VS Code 拡張機能。オフライン同期キュー、競合検出と diff 解決、画像自動アップロード（永続スプール）、Mermaid ブロック変換（`{{mermaid ... }}`）、接続スコープ別の認証情報・状態分離を備える（[README.md](../README.md), [package.json](../package.json)）。
+- Purpose: Redmine 6.1 / 7.0 のチケット・コメント運用を VS Code 内の単一 Activity Bar Dashboard Webview（`redmine-clientActivityDashboard`）と Markdown エディタ上で完結させる VS Code 拡張機能。オフライン同期キュー、競合検出と diff 解決、画像自動アップロード（永続スプール）、Mermaid ブロック変換（`{{mermaid ... }}`）、接続スコープ別の認証情報・状態分離を備える（[README.md](../README.md), [package.json](../package.json)）。
 - Primary users or use cases: VS Code を日常的に利用する開発者・プロジェクトメンバーによるチケットの一覧/検索/新規作成/子チケット作成、Markdown ファイルとしての編集・保存同期、コメントの追加/編集/削除、およびネットワーク障害や競合発生時の安全な同期復旧。
 - Current confidence: 高（全プロダクションコードの `src/layers/` 完全移行完了後、`pnpm run verify` [585 modules / 2926 deps / 境界違反 0 / `ast-grep` 全合格]、`DASHBOARD_UI_NO_SANDBOX=1 pnpm run test:dashboard-ui`、および `pnpm test` [`1819 passing`] のすべてで通過を確認済み。未実行の Docker E2E / 依存導入コマンドのみ `(unverified)` とする）。
 
@@ -58,7 +58,7 @@
 | UI / Presentation | VS Code Webview View (`redmine-clientActivityDashboard`), TS 生成 HTML/CSS/JS, Markdown Editor + `TicketCodeLensProvider` + StatusBar + `vscode.l10n.t` | `src/layers/webview/features/dashboard-ui/index.ts` (`buildDashboardHtml`), `src/layers/extension-host/features/dashboard/index.ts` (`DashboardWebviewProvider`), `src/extension.ts` (`activate`), `l10n/bundle.l10n.ja.json` |
 | Quality & Guardrails | ESLint 9 (`typescript-eslint`), `dependency-cruiser`, `@ast-grep/cli`, `verification/verify-cli.mjs` | `package.json` (`scripts.lint`, `scripts.verify`), `.dependency-cruiser.cjs`, `sgconfig.yml` |
 | Test Tools | Mocha (`@types/mocha`), `@vscode/test-cli` / `@vscode/test-electron`, Chrome headless UI 検証, Docker Compose (Redmine) | `package.json` (`scripts.test*`), `scripts/check-dashboard-ui.cjs`, `docker/redmine/compose.yml` |
-| Storage / Integrations | Redmine 6.1 REST API (`http`/`https` + `X-Redmine-API-Key`), VS Code `SecretStorage` / `globalState` / `workspaceState` / `globalStorageUri` | `src/layers/extension-host/features/redmine-api/index.ts` (`requestJson`), `src/layers/extension-host/features/connection/index.ts` (`initializeApiKeyStore`), `src/extension.ts` (`activate`) |
+| Storage / Integrations | Redmine 6.1 / 7.0 REST API (`http`/`https` + `X-Redmine-API-Key`), VS Code `SecretStorage` / `globalState` / `workspaceState` / `globalStorageUri` | `src/layers/extension-host/features/redmine-api/index.ts` (`requestJson`), `src/layers/extension-host/features/connection/index.ts` (`initializeApiKeyStore`), `src/extension.ts` (`activate`) |
 
 ## Repository Structure
 
@@ -108,7 +108,7 @@ flowchart TD
   end
 
   subgraph External["External & VS Code Storage"]
-    RedmineServer["Redmine 6.1 API"]
+    RedmineServer["Redmine 6.1 / 7.0 API"]
     VSStorage["VS Code Storage (SecretStorage / State / Spool)"]
   end
 
@@ -133,7 +133,7 @@ sequenceDiagram
   participant SyncCtrl as "syncController"
   participant SyncCoord as "SyncEngine / SyncCoordinator"
   participant OfflineStore as "offlineSyncStore"
-  participant RedmineAPI as "Redmine 6.1 API"
+  participant RedmineAPI as "Redmine 6.1 / 7.0 API"
 
   Editor->>EventCtrl: "Save / Sync command"
   EventCtrl->>SyncCtrl: "syncOnSave / syncEditorAndNotify"

@@ -29,4 +29,6 @@
 
 Docker Compose が利用できる環境では `pnpm run test:e2e` が Redmine を起動し、起動完了を待ってから共通データを登録します。各スイートが専用のプロジェクトとテストデータを登録し、終了時に削除します。Dashboard の操作だけを確認するには `REDMINE_LIVE_ONLY=dashboardWorkflow pnpm run test:e2e` を実行します。検証用コンテナとボリュームの削除には `pnpm run test:e2e:down` を使用します。
 
+使用する Redmine イメージは環境変数 `REDMINE_IMAGE`（既定値: `redmine:6`）で切り替えられます。Redmine 7 で検証する場合は `REDMINE_IMAGE=redmine:7 pnpm run test:e2e` を実行してください。別バージョンのイメージへ切り替える際は、SQLite ボリュームの互換性エラーを防ぐため事前に `pnpm run test:e2e:down` で既存のコンテナとボリュームを削除してください。
+
 画像付きコメントの同期復旧を個別に確認する場合は、先に `pnpm run test:e2e` で検証用の `e2e-seed` プロジェクトを作成します。テストをコンパイルし、検証用 Redmine の `REDMINE_SYNC_LIVE_URL` と `REDMINE_API_KEY` を環境変数に設定して `pnpm exec vscode-test --config .vscode-test-live-recovery.mjs` を実行します。
