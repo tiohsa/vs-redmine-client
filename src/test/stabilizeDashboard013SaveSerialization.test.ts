@@ -1,14 +1,14 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { performSyncOnSave } from "../app/saveSyncExecutor";
-import { createSyncController } from "../app/syncController";
-import { createSyncEngine } from "../app/syncEngine";
-import { clearTicketDrafts } from "../views/ticketDraftStore";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
-import { suppressSaveSync, releaseSaveSync } from "../views/saveSyncSuppression";
-import { clearOfflineSyncQueueAsync, getActiveScope, getOfflineSyncQueue } from "../views/offlineSyncStore";
-import { buildCommentCreateFileContent, buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { clearRegistry, registerNewCommentDraft } from "../views/ticketEditorRegistry";
+import { performSyncOnSave } from "../layers/extension-host/features/sync-core";
+import { createSyncController } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { suppressSaveSync, releaseSaveSync } from "../layers/extension-host/features/ticket-workspace";
+import { clearOfflineSyncQueueAsync, getActiveScope, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
+import { buildCommentCreateFileContent, buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { clearRegistry, registerNewCommentDraft } from "../layers/extension-host/features/sync-core";
 import { createEditorStub } from "./helpers/editorStubs";
 
 const makeNoopProvider = (): {
@@ -59,7 +59,7 @@ suite("0.1.3 安定化: 保存トリガー同期のシリアライゼーショ�
       notifications: {
         notifyTicketSaveResult: (r: { status: string }) => callLog.push(`ticket:${r.status}`),
         notifyCommentSaveResult: (r: { status: string }) => callLog.push(`comment:${r.status}`),
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
     registerEditorDocument: () => undefined,
     syncEngine: makeSyncEngineStub(),
     });
@@ -100,7 +100,7 @@ suite("0.1.3 安定化: 保存トリガー同期のシリアライゼーショ�
       notifications: {
         notifyTicketSaveResult: () => undefined,
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
     registerEditorDocument: () => undefined,
     syncEngine: makeSyncEngineStub(),
     });
@@ -161,7 +161,7 @@ suite("0.1.3 安定化: 保存トリガー同期のシリアライゼーショ�
       notifications: {
         notifyTicketSaveResult: () => undefined,
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
     registerEditorDocument: () => undefined,
     syncEngine: makeSyncEngineStub(),
     });
@@ -212,7 +212,7 @@ suite("0.1.3 安定化: 保存トリガー同期のシリアライゼーショ�
       notifications: {
         notifyTicketSaveResult: () => undefined,
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
     registerEditorDocument: () => undefined,
     syncEngine: makeSyncEngineStub(),
     });
@@ -262,7 +262,7 @@ suite("0.1.3 安定化: 保存トリガー同期のシリアライゼーショ�
       notifications: {
         notifyTicketSaveResult: () => undefined,
         notifyCommentSaveResult: () => undefined,
-      } as unknown as import("../app/notificationController").NotificationController,
+      } as unknown as import("../layers/extension-host/features/sync-core").NotificationController,
       updateTicketListSubject: () => undefined,
     });
 

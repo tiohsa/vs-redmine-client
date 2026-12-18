@@ -3,11 +3,11 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { TicketSyncService } from "../app/ticketSync/ticketSyncService";
-import type { IssueCreateInput } from "../redmine/issues";
-import { getPrimaryEffectForRevision } from "../app/syncEffects";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import { initializeOfflineSyncStore, getOfflineSyncQueue } from "../views/offlineSyncStore";
+import { TicketSyncService } from "../layers/extension-host/features/sync-core";
+import type { IssueCreateInput } from "../layers/extension-host/features/redmine-api";
+import { getPrimaryEffectForRevision } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { initializeOfflineSyncStore, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

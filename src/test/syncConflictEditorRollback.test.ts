@@ -1,22 +1,22 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 import {
   applyRemoteCommentContent,
   applyRemoteContent,
   mergeCommentContent,
   mergeTicketContent,
-} from "../views/conflictResolver";
-import type { CommentConflictContext, CommentSaveResult } from "../views/commentSaveTypes";
-import type { ConflictContext, TicketSaveResult } from "../views/ticketSaveTypes";
+} from "../layers/extension-host/features/sync-core";
+import type { CommentConflictContext, CommentSaveResult } from "../layers/extension-host/features/sync-core";
+import type { ConflictContext, TicketSaveResult } from "../layers/extension-host/features/sync-core";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineTicketUpdateAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { clearCommentEdits, getCommentEdit } from "../views/commentEditStore";
-import { clearTicketDrafts, getTicketDraft, initializeTicketDraft } from "../views/ticketDraftStore";
+} from "../layers/extension-host/features/sync-core";
+import { clearCommentEdits, getCommentEdit } from "../layers/extension-host/features/ticket-workspace";
+import { clearTicketDrafts, getTicketDraft, initializeTicketDraft } from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub, createTicketContentFixture } from "./helpers/editorStubs";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";

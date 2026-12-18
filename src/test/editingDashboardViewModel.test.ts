@@ -1,25 +1,25 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { buildEditingDashboardItems } from "../dashboard/viewModels/editingDashboardViewModel";
-import { setCommentDraft, clearCommentDrafts } from "../views/commentDraftStore";
-import { clearCommentEdits, initializeCommentEdit, setCommentEditingState, updateCommentEdit } from "../views/commentEditStore";
+import { buildEditingDashboardItems } from "../layers/extension-host/features/dashboard";
+import { setCommentDraft, clearCommentDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { clearCommentEdits, initializeCommentEdit, setCommentEditingState, updateCommentEdit } from "../layers/extension-host/features/ticket-workspace";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineNewTicketAsync,
   addOfflineTicketUpdateAsync,
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   clearTicketDrafts,
   initializeDraftStore,
   initializeTicketDraft,
   markDraftStatus,
   setTicketDraftContent,
-} from "../views/ticketDraftStore";
-import { clearTicketSummaries, setTicketSummary } from "../views/ticketSummaryStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+} from "../layers/extension-host/features/sync-core";
+import { clearTicketSummaries, setTicketSummary } from "../layers/extension-host/features/ticket-workspace";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 suite("editingDashboardViewModel", () => {

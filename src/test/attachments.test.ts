@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { getAttachmentContentType, parseClipboardImageDataUri } from "../redmine/attachments";
+import { getAttachmentContentType, parseClipboardImageDataUri } from "../layers/extension-host/features/redmine-api";
 
 suite("Attachment helpers", () => {
   test("parses clipboard image data URI", () => {

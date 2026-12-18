@@ -2,18 +2,18 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
-import { performSyncOnSave } from "../../app/saveSyncExecutor";
-import { syncEditorToRedmine } from "../../commands/syncToRedmine";
-import { initializeTicketDraft } from "../../views/ticketDraftStore";
-import { buildTicketEditorContent } from "../../views/ticketEditorContent";
-import { metadataFromTicket } from "../../views/ticketSync/ticketRemoteContent";
-import { registerTicketEditor } from "../../views/ticketEditorRegistry";
+import { performSyncOnSave } from "../../layers/extension-host/features/sync-core";
+import { syncEditorToRedmine } from "../../layers/extension-host/features/sync-core";
+import { initializeTicketDraft } from "../../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../../layers/extension-host/features/sync-core";
+import { metadataFromTicket } from "../../layers/extension-host/features/sync-core";
+import { registerTicketEditor } from "../../layers/extension-host/features/sync-core";
 import {
   getOfflineSyncQueue, prepareOfflineDiscard, commitOfflineDiscardAsync,
   prepareOfflineAbandon, commitOfflineAbandonAsync,
-} from "../../views/offlineSyncStore";
-import { DashboardStateStore } from "../../dashboard/DashboardStateStore";
-import { DashboardUnsyncedService } from "../../dashboard/services/DashboardUnsyncedService";
+} from "../../layers/extension-host/features/sync-core";
+import { DashboardStateStore } from "../../layers/extension-host/features/dashboard";
+import { DashboardUnsyncedService } from "../../layers/extension-host/features/dashboard";
 import { liveTest, type LiveFixture } from "./liveFixture";
 
 const presentation = {

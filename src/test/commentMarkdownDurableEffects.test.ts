@@ -2,11 +2,11 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { CommentCreateHandler, CommentUpdateHandler } from "../app/ticketSync/operationHandlers";
-import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import type { DurableSyncEffect, DurableSyncEffectAction, DurableSyncEffectState } from "../app/syncEffects";
-import type { CommentCreateIntent, CommentUpdateIntent, UnifiedSyncOperation } from "../app/ticketSync/syncOperationTypes";
-import { initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { CommentCreateHandler, CommentUpdateHandler } from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import type { DurableSyncEffect, DurableSyncEffectAction, DurableSyncEffectState } from "../layers/extension-host/features/sync-core";
+import type { CommentCreateIntent, CommentUpdateIntent, UnifiedSyncOperation } from "../layers/extension-host/features/sync-core";
+import { initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import * as vscode from "vscode";
 

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { containsConflictMarkers, mergeThreeWay } from "../utils/threeWayMerge";
+import { containsConflictMarkers, mergeThreeWay } from "../layers/extension-host/features/shared-utils";
 
 suite("threeWayMerge", () => {
   test("RedmineのCRLFとeditorのLFを同じ行として統合する", () => {

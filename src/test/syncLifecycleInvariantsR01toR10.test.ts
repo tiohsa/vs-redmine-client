@@ -9,13 +9,13 @@ import {
   addOfflineNewTicketAsync,
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { createSyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import type { SyncOutcome } from "../app/ticketSync/syncOperationTypes";
+import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { createSyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import type { SyncOutcome } from "../layers/extension-host/features/sync-core";
 
 const SCOPE = "https://redmine.example.org/r01-r10-suite";
 
@@ -584,11 +584,14 @@ suite("R01 〜 R10: Invariant & Lifecycle Recovery Tests", () => {
         } else if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".js"))) {
           const content = fs.readFileSync(fullPath, "utf8");
           const relativePath = path.relative(root, fullPath).split(path.sep).join("/");
-          const productionReferences = relativePath === "src/views/offlineSyncLifecycle.ts"
-            ? content.replace(/^export const transitionOffline(?:NewTicket|TicketUpdate)LifecycleAsync = async \(/gm, "")
-            : relativePath === "src/views/offlineSyncStore.ts"
-              ? content.replace(/^export \{[^{}]*\} from "\.\/offlineSyncLifecycle";$/m, "")
-              : content;
+          const productionReferences =
+            relativePath === "src/layers/extension-host/features/sync-core/internal/views/offlineSyncLifecycle.ts"
+              ? content.replace(/^export const transitionOffline(?:NewTicket|TicketUpdate)LifecycleAsync = async \(/gm, "")
+              : relativePath === "src/layers/extension-host/features/sync-core/internal/views/offlineSyncStore.ts"
+                ? content.replace(/^export \{[^{}]*\} from "\.\/offlineSyncLifecycle";$/m, "")
+                : relativePath === "src/layers/extension-host/features/sync-core/index.ts"
+                  ? content.replace(/^export \{[^{}]*\} from "\.\/internal\/views\/offlineSyncLifecycle";$/m, "")
+                  : content;
           for (const pattern of forbiddenPatterns) {
             if (productionReferences.includes(pattern)) {
               violations.push(`${fullPath} contains legacy lifecycle call: ${pattern}`);

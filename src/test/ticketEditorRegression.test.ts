@@ -6,7 +6,7 @@ import {
   markEditorActive,
   registerTicketEditor,
   removeTicketEditorByUri,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createEditorStub } from "./helpers/editorStubs";
 
 suite("Ticket editor regression", () => {

@@ -1,12 +1,12 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { finalizeNewCommentDraftState } from "../views/commentSaveSync";
-import { getCommentEdit } from "../views/commentEditStore";
+import { finalizeNewCommentDraftState } from "../layers/extension-host/features/sync-core";
+import { getCommentEdit } from "../layers/extension-host/features/ticket-workspace";
 import {
   getCommentIdForEditor,
   getEditorContentType,
   registerNewCommentDraft,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import { createEditorStub } from "./helpers/editorStubs";
 
 suite("Comment save rename", () => {

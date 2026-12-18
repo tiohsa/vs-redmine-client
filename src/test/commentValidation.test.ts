@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { validateComment } from "../utils/commentValidation";
+import { validateComment } from "../layers/extension-host/features/shared-utils";
 
 suite("Comment validation", () => {
   test("rejects whitespace-only input", () => {

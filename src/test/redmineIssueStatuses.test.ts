@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { listIssueStatuses } from "../redmine/issues";
+import { listIssueStatuses } from "../layers/extension-host/features/redmine-api";
 
 suite("Redmine issue status metadata", () => {
   test("preserves is_closed as typed isClosed metadata", async () => {

@@ -4,21 +4,21 @@ import {
   getCommentEdit,
   initializeCommentEdit,
   setCommentDraftBody,
-} from "../views/commentEditStore";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   reloadCommentEditor,
   saveCommentDocumentLocally,
   saveCommentDraftLocally,
   syncCommentDraft,
   syncNewCommentDraft,
-} from "../views/commentSaveSync";
+} from "../layers/extension-host/features/sync-core";
 import { createEditorStub } from "./helpers/editorStubs";
 import * as vscode from "vscode";
-import { getOfflineSyncQueue, initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { getOfflineSyncQueue, initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { clearRegistry, registerCommentDocument, registerTicketDocument } from "../views/ticketEditorRegistry";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { computeNotesHash } from "../utils/notesHash";
+import { clearRegistry, registerCommentDocument, registerTicketDocument } from "../layers/extension-host/features/sync-core";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
 
 suite("Comment save sync", () => {
   const scope = "https://comment-save.example.org/";

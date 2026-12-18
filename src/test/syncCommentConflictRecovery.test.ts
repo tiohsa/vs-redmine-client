@@ -1,24 +1,24 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { computeNotesHash } from "../utils/notesHash";
-import { clearCommentEdits, getCommentEdit } from "../views/commentEditStore";
-import { saveCommentDocumentLocally } from "../views/commentSaveSync";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { clearCommentEdits, getCommentEdit } from "../layers/extension-host/features/ticket-workspace";
+import { saveCommentDocumentLocally } from "../layers/extension-host/features/sync-core";
 import {
   buildCommentUpdateFileContent,
   parseCommentUpdateFile,
-} from "../views/commentUpdateFile";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   applyRemoteCommentContent,
   forceCommentSaveLocal,
   mergeCommentContent,
-} from "../views/conflictResolver";
-import type { CommentConflictContext } from "../views/commentSaveTypes";
+} from "../layers/extension-host/features/sync-core";
+import type { CommentConflictContext } from "../layers/extension-host/features/sync-core";
 import {
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { createMutableEditorStub } from "./helpers/editorStubs";
 import { createTestMemento } from "./helpers/vscodeMemento";
 

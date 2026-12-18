@@ -3,45 +3,45 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { DurableUploadSpoolStore } from "../app/ticketSync/uploadSpoolStore";
+import { DurableUploadSpoolStore } from "../layers/extension-host/features/sync-core";
 import {
   initializeOfflineSyncStore,
   addOfflineTicketUpdateAsync,
   addOfflineNewTicketAsync,
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import {
   createSyncOperationRepository,
   DefaultSyncOperationRepository,
-} from "../app/ticketSync/syncRepository";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
+} from "../layers/extension-host/features/sync-core";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
 import {
   TicketCreateHandler,
   TicketUpdateHandler,
   CommentCreateHandler,
   CommentUpdateHandler,
-} from "../app/ticketSync/operationHandlers";
+} from "../layers/extension-host/features/sync-core";
 import {
   applyGenericTransition,
   retainDurableEffectsForRetry,
-} from "../app/ticketSync/syncStateMachine";
+} from "../layers/extension-host/features/sync-core";
 import type {
   UnifiedSyncOperation,
   SyncOperationKey,
   TicketCreateIntent,
-} from "../app/ticketSync/syncOperationTypes";
+} from "../layers/extension-host/features/sync-core";
 import {
   type DurableSyncEffect,
   type UploadRequestSnapshot,
   restoreDurableSyncEffect,
-} from "../app/syncEffects";
+} from "../layers/extension-host/features/sync-core";
 import {
   computeFileHashAndSize,
   computeFileHashAndSizeAsync,
-} from "../utils/fileHash";
+} from "../layers/extension-host/features/shared-utils";
 
 const SCOPE = "https://redmine.example.org/f01-f20-suite";
 

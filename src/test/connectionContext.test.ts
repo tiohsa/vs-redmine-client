@@ -2,8 +2,8 @@ import * as assert from "assert";
 import * as http from "http";
 import https = require("https");
 import * as vscode from "vscode";
-import { initializeApiKeyStore, setApiKeyForScope } from "../config/apiKeyStore";
-import { requestJson, requestText, runWithConnectionScope } from "../redmine/client";
+import { initializeApiKeyStore, setApiKeyForScope } from "../layers/extension-host/features/connection";
+import { requestJson, requestText, runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
 import { withConfiguration } from "./helpers/configuration";
 import { MemorySecretStorage } from "./helpers/secretStorage";
 

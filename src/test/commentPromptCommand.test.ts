@@ -1,10 +1,10 @@
 import * as assert from "assert";
-import { promptForComment } from "../commands/commentPrompt";
-import { validateComment, getCommentLimitGuidance } from "../utils/commentValidation";
+import { promptForComment } from "../layers/extension-host/features/workspace-commands";
+import { validateComment, getCommentLimitGuidance } from "../layers/extension-host/features/shared-utils";
 import { createTempImage } from "./helpers/markdownImageTestUtils";
-import { initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 
 suite("Comment prompt command", () => {
   setup(() => initializeOfflineSyncStore(createTestMemento(), getCurrentConnectionScope()));

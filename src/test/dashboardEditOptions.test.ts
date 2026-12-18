@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardEditOptions } from "../dashboard/dashboardProtocol";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardEditOptions } from "../contracts/dashboardProtocol";
 
 // ── DashboardEditOptions 状態管理テスト ────────────────────────────────────
 
@@ -99,8 +99,8 @@ suite("DashboardEditOptions — StateStore 統合", () => {
 
 // ── DashboardMetadataService — editOptions 対応バリデーションテスト ─────────
 
-import { DashboardMetadataService } from "../dashboard/services/DashboardMetadataService";
-import type { DashboardServiceContext } from "../dashboard/services/DashboardServiceContext";
+import { DashboardMetadataService } from "../layers/extension-host/features/dashboard";
+import type { DashboardServiceContext } from "../layers/extension-host/features/dashboard";
 
 function buildContext(store: DashboardStateStore): DashboardServiceContext {
   return {
@@ -234,7 +234,7 @@ function deferred<T>() {
 suite("DashboardComposerService — Status フィールド非表示 (Option A)", () => {
   test("DashboardWorkPanel.statuses はプロトコル型として存在する", () => {
     // Composer パネルは statuses フィールドを保持するが、UI では表示しない
-    const panel: import("../dashboard/dashboardProtocol").DashboardWorkPanel = {
+    const panel: import("../contracts/dashboardProtocol").DashboardWorkPanel = {
       mode: "newTicket",
       loading: false,
       projectId: 1,
@@ -259,7 +259,7 @@ suite("DashboardComposerService — Status フィールド非表示 (Option A)",
   });
 });
 
-import { DashboardComposerService } from "../dashboard/services/DashboardComposerService";
+import { DashboardComposerService } from "../layers/extension-host/features/dashboard";
 
 suite("DashboardComposerService — 非同期候補", () => {
   test("古い作成パネルの候補応答が最新パネルを上書きしない", async () => {
@@ -307,7 +307,7 @@ suite("DashboardComposerService — 非同期候補", () => {
 
 suite("getIssueAllowedStatuses — 関数シグネチャ確認", () => {
   test("getIssueAllowedStatuses が issues.ts から export されている", () => {
-    const { getIssueAllowedStatuses } = require("../redmine/issues");
+    const { getIssueAllowedStatuses } = require("../layers/extension-host/features/redmine-api");
     assert.strictEqual(typeof getIssueAllowedStatuses, "function");
   });
 });

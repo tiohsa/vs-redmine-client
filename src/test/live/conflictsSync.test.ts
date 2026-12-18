@@ -1,17 +1,17 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { addComment } from "../../redmine/comments";
-import { metadataFromTicket } from "../../views/ticketSync/ticketRemoteContent";
-import { buildTicketEditorContent } from "../../views/ticketEditorContent";
-import { initializeTicketDraft } from "../../views/ticketDraftStore";
-import { applyEditorContent } from "../../views/ticketPreview";
-import { computeNotesHash } from "../../utils/notesHash";
+import { addComment } from "../../layers/extension-host/features/redmine-api";
+import { metadataFromTicket } from "../../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../../layers/extension-host/features/sync-core";
+import { initializeTicketDraft } from "../../layers/extension-host/features/sync-core";
+import { applyEditorContent } from "../../layers/extension-host/features/sync-core";
+import { computeNotesHash } from "../../layers/extension-host/features/shared-utils";
 import {
   applyRemoteContent, mergeTicketContent, forceSaveLocal, handleConflict,
   applyRemoteCommentContent, mergeCommentContent, forceCommentSaveLocal,
-} from "../../views/conflictResolver";
-import { getOfflineSyncQueue } from "../../views/offlineSyncStore";
-import { registerTicketEditor, setEditorCommentId } from "../../views/ticketEditorRegistry";
+} from "../../layers/extension-host/features/sync-core";
+import { getOfflineSyncQueue } from "../../layers/extension-host/features/sync-core";
+import { registerTicketEditor, setEditorCommentId } from "../../layers/extension-host/features/sync-core";
 import { liveTest, type LiveFixture } from "./liveFixture";
 
 const base = "first\nsecond\nthird";

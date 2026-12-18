@@ -7,7 +7,7 @@ import {
   isCodeLensTargetFilename,
   parseTicketFrontmatterForCodeLens,
   TicketCodeLensProvider,
-} from "../views/ticketCodeLensProvider";
+} from "../layers/extension-host/features/sync-core";
 
 const SAMPLE_TICKET_MD = `---
 mode: ticket-update

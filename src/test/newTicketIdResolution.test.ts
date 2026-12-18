@@ -4,12 +4,12 @@ import {
   initializeOfflineSyncStore,
   getOfflineSyncQueue,
   clearOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
-import { queueNewTicketDraft, queueNewTicketDraftContent } from "../views/ticketSaveSync";
+} from "../layers/extension-host/features/sync-core";
+import { queueNewTicketDraft, queueNewTicketDraftContent } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { createEditorStub } from "./helpers/editorStubs";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 
 const newTicketContent = () =>
   buildTicketEditorContent({

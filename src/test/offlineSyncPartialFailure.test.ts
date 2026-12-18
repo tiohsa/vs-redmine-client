@@ -7,11 +7,11 @@ import {
   getOfflineSyncQueue,
   replaceOfflineSyncQueueAsync,
   clearOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
-import { createSyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { applyQueuedCommentUpdate } from "../views/commentSaveSync";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { createSyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { applyQueuedCommentUpdate } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { buildRedmineTicketFrontmatterContent } from "../views/redmineTicketFrontmatterTemplate";
+import { buildRedmineTicketFrontmatterContent } from "../layers/extension-host/features/ticket-workspace";
 
 suite("redmineTicketFrontmatterTemplate", () => {
   test("1. Insert into empty Markdown file", () => {

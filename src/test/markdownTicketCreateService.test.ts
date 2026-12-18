@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { previewMarkdownTicketCreation } from "../views/markdownTicketCreateService";
+import { previewMarkdownTicketCreation } from "../layers/extension-host/features/sync-core";
 
 const buildContent = (
   control = "mode: new-ticket\nproject_id: 12",

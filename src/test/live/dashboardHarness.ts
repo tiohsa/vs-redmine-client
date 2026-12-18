@@ -1,12 +1,12 @@
 import * as vscode from "vscode";
 import { randomUUID } from "crypto";
-import { DashboardController } from "../../dashboard/DashboardController";
-import { DashboardMessageRouter } from "../../dashboard/DashboardMessageRouter";
-import { DashboardStateStore } from "../../dashboard/DashboardStateStore";
-import { buildDashboardHtml } from "../../dashboard/dashboardHtml";
-import { buildDashboardStrings } from "../../dashboard/dashboardI18n";
-import type { DashboardEvent } from "../../dashboard/dashboardProtocol";
-import { onOfflineSyncQueueChanged } from "../../views/offlineSyncStore";
+import { DashboardController } from "../../layers/extension-host/features/dashboard";
+import { DashboardMessageRouter } from "../../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../../layers/extension-host/features/dashboard";
+import { buildDashboardHtml } from "../../layers/webview/features/dashboard-ui";
+import { buildDashboardStrings } from "../../layers/extension-host/features/dashboard";
+import type { DashboardEvent } from "../../contracts/dashboardProtocol";
+import { onOfflineSyncQueueChanged } from "../../layers/extension-host/features/sync-core";
 import type { LiveFixture } from "./liveFixture";
 
 type Completion = Extract<DashboardEvent, { type: "operation.success" | "operation.error" }>;

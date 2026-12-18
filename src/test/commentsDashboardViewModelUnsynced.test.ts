@@ -1,12 +1,12 @@
 import * as assert from "assert";
-import { buildCommentDashboardItems } from "../dashboard/viewModels/commentsDashboardViewModel";
+import { buildCommentDashboardItems } from "../layers/extension-host/features/dashboard";
 import {
   addOfflineCommentUpdateAsync,
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { clearCommentEdits, setCommentEditingState } from "../views/commentEditStore";
-import { Comment } from "../redmine/types";
+} from "../layers/extension-host/features/sync-core";
+import { clearCommentEdits, setCommentEditingState } from "../layers/extension-host/features/ticket-workspace";
+import { Comment } from "../contracts/redmineTypes";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 const makeComment = (id: number): Comment => ({

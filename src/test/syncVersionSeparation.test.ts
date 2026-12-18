@@ -1,7 +1,7 @@
 import * as assert from "assert";
-import { DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { UnifiedSyncOperation, TicketUpdateIntent } from "../app/ticketSync/syncOperationTypes";
-import { clearOfflineSyncQueueAsync, initializeOfflineSyncStore } from "../views/offlineSyncStore";
+import { DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { UnifiedSyncOperation, TicketUpdateIntent } from "../layers/extension-host/features/sync-core";
+import { clearOfflineSyncQueueAsync, initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 suite("RT-E: Version & IntentRevision Separation (syncVersionSeparation.test.ts)", () => {

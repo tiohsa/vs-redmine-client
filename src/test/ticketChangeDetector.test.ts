@@ -1,7 +1,7 @@
 import * as assert from "assert";
-import type { TicketEditorContent } from "../views/ticketEditorContent";
-import type { TicketDraftState } from "../views/ticketSaveTypes";
-import { detectTicketChanges } from "../views/ticketSync/ticketChangeDetector";
+import type { TicketEditorContent } from "../layers/extension-host/features/sync-core";
+import type { TicketDraftState } from "../layers/extension-host/features/sync-core";
+import { detectTicketChanges } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 const createDraft = (): TicketDraftState => ({

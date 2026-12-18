@@ -1,5 +1,5 @@
-import type { TicketUpdateSyncPhase, OfflineSyncLifecycle } from "../../views/offlineSyncStore";
-import type { DashboardSyncState } from "../../dashboard/dashboardProtocol";
+import type { TicketUpdateSyncPhase, OfflineSyncLifecycle } from "../../layers/extension-host/features/sync-core";
+import type { DashboardSyncState } from "../../contracts/dashboardProtocol";
 
 export const syncLifecycleCases: ReadonlyArray<{
   phase: TicketUpdateSyncPhase | undefined;

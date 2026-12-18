@@ -13,12 +13,11 @@ const Module = require('node:module');
 const originalLoad = Module._load;
 const translations = require('../l10n/bundle.l10n.ja.json');
 Module._load = function (name, ...args) {
-  if (name === 'vscode') return { env: { language: 'ja' }, l10n: { t: key => translations[key] || key } };
+  if (name === 'vscode') return { env: { language: 'ja' }, l10n: { t: key => translations[key] || key }, TreeItem: class {}, EventEmitter: class { constructor() { this.event = () => ({ dispose() {} }); } fire() {} }, Disposable: class {}, window: {}, workspace: {} };
   return originalLoad.call(this, name, ...args);
 };
-const { buildDashboardHtml } = require('../out/dashboard/dashboardHtml');
-const { buildDashboardStrings } = require('../out/dashboard/dashboardI18n');
-const { DashboardStateStore } = require('../out/dashboard/DashboardStateStore');
+const { buildDashboardHtml } = require('../out/layers/webview/features/dashboard-ui/index');
+const { buildDashboardStrings, DashboardStateStore } = require('../out/layers/extension-host/features/dashboard/index');
 const strings = buildDashboardStrings();
 Module._load = originalLoad;
 

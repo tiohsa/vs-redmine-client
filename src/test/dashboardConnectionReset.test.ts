@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
 
 const deferred = () => {
   let resolve!: () => void;

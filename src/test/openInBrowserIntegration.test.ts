@@ -5,12 +5,12 @@ import {
   OPEN_COMMENT_IN_BROWSER_COMMAND,
   OPEN_IN_BROWSER_COMMAND,
   OPEN_TICKET_IN_BROWSER_COMMAND,
-} from "../app/commandIds";
-import { registerBrowserCommands } from "../app/browserCommandRegistrations";
-import { getConnectionScopeHash } from "../config/connectionScope";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardMessageRouter } from "../dashboard/DashboardMessageRouter";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
+} from "../layers/extension-host/entry-points/commandIds";
+import { registerBrowserCommands } from "../layers/extension-host/entry-points/browserCommandRegistrations";
+import { getConnectionScopeHash } from "../layers/extension-host/features/connection";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardMessageRouter } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
 import { withConfiguration } from "./helpers/configuration";
 
 const openFixture = (scope: string, filename: string): Thenable<vscode.TextDocument> => {

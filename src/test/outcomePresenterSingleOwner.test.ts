@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { OutcomePresenter } from "../app/outcomePresenter";
-import { SyncOutcome } from "../app/ticketSync/syncOperationTypes";
+import { OutcomePresenter } from "../layers/extension-host/features/sync-core";
+import { SyncOutcome } from "../layers/extension-host/features/sync-core";
 
 suite("RT-F: OutcomePresenter Single Notification Owner (outcomePresenterSingleOwner.test.ts)", () => {
   const makeNoopProvider = () => ({

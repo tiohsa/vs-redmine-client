@@ -1,5 +1,5 @@
-import { clearCommentEdits, initializeCommentEdit } from "../views/commentEditStore";
-import { initializeOfflineSyncStore, getOfflineSyncQueue } from "../views/offlineSyncStore";
+import { clearCommentEdits, initializeCommentEdit } from "../layers/extension-host/features/ticket-workspace";
+import { initializeOfflineSyncStore, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { withConfiguration } from "./helpers/configuration";
 import * as assert from "assert";
@@ -7,24 +7,24 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { syncEditorToRedmine } from "../commands/syncToRedmine";
+import { syncEditorToRedmine } from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   getConnectionScopeForDocument,
   registerTicketDocument,
   registerTicketEditor,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import {
   clearTicketDrafts,
   getTicketDraft,
   initializeDraftStore,
   initializeTicketDraft,
-} from "../views/ticketDraftStore";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createEditorStub, createMutableEditorStub } from "./helpers/editorStubs";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 
 suite("syncEditorToRedmine — draft status management", () => {
   setup(() => {

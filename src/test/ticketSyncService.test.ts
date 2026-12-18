@@ -1,8 +1,8 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { TicketSyncService } from "../app/ticketSync";
-import { canRetryEffect, type DurableSyncEffect } from "../app/syncEffects";
-import { RedmineHttpError } from "../redmine/httpError";
+import { TicketSyncService } from "../layers/extension-host/features/sync-core";
+import { canRetryEffect, type DurableSyncEffect } from "../layers/extension-host/features/sync-core";
+import { RedmineHttpError } from "../layers/extension-host/features/redmine-api";
 import {
   addOfflineNewTicketAsync,
   addOfflineTicketUpdateAsync,
@@ -11,22 +11,22 @@ import {
   beginFreshTicketEdit,
   prepareOfflineAbandon,
   commitOfflineAbandonAsync,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   buildTicketEditorContent,
   parseTicketEditorContent,
-} from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { syncUnsyncedFile } from "../commands/syncUnsyncedFile";
-import { runOfflineSync } from "../commands/offlineSync";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { syncUnsyncedFile } from "../layers/extension-host/features/workspace-commands";
+import { runOfflineSync } from "../layers/extension-host/features/workspace-commands";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 import {
   initializeDraftStore,
   initializeTicketDraft,
-} from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
-import { queueTicketDraft } from "../views/ticketSync/ticketQueueSync";
+} from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
+import { queueTicketDraft } from "../layers/extension-host/features/sync-core";
 
 const SCOPE = "https://redmine.example/";
 const DOCUMENT_URI = "file:///tmp/durable-new-ticket.md";

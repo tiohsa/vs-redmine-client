@@ -4,11 +4,11 @@ import {
   beginActiveSync, getOfflineSyncQueue, initializeOfflineSyncStore,
   prepareOfflineForgetAllAbandoned, commitOfflineForgetAllAbandonedAsync,
   replaceOfflineSyncQueueAsync, type OfflineSyncQueue,
-} from "../views/offlineSyncStore";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardMessageRouter } from "../dashboard/DashboardMessageRouter";
+} from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardMessageRouter } from "../layers/extension-host/features/dashboard";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

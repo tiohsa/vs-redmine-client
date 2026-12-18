@@ -1,21 +1,21 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { updateTicketDraftStatusFromDocument } from "../app/editorEventController";
+import { updateTicketDraftStatusFromDocument } from "../layers/extension-host/features/sync-core";
 import {
   addOfflineTicketUpdateAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 import {
   clearTicketDrafts,
   getTicketDraft,
   initializeDraftStore,
   initializeTicketDraft,
-} from "../views/ticketDraftStore";
-import { queueTicketDraft } from "../views/ticketSaveSync";
-import { clearRegistry, registerTicketDocument } from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
+import { queueTicketDraft } from "../layers/extension-host/features/sync-core";
+import { clearRegistry, registerTicketDocument } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createMutableDocumentStub } from "./helpers/editorStubs";
 import { createTestMemento } from "./helpers/vscodeMemento";

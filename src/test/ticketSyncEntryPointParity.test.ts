@@ -1,29 +1,29 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { TicketSyncService } from "../app/ticketSync";
+import { TicketSyncService } from "../layers/extension-host/features/sync-core";
 import {
   addOfflineNewTicketAsync,
   addOfflineTicketUpdateAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   buildTicketEditorContent,
   parseTicketEditorContent,
-} from "../views/ticketEditorContent";
-import { buildRegisteredDocumentContent } from "../views/editorDocumentRewrite";
+} from "../layers/extension-host/features/sync-core";
+import { buildRegisteredDocumentContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import {
   clearTicketDrafts,
   getTicketDraft,
   initializeTicketDraft,
-} from "../views/ticketDraftStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   clearRegistry,
   getTicketIdForUri,
   registerTicketDocument,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 
 const scope = "https://parity.example/";
 const documentUri = "file:///tmp/parity.md";

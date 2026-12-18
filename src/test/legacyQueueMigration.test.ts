@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { initializeOfflineSyncStore } from "../views/offlineSyncStore";
-import { createSyncOperationRepository } from "../app/ticketSync/syncRepository";
+import { initializeOfflineSyncStore } from "../layers/extension-host/features/sync-core";
+import { createSyncOperationRepository } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import type { CommentUpdateIntent, TicketCreateIntent, TicketUpdateIntent } from "../app/ticketSync/syncOperationTypes";
+import type { CommentUpdateIntent, TicketCreateIntent, TicketUpdateIntent } from "../layers/extension-host/features/sync-core";
 
 suite("RT-09: Legacy Queue Migration (legacyQueueMigration.test.ts)", () => {
   const scope = "https://legacy.example.org/";

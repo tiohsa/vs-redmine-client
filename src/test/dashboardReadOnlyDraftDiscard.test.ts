@@ -1,16 +1,16 @@
 import * as assert from "node:assert/strict";
 import * as vscode from "vscode";
-import { beginSyncUnlessDeleting } from "../app/ticketSync/syncDeletionGuard";
-import { getConnectionScopeHash, getCurrentConnectionScope } from "../config/connectionScope";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardMessageRouter } from "../dashboard/DashboardMessageRouter";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { computeNotesHash } from "../utils/notesHash";
-import { clearCommentDraft, getCommentDraft, setCommentDraft } from "../views/commentDraftStore";
-import { clearCommentEdit, getCommentEdit, initializeCommentEdit, setCommentDraftBody } from "../views/commentEditStore";
-import { buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { addOfflineTicketUpdateAsync, clearOfflineSyncQueueAsync, getOfflineSyncQueue } from "../views/offlineSyncStore";
-import { clearTicketDraft, getTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../views/ticketDraftStore";
+import { beginSyncUnlessDeleting } from "../layers/extension-host/features/sync-core";
+import { getConnectionScopeHash, getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardMessageRouter } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
+import { clearCommentDraft, getCommentDraft, setCommentDraft } from "../layers/extension-host/features/ticket-workspace";
+import { clearCommentEdit, getCommentEdit, initializeCommentEdit, setCommentDraftBody } from "../layers/extension-host/features/ticket-workspace";
+import { buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { addOfflineTicketUpdateAsync, clearOfflineSyncQueueAsync, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
+import { clearTicketDraft, getTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../layers/extension-host/features/sync-core";
 import { withConfiguration } from "./helpers/configuration";
 
 const metadata = { tracker: "Bug", priority: "Normal", status: "New", due_date: "" };

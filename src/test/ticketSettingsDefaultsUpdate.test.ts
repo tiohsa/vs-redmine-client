@@ -3,7 +3,7 @@ import {
   getTicketEditorDefaults,
   resetTicketEditorDefaults,
   updateTicketEditorDefaultField,
-} from "../views/ticketEditorDefaultsStore";
+} from "../layers/extension-host/features/ticket-workspace";
 
 suite("Ticket editor defaults update", () => {
   teardown(() => {

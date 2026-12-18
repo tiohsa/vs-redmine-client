@@ -5,18 +5,18 @@ import {
   initializeTicketDraft,
   markDraftStatus,
   setTicketDraftContent,
-} from "../views/ticketDraftStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   addOfflineTicketUpdateAsync,
   clearOfflineSyncQueueAsync,
   getOfflineSyncQueue,
   getActiveScope,
-} from "../views/offlineSyncStore";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import { createSyncEngine } from "../app/syncEngine";
-import { reloadTicketEditor, syncTicketDraft } from "../views/ticketSync/ticketUpdateSync";
-import { forceSaveLocal, mergeTicketContent } from "../views/conflictResolver";
-import { createTicketSyncService } from "../app/ticketSync";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { reloadTicketEditor, syncTicketDraft } from "../layers/extension-host/features/sync-core";
+import { forceSaveLocal, mergeTicketContent } from "../layers/extension-host/features/sync-core";
+import { createTicketSyncService } from "../layers/extension-host/features/sync-core";
 import { createEditorStub, createMutableEditorStub } from "./helpers/editorStubs";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { buildTicketEditorMetadataContentWithChildren } from "./helpers/ticketEditorMetadataStubs";

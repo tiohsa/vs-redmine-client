@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
+import { validateDashboardMessage } from "../layers/extension-host/features/dashboard";
 
 suite("0.1.3 安定化: Dashboard メッセージバリデーション追加テスト", () => {
   // ── ticket.createDraftFromComposer ──────────────────────────────────────

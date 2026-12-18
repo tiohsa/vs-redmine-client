@@ -1,18 +1,18 @@
 import * as assert from "assert";
-import { createSyncEngine } from "../app/syncEngine";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { computeNotesHash } from "../utils/notesHash";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
 import {
   clearCommentEdits,
   getCommentEdit,
   initializeCommentEdit,
-} from "../views/commentEditStore";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   addOfflineCommentUpdateAsync,
   clearOfflineSyncQueueAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 const scope = getCurrentConnectionScope();

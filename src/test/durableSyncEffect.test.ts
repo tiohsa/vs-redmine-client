@@ -6,7 +6,7 @@ import {
   type DurableSyncEffect,
   type DurableSyncEffectAction,
   type DurableSyncEffectState,
-} from "../app/syncEffects";
+} from "../layers/extension-host/features/sync-core";
 
 const plannedEffect = (): DurableSyncEffect => ({
   effectId: "child:0",

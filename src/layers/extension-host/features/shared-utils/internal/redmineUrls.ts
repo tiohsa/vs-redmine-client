@@ -1,0 +1,70 @@
+import { normalizeBaseUrl } from "../../connection";
+
+type UrlResult = {
+  url?: string;
+  errorMessage?: string;
+};
+
+const resolveBaseUrl = (rawBaseUrl: string): UrlResult => {
+  const baseUrl = rawBaseUrl.trim();
+  if (!baseUrl) {
+    return { errorMessage: "Missing Redmine base URL configuration." };
+  }
+
+  try {
+    return { url: normalizeBaseUrl(baseUrl) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid base URL.";
+    return { errorMessage: message };
+  }
+};
+
+export const buildProjectUrl = (
+  rawBaseUrl: string,
+  identifier?: string,
+): UrlResult => {
+  const base = resolveBaseUrl(rawBaseUrl);
+  if (!base.url) {
+    return base;
+  }
+  if (!identifier) {
+    return { errorMessage: "Project identifier is missing." };
+  }
+
+  const encoded = encodeURIComponent(identifier);
+  const url = new URL(`projects/${encoded}`, base.url);
+  return { url: url.toString() };
+};
+
+export const buildTicketUrl = (rawBaseUrl: string, ticketId?: number): UrlResult => {
+  const base = resolveBaseUrl(rawBaseUrl);
+  if (!base.url) {
+    return base;
+  }
+  if (!ticketId) {
+    return { errorMessage: "Ticket ID is missing." };
+  }
+
+  const url = new URL(`issues/${ticketId}`, base.url);
+  url.username = "";
+  url.password = "";
+  return { url: url.toString() };
+};
+
+export const buildCommentUrl = (
+  rawBaseUrl: string,
+  ticketId?: number,
+  noteIndex?: number,
+): UrlResult => {
+  const ticket = buildTicketUrl(rawBaseUrl, ticketId);
+  if (!ticket.url) {
+    return ticket;
+  }
+  if (noteIndex === undefined || !Number.isSafeInteger(noteIndex) || noteIndex <= 0) {
+    return { errorMessage: "Comment position is missing." };
+  }
+
+  const url = new URL(ticket.url);
+  url.hash = `note-${noteIndex}`;
+  return { url: url.toString() };
+};

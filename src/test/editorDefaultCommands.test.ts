@@ -1,7 +1,7 @@
 import * as assert from "assert";
-import type { EditorDefaultField } from "../config/settings";
-import { configureEditorDefaults } from "../views/editorDefaultCommands";
-import type { getTicketEditorDefaults } from "../views/ticketEditorDefaultsStore";
+import type { EditorDefaultField } from "../layers/extension-host/features/connection";
+import { configureEditorDefaults } from "../layers/extension-host/features/ticket-workspace";
+import type { getTicketEditorDefaults } from "../layers/extension-host/features/ticket-workspace";
 
 const sampleDefaults: ReturnType<typeof getTicketEditorDefaults> = {
   subject: "Default Subject",

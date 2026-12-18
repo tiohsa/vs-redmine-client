@@ -2,7 +2,7 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
-import { uploadFileAttachment } from "../../redmine/attachments";
+import { uploadFileAttachment } from "../../layers/extension-host/features/redmine-api";
 import { liveTest, type LiveFixture } from "./liveFixture";
 
 const pngBytes = Buffer.from(

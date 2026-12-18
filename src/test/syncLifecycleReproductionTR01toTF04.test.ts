@@ -7,8 +7,8 @@ import {
   replaceOfflineSyncQueueAsync,
   OfflineNewTicket,
   OfflineTicketUpdate,
-} from "../views/offlineSyncStore";
-import { createSyncEngine, SyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine, SyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import {
   getRecoveryItemsForOperation,
@@ -16,9 +16,9 @@ import {
   DurableSyncEffect,
   RecoveryActionKind,
   restoreDurableSyncEffect,
-} from "../app/syncEffects";
-import { createSyncCoordinator, SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { buildTicketEditorContent, TicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncCoordinator, SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, TicketEditorContent } from "../layers/extension-host/features/sync-core";
 
 const SCOPE = "https://redmine.example.org/tr-tf-suite/";
 

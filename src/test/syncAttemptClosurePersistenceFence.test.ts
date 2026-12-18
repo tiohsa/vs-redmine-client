@@ -4,11 +4,11 @@ import {
   initializeOfflineSyncStore,
   replaceOfflineSyncQueueAsync,
   type OfflineNewTicket,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   createSyncOperationRepository,
   withAttemptGenerationFence,
-} from "../app/ticketSync/syncRepository";
+} from "../layers/extension-host/features/sync-core";
 import { createTestMemento, type TestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://redmine.example.org/attempt-closure-persistence-fence/";

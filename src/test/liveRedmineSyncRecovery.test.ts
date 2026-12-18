@@ -4,13 +4,13 @@ import * as os from "os";
 import * as path from "path";
 import { randomUUID } from "crypto";
 import * as vscode from "vscode";
-import { createSyncEngine } from "../app/syncEngine";
-import { initializeApiKeyStore, setApiKeyForScope, clearApiKeyForScope } from "../config/apiKeyStore";
-import { normalizeBaseUrl, requestJson, runWithConnectionScope } from "../redmine/client";
-import { addComment, updateComment } from "../redmine/comments";
-import { uploadFileAttachment } from "../redmine/attachments";
-import { createIssue, deleteIssue, getIssueDetail } from "../redmine/issues";
-import { getCurrentUserId } from "../redmine/users";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { initializeApiKeyStore, setApiKeyForScope, clearApiKeyForScope } from "../layers/extension-host/features/connection";
+import { normalizeBaseUrl, requestJson, runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
+import { addComment, updateComment } from "../layers/extension-host/features/redmine-api";
+import { uploadFileAttachment } from "../layers/extension-host/features/redmine-api";
+import { createIssue, deleteIssue, getIssueDetail } from "../layers/extension-host/features/redmine-api";
+import { getCurrentUserId } from "../layers/extension-host/features/redmine-api";
 import { MemorySecretStorage } from "./helpers/secretStorage";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import {
@@ -20,10 +20,10 @@ import {
   initializeOfflineSyncStore,
   removeOfflineCommentEntryAsync,
   switchOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { getPrimaryEffectForRevision } from "../app/syncEffects";
-import { applyRemoteCommentContent } from "../views/conflictResolver";
-import { getCommentEdit, clearCommentEdits } from "../views/commentEditStore";
+} from "../layers/extension-host/features/sync-core";
+import { getPrimaryEffectForRevision } from "../layers/extension-host/features/sync-core";
+import { applyRemoteCommentContent } from "../layers/extension-host/features/sync-core";
+import { getCommentEdit, clearCommentEdits } from "../layers/extension-host/features/ticket-workspace";
 
 const liveUrl = process.env.REDMINE_SYNC_LIVE_URL?.trim();
 const apiKey = process.env.REDMINE_API_KEY;

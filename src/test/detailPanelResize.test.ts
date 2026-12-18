@@ -7,7 +7,7 @@ import {
   clampDetailHeightPercent,
   computeDetailResizeAriaValues,
   normalizeDetailHeightPercent,
-} from "../dashboard/detailPanelResize";
+} from "../layers/webview/features/dashboard-ui";
 
 suite("Detail panel vertical resize calculations", () => {
   test("normalizeDetailHeightPercent accepts finite open-interval percentages and falls back on invalid inputs", () => {

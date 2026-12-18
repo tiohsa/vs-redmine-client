@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { applyTicketFilters, TicketFilterSelection } from "../views/projectListSettings";
+import { applyTicketFilters, TicketFilterSelection } from "../layers/extension-host/features/ticket-workspace";
 
 const baseFilters: TicketFilterSelection = {
   subjectQuery: "",

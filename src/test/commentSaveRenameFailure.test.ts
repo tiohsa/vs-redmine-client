@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { syncNewCommentDraft } from "../views/commentSaveSync";
+import { syncNewCommentDraft } from "../layers/extension-host/features/sync-core";
 
 suite("Comment save rename failure", () => {
   test("returns created_unresolved when comment id cannot be resolved", async () => {

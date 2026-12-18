@@ -3,7 +3,7 @@ import {
   isRelativeDaysValue,
   resolveDefaultDateMetadata,
   resolveRelativeDateDefault,
-} from "../views/relativeDateDefault";
+} from "../layers/extension-host/features/ticket-workspace";
 
 suite("relativeDateDefault", () => {
   const fixedNow = new Date(2026, 11, 9, 23, 45, 0);

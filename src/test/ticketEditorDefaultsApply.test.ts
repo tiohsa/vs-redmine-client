@@ -2,9 +2,9 @@ import * as assert from "assert";
 import {
   resetTicketEditorDefaults,
   updateTicketEditorDefaultField,
-} from "../views/ticketEditorDefaultsStore";
-import { buildNewChildTicketDraftContent, buildNewTicketDraftContent } from "../views/ticketDraftStore";
-import { resolveRelativeDateDefault } from "../views/relativeDateDefault";
+} from "../layers/extension-host/features/ticket-workspace";
+import { buildNewChildTicketDraftContent, buildNewTicketDraftContent } from "../layers/extension-host/features/sync-core";
+import { resolveRelativeDateDefault } from "../layers/extension-host/features/ticket-workspace";
 
 suite("Ticket editor defaults application", () => {
   teardown(() => {

@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { initializeOfflineSyncStore, addOfflineCommentUpdateAsync, getOfflineSyncQueue } from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+import { initializeOfflineSyncStore, addOfflineCommentUpdateAsync, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://comments.example.org/";

@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { mapIssueJournalsToComments } from "../redmine/comments";
-import { RedmineIssueDetailResponseIssue } from "../redmine/types";
+import { mapIssueJournalsToComments } from "../layers/extension-host/features/redmine-api";
+import { RedmineIssueDetailResponseIssue } from "../contracts/redmineTypes";
 
 suite("Comment list mapping", () => {
   test("excludes journals without notes and preserves note index order", () => {

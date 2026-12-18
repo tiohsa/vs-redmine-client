@@ -1,16 +1,16 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { initializeCommentEdit, clearCommentEdits } from "../views/commentEditStore";
-import { initializeDraftStore, initializeTicketDraft, clearTicketDrafts } from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { initializeCommentEdit, clearCommentEdits } from "../layers/extension-host/features/ticket-workspace";
+import { initializeDraftStore, initializeTicketDraft, clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createEditorStub } from "./helpers/editorStubs";
 import {
   confirmReloadDiscard,
   hasLocalCommentChanges,
   hasLocalTicketChanges,
-} from "../views/reloadSafety";
+} from "../layers/extension-host/features/sync-core";
 
 suite("Reload safety", () => {
   const scope = "https://reload.example/redmine/";

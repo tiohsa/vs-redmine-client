@@ -3,24 +3,24 @@ import * as vscode from "vscode";
 import {
   resolveActiveCommentForEditor,
   resolveActiveTicketForEditor,
-} from "../app/editorEventController";
-import { getConnectionScope } from "../config/connectionScope";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardTicketNode } from "../dashboard/dashboardProtocol";
-import type { Ticket } from "../redmine/types";
+} from "../layers/extension-host/features/sync-core";
+import { getConnectionScope } from "../layers/extension-host/features/connection";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardTicketNode } from "../contracts/dashboardProtocol";
+import type { Ticket } from "../contracts/redmineTypes";
 import {
   clearRegistry,
   NEW_TICKET_DRAFT_ID,
   registerCommentDocument,
   registerNewTicketDraft,
   registerTicketDocument,
-} from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
 import {
   clearTicketDrafts,
   initializeTicketDraft,
   updateDraftAfterSave,
-} from "../views/ticketDraftStore";
+} from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createEditorStub } from "./helpers/editorStubs";
 

@@ -1,8 +1,8 @@
 import * as assert from "assert";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { buildUnsyncedDashboardItems } from "../layers/extension-host/features/dashboard";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineNewTicketAsync,
@@ -10,8 +10,8 @@ import {
   clearOfflineSyncQueueAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { UnsyncedFilesTreeProvider } from "../views/unsyncedFilesView";
+} from "../layers/extension-host/features/sync-core";
+import { UnsyncedFilesTreeProvider } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

@@ -7,32 +7,32 @@ import {
   CommentCreateHandler,
   CommentUpdateHandler,
   TicketUpdateHandler,
-} from "../app/ticketSync/operationHandlers";
-import { SyncCoordinator, type SyncCoordinatorOptions } from "../app/ticketSync/syncCoordinator";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+} from "../layers/extension-host/features/sync-core";
+import { SyncCoordinator, type SyncCoordinatorOptions } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 import type {
   CommentCreateIntent,
   CommentUpdateIntent,
   TicketUpdateIntent,
   UnifiedSyncOperation,
-} from "../app/ticketSync/syncOperationTypes";
-import type { IssueDetailResult } from "../redmine/issues";
-import { clearCommentEdits, getCommentEdit, initializeCommentEdit } from "../views/commentEditStore";
+} from "../layers/extension-host/features/sync-core";
+import type { IssueDetailResult } from "../layers/extension-host/features/redmine-api";
+import { clearCommentEdits, getCommentEdit, initializeCommentEdit } from "../layers/extension-host/features/ticket-workspace";
 import {
   buildCommentUpdateFileContent,
   finalizeNewCommentDraftFileAfterSync,
   parseCommentUpdateFile,
-} from "../views/commentUpdateFile";
+} from "../layers/extension-host/features/ticket-workspace";
 import {
   addOfflineTicketUpdateAsync,
   clearOfflineSyncQueueAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
   switchOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { clearRegistry, registerCommentDocument } from "../views/ticketEditorRegistry";
-import { clearTicketDrafts } from "../views/ticketDraftStore";
-import { computeNotesHash } from "../utils/notesHash";
+} from "../layers/extension-host/features/sync-core";
+import { clearRegistry, registerCommentDocument } from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { computeNotesHash } from "../layers/extension-host/features/shared-utils";
 import { createTicketContentFixture } from "./helpers/editorStubs";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";

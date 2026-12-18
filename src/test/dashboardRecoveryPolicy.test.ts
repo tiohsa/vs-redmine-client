@@ -1,9 +1,9 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardMessageRouter } from "../dashboard/DashboardMessageRouter";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardMessageRouter } from "../layers/extension-host/features/dashboard";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineNewTicketAsync,
@@ -24,14 +24,14 @@ import {
   type OfflineCommentUpdate,
   type OfflineNewTicket,
   type OfflineSyncQueue,
-} from "../views/offlineSyncStore";
-import type { DurableSyncEffect, DurableSyncEffectState } from "../app/syncEffects";
-import type { DashboardUnsyncedKey } from "../dashboard/dashboardProtocol";
-import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
-import { resolveTicketSyncState } from "../dashboard/viewModels/ticketDashboardViewModel";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { clearTicketDrafts, initializeDraftStore, initializeTicketDraft, markDraftStatus } from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+} from "../layers/extension-host/features/sync-core";
+import type { DurableSyncEffect, DurableSyncEffectState } from "../layers/extension-host/features/sync-core";
+import type { DashboardUnsyncedKey } from "../contracts/dashboardProtocol";
+import { buildUnsyncedDashboardItems } from "../layers/extension-host/features/dashboard";
+import { resolveTicketSyncState } from "../layers/extension-host/features/dashboard";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { clearTicketDrafts, initializeDraftStore, initializeTicketDraft, markDraftStatus } from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { syncLifecycleCases } from "./helpers/syncLifecycleFixtures";

@@ -1,16 +1,16 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
-import { createSyncEngine } from "../app/syncEngine";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { addOfflineTicketUpdateAsync, getOfflineSyncQueue, initializeOfflineSyncStore, replaceOfflineSyncQueueAsync } from "../views/offlineSyncStore";
-import { clearConflictContext, registerConflictContext } from "../views/conflictDiffProvider";
-import { clearRegistry, registerTicketEditor } from "../views/ticketEditorRegistry";
-import type { ConflictContext } from "../views/ticketSaveTypes";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { addOfflineTicketUpdateAsync, getOfflineSyncQueue, initializeOfflineSyncStore, replaceOfflineSyncQueueAsync } from "../layers/extension-host/features/sync-core";
+import { clearConflictContext, registerConflictContext } from "../layers/extension-host/features/sync-core";
+import { clearRegistry, registerTicketEditor } from "../layers/extension-host/features/sync-core";
+import type { ConflictContext } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { createEditorStub } from "./helpers/editorStubs";
-import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
+import { validateDashboardMessage } from "../layers/extension-host/features/dashboard";
 
 suite("Dashboard conflict review", () => {
   const ticketId = 72;

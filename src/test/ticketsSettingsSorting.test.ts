@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { applyTicketSort, TicketSortPreference } from "../views/projectListSettings";
+import { applyTicketSort, TicketSortPreference } from "../layers/extension-host/features/ticket-workspace";
 
 suite("Ticket settings sorting", () => {
   test("keeps original order when no sort field selected", () => {

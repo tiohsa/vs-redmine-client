@@ -1,22 +1,22 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardWorkPanel } from "../dashboard/dashboardProtocol";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardWorkPanel } from "../contracts/dashboardProtocol";
 import {
   clearOfflineSyncQueueAsync,
   addOfflineNewTicketAsync,
   getOfflineSyncQueue,
   removeOfflineNewTicketAsync,
-} from "../views/offlineSyncStore";
-import { clearTicketDrafts, updateDraftAfterSave } from "../views/ticketDraftStore";
-import { clearRegistry, registerNewTicketDraft, setEditorProjectId, getTicketIdForEditor } from "../views/ticketEditorRegistry";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { clearTicketDrafts, updateDraftAfterSave } from "../layers/extension-host/features/sync-core";
+import { clearRegistry, registerNewTicketDraft, setEditorProjectId, getTicketIdForEditor } from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { syncNewTicketDraft } from "../views/ticketSync/ticketCreateSync";
-import { syncTicketDraft } from "../views/ticketSync/ticketUpdateSync";
-import type { TicketSaveResult } from "../views/ticketSaveTypes";
+import { syncNewTicketDraft } from "../layers/extension-host/features/sync-core";
+import { syncTicketDraft } from "../layers/extension-host/features/sync-core";
+import type { TicketSaveResult } from "../layers/extension-host/features/sync-core";
 
 // ── ヘルパー ──────────────────────────────────────────────────────────────
 

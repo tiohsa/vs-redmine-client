@@ -1,8 +1,8 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { createTicketFromMarkdownHeader } from "../commands/createTicketFromMarkdownHeader";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import type { TicketSyncOutcome } from "../app/ticketSync";
+import { createTicketFromMarkdownHeader } from "../layers/extension-host/features/workspace-commands";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import type { TicketSyncOutcome } from "../layers/extension-host/features/sync-core";
 
 const editor = {
   document: {

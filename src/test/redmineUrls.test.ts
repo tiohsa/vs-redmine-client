@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { buildCommentUrl, buildProjectUrl, buildTicketUrl } from "../utils/redmineUrls";
-import { buildUrl } from "../redmine/client";
+import { buildCommentUrl, buildProjectUrl, buildTicketUrl } from "../layers/extension-host/features/shared-utils";
+import { buildUrl } from "../layers/extension-host/features/redmine-api";
 
 suite("Redmine URL builders", () => {
   test("builds project URL from identifier", () => {

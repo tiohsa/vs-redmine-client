@@ -7,14 +7,14 @@ import {
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
   addOfflineTicketUpdateAsync,
-} from "../views/offlineSyncStore";
-import { syncUnsyncedFile, type SyncUnsyncedFileResult } from "../commands/syncUnsyncedFile";
+} from "../layers/extension-host/features/sync-core";
+import { syncUnsyncedFile, type SyncUnsyncedFileResult } from "../layers/extension-host/features/workspace-commands";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { createSyncEngine, type SyncEngineOutcome } from "../app/syncEngine";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import type { ConflictContext } from "../views/ticketSaveTypes";
-import type { CommentConflictContext } from "../views/commentSaveTypes";
+import { createSyncEngine, type SyncEngineOutcome } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import type { ConflictContext } from "../layers/extension-host/features/sync-core";
+import type { CommentConflictContext } from "../layers/extension-host/features/sync-core";
 
 suite("syncUnsyncedFileResult — 構造化戻り値", () => {
   setup(async () => {
@@ -204,7 +204,7 @@ suite("syncUnsyncedFileResult — 構造化戻り値", () => {
       },
       getRecoveryItems: () => [],
       ticketService: () => ({}),
-    } as unknown as ReturnType<typeof import("../app/syncEngine").createSyncEngine>;
+    } as unknown as ReturnType<typeof import("../layers/extension-host/features/sync-core").createSyncEngine>;
 
     const result = await syncUnsyncedFile(
       { syncKey: { kind: "ticket", ticketId: 123 } },
@@ -247,7 +247,7 @@ suite("syncUnsyncedFileResult — 構造化戻り値", () => {
         resolveCalls++;
         return { kind: "completed" as const, ticketId: 555 };
       },
-    } as unknown as ReturnType<typeof import("../app/syncEngine").createSyncEngine>;
+    } as unknown as ReturnType<typeof import("../layers/extension-host/features/sync-core").createSyncEngine>;
 
     const vscode = await import("vscode");
     const originalShowWarningMessage = vscode.window.showWarningMessage;
@@ -281,7 +281,7 @@ suite("syncUnsyncedFileResult — 構造化戻り値", () => {
       const noResolverEngine = {
         ...fakeEngine,
         resolveLocalFinalize: undefined,
-      } as unknown as ReturnType<typeof import("../app/syncEngine").createSyncEngine>;
+      } as unknown as ReturnType<typeof import("../layers/extension-host/features/sync-core").createSyncEngine>;
       const pending = await syncUnsyncedFile(
         { syncKey: { kind: "ticket", ticketId: 555 } },
         {
@@ -344,7 +344,7 @@ suite("syncUnsyncedFileResult — 構造化戻り値", () => {
       resolveLocalFinalize: async () => {
         throw new Error("resolveLocalFinalize should not be called when reopen retry succeeds");
       },
-    } as unknown as ReturnType<typeof import("../app/syncEngine").createSyncEngine>;
+    } as unknown as ReturnType<typeof import("../layers/extension-host/features/sync-core").createSyncEngine>;
 
     let warningCalls = 0;
     const originalShowWarningMessage = vscode.window.showWarningMessage;
@@ -407,7 +407,7 @@ suite("syncUnsyncedFileResult — 構造化戻り値", () => {
       getRecoveryItems: () => [],
       ticketService: () => ({}),
       resolveLocalFinalize: async () => ({ kind: "completed" as const, ticketId: 557 }),
-    } as unknown as ReturnType<typeof import("../app/syncEngine").createSyncEngine>;
+    } as unknown as ReturnType<typeof import("../layers/extension-host/features/sync-core").createSyncEngine>;
 
     let warningCalls = 0;
     const originalShowWarningMessage = vscode.window.showWarningMessage;

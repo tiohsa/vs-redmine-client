@@ -3,14 +3,14 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { applyQueuedCommentUpdate } from "../views/commentSaveSync";
-import { createSyncEngine, type SyncEngineKey } from "../app/syncEngine";
-import { getAttemptGeneration, getPrimaryEffectForRevision } from "../app/syncEffects";
-import { syncUnsyncedFile } from "../commands/syncUnsyncedFile";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { runWithConnectionScope } from "../redmine/client";
-import type { IssueDetailResult, IssueUpdateInput } from "../redmine/issues";
-import type { UploadToken } from "../redmine/types";
+import { applyQueuedCommentUpdate } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine, type SyncEngineKey } from "../layers/extension-host/features/sync-core";
+import { getAttemptGeneration, getPrimaryEffectForRevision } from "../layers/extension-host/features/sync-core";
+import { syncUnsyncedFile } from "../layers/extension-host/features/workspace-commands";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
+import type { IssueDetailResult, IssueUpdateInput } from "../layers/extension-host/features/redmine-api";
+import type { UploadToken } from "../contracts/redmineTypes";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineNewTicketAsync,
@@ -18,8 +18,8 @@ import {
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
   type OfflineTicketUpdate,
-} from "../views/offlineSyncStore";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { createTestMemento, type TestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://redmine.example.org/failure-recovery/";

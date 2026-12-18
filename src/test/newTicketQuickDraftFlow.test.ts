@@ -3,35 +3,35 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
-import { DashboardDraftService, resolveQuickDraftPriority } from "../dashboard/services/DashboardDraftService";
-import { buildDraftTicketDashboardNodes, extractNewTicketDraftSubject } from "../dashboard/viewModels/ticketDashboardViewModel";
-import { buildUnsyncedDashboardItems } from "../dashboard/viewModels/unsyncedDashboardViewModel";
-import { runWithConnectionScope } from "../redmine/client";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { validateDashboardMessage } from "../layers/extension-host/features/dashboard";
+import { DashboardDraftService, resolveQuickDraftPriority } from "../layers/extension-host/features/dashboard";
+import { buildDraftTicketDashboardNodes, extractNewTicketDraftSubject } from "../layers/extension-host/features/dashboard";
+import { buildUnsyncedDashboardItems } from "../layers/extension-host/features/dashboard";
+import { runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
 import {
   buildDirectTicketFilename,
   buildNewTicketDraftFilename,
   isNewTicketDraftFilename,
   parseDirectTicketFilename,
-} from "../views/editorFilename";
+} from "../layers/extension-host/features/sync-core";
 import {
   addOfflineNewTicketAsync,
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { buildTicketEditorContent, parseTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent, parseTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import {
   getTicketEditorDefaults,
   resetTicketEditorDefaults,
   setTicketEditorDefaults,
   updateTicketEditorDefaultField,
-} from "../views/ticketEditorDefaultsStore";
-import { resolveRelativeDateDefault } from "../views/relativeDateDefault";
-import { TicketCodeLensProvider, parseTicketFrontmatterForCodeLens } from "../views/ticketCodeLensProvider";
-import { removeTicketEditorByUri } from "../views/ticketEditorRegistry";
-import { findSubjectTextRange } from "../views/ticketPreview";
-import { renameSyncedNewTicketFileIfEligible } from "../views/ticketSync/ticketEditorRewrite";
+} from "../layers/extension-host/features/ticket-workspace";
+import { resolveRelativeDateDefault } from "../layers/extension-host/features/ticket-workspace";
+import { TicketCodeLensProvider, parseTicketFrontmatterForCodeLens } from "../layers/extension-host/features/sync-core";
+import { removeTicketEditorByUri } from "../layers/extension-host/features/sync-core";
+import { findSubjectTextRange } from "../layers/extension-host/features/sync-core";
+import { renameSyncedNewTicketFileIfEligible } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://new-draft-flow.example.com/";

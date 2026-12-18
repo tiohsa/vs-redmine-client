@@ -8,10 +8,10 @@ import {
   addOfflineNewTicketAsync,
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 
 const SCOPE = "https://redmine.example.org/r11-r23-suite";
 

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { filterEditableComments } from "../redmine/comments";
+import { filterEditableComments } from "../layers/extension-host/features/redmine-api";
 
 suite("Comment permissions", () => {
   test("filters to editable comments", () => {

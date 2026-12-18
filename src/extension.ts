@@ -1,26 +1,26 @@
 import * as vscode from "vscode";
-import { refreshOfflineSyncContext } from "./commands/offlineSyncMode";
-import { initializeApiKeyStore } from "./config/apiKeyStore";
+import { refreshOfflineSyncContext } from "./layers/extension-host/features/workspace-commands";
+import { initializeApiKeyStore } from "./layers/extension-host/features/connection";
 import {
   getBaseUrl,
   getIgnoreSSLErrors,
   getTicketListFollowActiveEditor,
-} from "./config/settings";
-import { showWarning } from "./utils/notifications";
-import { logOperation } from "./utils/redmineLogger";
-import { initializeDraftStore } from "./views/ticketDraftStore";
-import { createGlobalStateDraftStorage } from "./views/draftPersistence";
-import { initializeNewTicketDraftStore } from "./views/newTicketDraftStore";
-import { initializeOfflineSyncStore, switchOfflineSyncStore } from "./views/offlineSyncStore";
-import { observeUploadSpoolCleanup } from "./app/ticketSync/uploadSpoolCleanup";
-import { DurableUploadSpoolStore, resolveUploadSpoolOwner, setDefaultUploadSpoolStore } from "./app/ticketSync/uploadSpoolStore";
-import { initializeTicketListSettingsStore } from "./views/ticketListSettingsStore";
-import { refreshEditorConnectionScopes } from "./views/ticketEditorRegistry";
-import { registerConflictDiffProvider } from "./views/conflictDiffProvider";
-import { registerViews } from "./app/viewRegistry";
-import { createNotificationController } from "./app/notificationController";
-import { createSyncController } from "./app/syncController";
-import { createSyncEngine } from "./app/syncEngine";
+} from "./layers/extension-host/features/connection";
+import { showWarning } from "./layers/extension-host/features/shared-utils";
+import { logOperation } from "./layers/extension-host/features/shared-utils";
+import { initializeDraftStore } from "./layers/extension-host/features/sync-core";
+import { createGlobalStateDraftStorage } from "./layers/extension-host/features/sync-core";
+import { initializeNewTicketDraftStore } from "./layers/extension-host/features/ticket-workspace";
+import { initializeOfflineSyncStore, switchOfflineSyncStore } from "./layers/extension-host/features/sync-core";
+import { observeUploadSpoolCleanup } from "./layers/extension-host/features/sync-core";
+import { DurableUploadSpoolStore, resolveUploadSpoolOwner, setDefaultUploadSpoolStore } from "./layers/extension-host/features/sync-core";
+import { initializeTicketListSettingsStore } from "./layers/extension-host/features/ticket-workspace";
+import { refreshEditorConnectionScopes } from "./layers/extension-host/features/sync-core";
+import { registerConflictDiffProvider } from "./layers/extension-host/features/sync-core";
+import { registerViews } from "./layers/extension-host/entry-points/viewRegistry";
+import { createNotificationController } from "./layers/extension-host/features/sync-core";
+import { createSyncController } from "./layers/extension-host/features/sync-core";
+import { createSyncEngine } from "./layers/extension-host/features/sync-core";
 import {
   buildRegisterEditorDocument,
   buildUpdateTicketStatus,
@@ -28,12 +28,13 @@ import {
   registerEditorEvents,
   resolveActiveCommentForEditor,
   resolveActiveTicketForEditor,
-} from "./app/editorEventController";
-import { registerCommands } from "./app/commandRegistry";
-import { getConnectionScope } from "./config/connectionScope";
-import { TicketCodeLensProvider } from "./views/ticketCodeLensProvider";
+} from "./layers/extension-host/features/sync-core";
+import { registerCommands } from "./layers/extension-host/entry-points/commandRegistry";
+import { getConnectionScope } from "./layers/extension-host/features/connection";
+import { TicketCodeLensProvider } from "./layers/extension-host/features/sync-core";
 
 import { registerReferenceExample } from "./layers/extension-host/entry-points/referenceExample";
+import { buildDashboardHtml } from "./layers/webview/features/dashboard-ui";
 
 export async function activate(context: vscode.ExtensionContext) {
   registerReferenceExample(context);
@@ -69,7 +70,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // ── 同期エンジン / ビュー登録 ────────────────────────────────────────────
   const syncEngine = createSyncEngine({ uploadSpoolStore });
-  const views = registerViews(context, { syncEngine });
+  const views = registerViews(context, { syncEngine, buildHtml: buildDashboardHtml });
 
   // ── 通知コントローラー ───────────────────────────────────────────────────
   const notifications = createNotificationController({

@@ -1,37 +1,37 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { DashboardController } from "../dashboard/DashboardController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DashboardTicketService } from "../dashboard/services/DashboardTicketService";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
-import { DashboardComposerService } from "../dashboard/services/DashboardComposerService";
-import { DEFAULT_TICKET_LIST_SETTINGS, type TicketListSettings } from "../views/projectListSettings";
-import type { IssuesListInput, IssuesListResult } from "../redmine/issues";
-import type { Ticket } from "../redmine/types";
-import type { DashboardServiceContext } from "../dashboard/services/DashboardServiceContext";
+import { DashboardController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DashboardTicketService } from "../layers/extension-host/features/dashboard";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
+import { DashboardComposerService } from "../layers/extension-host/features/dashboard";
+import { DEFAULT_TICKET_LIST_SETTINGS, type TicketListSettings } from "../layers/extension-host/features/ticket-workspace";
+import type { IssuesListInput, IssuesListResult } from "../layers/extension-host/features/redmine-api";
+import type { Ticket } from "../contracts/redmineTypes";
+import type { DashboardServiceContext } from "../layers/extension-host/features/dashboard";
 import {
   addOfflineNewTicketAsync,
   clearOfflineSyncQueueAsync,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
-import { clearNewTicketDrafts } from "../views/newTicketDraftStore";
-import { clearTicketDrafts } from "../views/ticketDraftStore";
-import { clearRegistry, registerNewTicketDraft, setEditorProjectId } from "../views/ticketEditorRegistry";
+} from "../layers/extension-host/features/sync-core";
+import { clearNewTicketDrafts } from "../layers/extension-host/features/ticket-workspace";
+import { clearTicketDrafts } from "../layers/extension-host/features/sync-core";
+import { clearRegistry, registerNewTicketDraft, setEditorProjectId } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { waitForExtensionConnectionReset } from "./helpers/configuration";
 import { createMutableEditorStub } from "./helpers/editorStubs";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { createSyncEngine } from "../app/syncEngine";
-import { performSyncOnSave } from "../app/saveSyncExecutor";
-import { createSyncController } from "../app/syncController";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { performSyncOnSave } from "../layers/extension-host/features/sync-core";
+import { createSyncController } from "../layers/extension-host/features/sync-core";
 import type {
   CommentPresentationPort,
   TicketPresentationPort,
   UnsyncedPresentationPort,
-} from "../app/presentationPorts";
-import type { NotificationController } from "../app/notificationController";
+} from "../layers/extension-host/features/sync-core";
+import type { NotificationController } from "../layers/extension-host/features/sync-core";
 
 const makeTicket = (id: number, projectId = 1, overrides: Partial<Ticket> = {}): Ticket => ({
   id,

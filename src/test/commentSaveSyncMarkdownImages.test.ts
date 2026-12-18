@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { syncCommentDraft, syncNewCommentDraft } from "../views/commentSaveSync";
-import { initializeCommentEdit } from "../views/commentEditStore";
+import { syncCommentDraft, syncNewCommentDraft } from "../layers/extension-host/features/sync-core";
+import { initializeCommentEdit } from "../layers/extension-host/features/ticket-workspace";
 import { createTempImage } from "./helpers/markdownImageTestUtils";
 
 suite("Comment markdown image upload", () => {

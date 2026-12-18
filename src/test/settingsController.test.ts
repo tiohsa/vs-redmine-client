@@ -1,17 +1,17 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { SettingsController } from "../dashboard/SettingsController";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import { DEFAULT_TICKET_LIST_SETTINGS } from "../views/projectListSettings";
-import { type EditorDefaultField } from "../config/settings";
-import { isApiKeyConfigured } from "../config/apiKeyStore";
+import { SettingsController } from "../layers/extension-host/features/dashboard";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import { DEFAULT_TICKET_LIST_SETTINGS } from "../layers/extension-host/features/ticket-workspace";
+import { type EditorDefaultField } from "../layers/extension-host/features/connection";
+import { isApiKeyConfigured } from "../layers/extension-host/features/connection";
 import {
   getTicketEditorDefaults,
   resetTicketEditorDefaults,
   updateTicketEditorDefaultField,
-} from "../views/ticketEditorDefaultsStore";
-import { initializeTicketListSettingsStore } from "../views/ticketListSettingsStore";
-import { normalizeEditorDefaultValue } from "../views/ticketEditorDefaultsValidation";
+} from "../layers/extension-host/features/ticket-workspace";
+import { initializeTicketListSettingsStore } from "../layers/extension-host/features/ticket-workspace";
+import { normalizeEditorDefaultValue } from "../layers/extension-host/features/ticket-workspace";
 
 const makeStore = (): DashboardStateStore => new DashboardStateStore();
 

@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { rebaseTicketEditorContent } from "../app/ticketSync/ticketIntentRebase";
-import type { TicketEditorContent } from "../views/ticketEditorContent";
+import { rebaseTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import type { TicketEditorContent } from "../layers/extension-host/features/sync-core";
 
 const base = (): TicketEditorContent => ({
   subject: "Base subject",

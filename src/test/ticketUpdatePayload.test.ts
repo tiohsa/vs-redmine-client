@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { buildIssueUpdatePayload } from "../redmine/issues";
+import { buildIssueUpdatePayload } from "../layers/extension-host/features/redmine-api";
 
 suite("Ticket update payload", () => {
   test("maps changed fields to Redmine payload", () => {

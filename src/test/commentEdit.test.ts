@@ -1,12 +1,12 @@
 import * as assert from "assert";
-import { buildCommentUpdatePayload } from "../redmine/comments";
+import { buildCommentUpdatePayload } from "../layers/extension-host/features/redmine-api";
 import {
   clearCommentEdits,
   getCommentEdit,
   initializeCommentEdit,
   resolveCommentEditorBody,
   setCommentDraftBody,
-} from "../views/commentEditStore";
+} from "../layers/extension-host/features/ticket-workspace";
 
 suite("Comment edit", () => {
   teardown(() => clearCommentEdits());

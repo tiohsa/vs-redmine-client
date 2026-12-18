@@ -1,5 +1,5 @@
-import { buildTicketEditorContent } from "../../views/ticketEditorContent";
-import { IssueMetadata } from "../../views/ticketMetadataTypes";
+import { buildTicketEditorContent } from "../../layers/extension-host/features/sync-core";
+import { IssueMetadata } from "../../layers/extension-host/features/ticket-workspace";
 import { buildIssueMetadataFixture } from "./ticketMetadataFixtures";
 
 export const buildTicketEditorMetadataContent = (

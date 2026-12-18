@@ -9,8 +9,8 @@ import {
   setTicketDraftContent,
   type TicketDraftSavedEvent,
   updateDraftAfterSave,
-} from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+} from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 
 suite("Ticket draft store", () => {

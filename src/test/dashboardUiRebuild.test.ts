@@ -1,9 +1,9 @@
 import * as assert from "assert";
-import { buildDashboardHtml } from "../dashboard/dashboardHtml";
-import { buildDashboardStrings } from "../dashboard/dashboardI18n";
-import { validateDashboardMessage } from "../dashboard/dashboardMessageValidation";
-import { dashboardStyles } from "../dashboard/dashboardStyles";
-import { dashboardWebviewScript } from "../dashboard/dashboardWebviewScript";
+import { buildDashboardHtml } from "../layers/webview/features/dashboard-ui";
+import { buildDashboardStrings } from "../layers/extension-host/features/dashboard";
+import { validateDashboardMessage } from "../layers/extension-host/features/dashboard";
+import { dashboardStyles } from "../layers/webview/features/dashboard-ui";
+import { dashboardWebviewScript } from "../layers/webview/features/dashboard-ui";
 
 suite("Dashboard の表示と操作", () => {
   test("settings.openJson メッセージを検証する", () => {

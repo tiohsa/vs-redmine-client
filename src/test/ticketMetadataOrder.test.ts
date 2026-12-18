@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { parseIssueMetadataYaml, serializeIssueMetadataYaml } from "../views/ticketMetadataYaml";
-import { IssueMetadata } from "../views/ticketMetadataTypes";
+import { parseIssueMetadataYaml, serializeIssueMetadataYaml } from "../layers/extension-host/features/sync-core";
+import { IssueMetadata } from "../layers/extension-host/features/ticket-workspace";
 
 suite("Ticket metadata order", () => {
     test("preserves key order from parsed YAML", () => {

@@ -5,11 +5,11 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { openLiveDashboard } from "./dashboardHarness";
 import { randomUUID } from "crypto";
-import { createSyncEngine } from "../../app/syncEngine";
-import { setApiKeyForScope, clearApiKeyForScope } from "../../config/apiKeyStore";
-import { runWithConnectionScope, requestJson } from "../../redmine/client";
-import { extractHttpStatusCode } from "../../redmine/httpError";
-import { getOfflineSyncQueue } from "../../views/offlineSyncStore";
+import { createSyncEngine } from "../../layers/extension-host/features/sync-core";
+import { setApiKeyForScope, clearApiKeyForScope } from "../../layers/extension-host/features/connection";
+import { runWithConnectionScope, requestJson } from "../../layers/extension-host/features/redmine-api";
+import { extractHttpStatusCode } from "../../layers/extension-host/features/redmine-api";
+import { getOfflineSyncQueue } from "../../layers/extension-host/features/sync-core";
 import { createFaultProxy } from "./faultProxy";
 import { liveTest, resolveLiveUpstream } from "./liveFixture";
 

@@ -3,16 +3,16 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
-import { initializeOfflineSyncStore, addOfflineTicketUpdateAsync, addOfflineNewTicketAsync, addOfflineCommentUpdateAsync, getOfflineSyncQueue } from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+import { initializeOfflineSyncStore, addOfflineTicketUpdateAsync, addOfflineNewTicketAsync, addOfflineCommentUpdateAsync, getOfflineSyncQueue } from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../app/ticketSync/syncRepository";
-import { TicketCreateHandler, TicketUpdateHandler, CommentCreateHandler, CommentUpdateHandler } from "../app/ticketSync/operationHandlers";
-import { SyncCoordinator } from "../app/ticketSync/syncCoordinator";
-import { updateCommentUpdateFileAfterSync, buildCommentUpdateFileContent } from "../views/commentUpdateFile";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import type { IssueUploadInput } from "../redmine/issues";
-import type { TicketCreateIntent, CommentUpdateIntent } from "../app/ticketSync/syncOperationTypes";
+import { createSyncOperationRepository, DefaultSyncOperationRepository } from "../layers/extension-host/features/sync-core";
+import { TicketCreateHandler, TicketUpdateHandler, CommentCreateHandler, CommentUpdateHandler } from "../layers/extension-host/features/sync-core";
+import { SyncCoordinator } from "../layers/extension-host/features/sync-core";
+import { updateCommentUpdateFileAfterSync, buildCommentUpdateFileContent } from "../layers/extension-host/features/ticket-workspace";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import type { IssueUploadInput } from "../layers/extension-host/features/redmine-api";
+import type { TicketCreateIntent, CommentUpdateIntent } from "../layers/extension-host/features/sync-core";
 
 const SCOPE = "https://redmine.example.org/rt-suite";
 

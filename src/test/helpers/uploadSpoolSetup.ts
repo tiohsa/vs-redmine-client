@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { DurableUploadSpoolStore, setDefaultUploadSpoolStore } from "../../app/ticketSync/uploadSpoolStore";
+import { DurableUploadSpoolStore, setDefaultUploadSpoolStore } from "../../layers/extension-host/features/sync-core";
 
 // Extension activation がない handler テストにも、明示的な storage fixture を与える。
 const globalStoragePath = fs.mkdtempSync(path.join(os.tmpdir(), "redmine-test-global-storage-"));

@@ -3,7 +3,7 @@ import {
   clearCommentDrafts,
   getCommentDraft,
   setCommentDraft,
-} from "../views/commentDraftStore";
+} from "../layers/extension-host/features/ticket-workspace";
 
 suite("Comment draft store", () => {
   teardown(() => {

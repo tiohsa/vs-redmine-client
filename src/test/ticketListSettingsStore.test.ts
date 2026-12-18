@@ -5,8 +5,8 @@ import {
   getStoredTicketListSettings,
   setStoredTicketListSettings,
   clearStoredTicketListSettings,
-} from "../views/ticketListSettingsStore";
-import { DEFAULT_TICKET_LIST_SETTINGS } from "../views/projectListSettings";
+} from "../layers/extension-host/features/ticket-workspace";
+import { DEFAULT_TICKET_LIST_SETTINGS } from "../layers/extension-host/features/ticket-workspace";
 
 const makeMemento = (): Memento => {
   const data = new Map<string, unknown>();

@@ -1,17 +1,17 @@
 import * as assert from "assert";
 import * as http from "http";
 import * as vscode from "vscode";
-import { createSyncEngine } from "../app/syncEngine";
-import { getPrimaryEffectForRevision } from "../app/syncEffects";
-import { initializeApiKeyStore, setApiKeyForScope } from "../config/apiKeyStore";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { runWithConnectionScope } from "../redmine/client";
-import { getIssueDetail } from "../redmine/issues";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { getPrimaryEffectForRevision } from "../layers/extension-host/features/sync-core";
+import { initializeApiKeyStore, setApiKeyForScope } from "../layers/extension-host/features/connection";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
+import { getIssueDetail } from "../layers/extension-host/features/redmine-api";
 import {
   addOfflineTicketUpdateAsync,
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import { MemorySecretStorage } from "./helpers/secretStorage";
 import { createTestMemento, type TestMemento } from "./helpers/vscodeMemento";
 

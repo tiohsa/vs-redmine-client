@@ -2,11 +2,11 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
-import { getOfflineSyncQueue, addOfflineTicketUpdateAsync } from "../../views/offlineSyncStore";
-import { buildTicketEditorContent } from "../../views/ticketEditorContent";
-import { clearTicketDraft, initializeTicketDraft } from "../../views/ticketDraftStore";
-import { registerTicketEditor, removeTicketEditorByDocument } from "../../views/ticketEditorRegistry";
-import { metadataFromTicket } from "../../views/ticketSync/ticketRemoteContent";
+import { getOfflineSyncQueue, addOfflineTicketUpdateAsync } from "../../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../../layers/extension-host/features/sync-core";
+import { clearTicketDraft, initializeTicketDraft } from "../../layers/extension-host/features/sync-core";
+import { registerTicketEditor, removeTicketEditorByDocument } from "../../layers/extension-host/features/sync-core";
+import { metadataFromTicket } from "../../layers/extension-host/features/sync-core";
 import { liveTest } from "./liveFixture";
 import { chooseConfirmation, openLiveDashboard } from "./dashboardHarness";
 

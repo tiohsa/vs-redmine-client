@@ -10,13 +10,13 @@ import {
   addOfflineCommentUpdateAsync,
   getOfflineSyncQueue,
   replaceOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
-import { syncUnsyncedFile } from "../commands/syncUnsyncedFile";
-import { computeFileHashAndSizeAsync } from "../utils/fileHash";
-import { runWithConnectionScope } from "../redmine/client";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
+import { syncUnsyncedFile } from "../layers/extension-host/features/workspace-commands";
+import { computeFileHashAndSizeAsync } from "../layers/extension-host/features/shared-utils";
+import { runWithConnectionScope } from "../layers/extension-host/features/redmine-api";
 
 const SCOPE = "https://redmine.example.org/n01-n09-suite/";
 

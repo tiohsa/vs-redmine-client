@@ -5,13 +5,13 @@ import {
   replaceOfflineSyncQueueAsync,
   type OfflineNewTicket,
   type OfflineTicketUpdate,
-} from "../views/offlineSyncStore";
-import { createSyncEngine } from "../app/syncEngine";
+} from "../layers/extension-host/features/sync-core";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
 import {
   getRecoveryItemsForOperation,
   type DurableSyncEffect,
-} from "../app/syncEffects";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { createTestMemento, type TestMemento } from "./helpers/vscodeMemento";
 
 const SCOPE = "https://redmine.example.org/attempt-generation-suite/";

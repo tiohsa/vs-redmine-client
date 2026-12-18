@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { resolveCurrentProject } from "../dashboard/resolveProject";
-import type { DashboardProjectNode } from "../dashboard/dashboardProtocol";
+import { resolveCurrentProject } from "../layers/extension-host/features/dashboard";
+import type { DashboardProjectNode } from "../contracts/dashboardProtocol";
 
 const makeNode = (id: number, name: string): DashboardProjectNode => ({
   id,

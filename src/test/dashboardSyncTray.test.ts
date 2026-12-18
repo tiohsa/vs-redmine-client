@@ -1,16 +1,16 @@
 import * as assert from "assert";
 import { runInNewContext } from "vm";
-import { dashboardWebviewScript } from "../dashboard/dashboardWebviewScript";
-import { resolveTicketSyncState } from "../dashboard/viewModels/ticketDashboardViewModel";
-import { getCurrentConnectionScope } from "../config/connectionScope";
+import { dashboardWebviewScript } from "../layers/webview/features/dashboard-ui";
+import { resolveTicketSyncState } from "../layers/extension-host/features/dashboard";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
 import {
   addOfflineTicketUpdateAsync, beginFreshTicketEdit, commitOfflineAbandonAsync,
   initializeOfflineSyncStore, prepareOfflineAbandon,
-} from "../views/offlineSyncStore";
+} from "../layers/extension-host/features/sync-core";
 import {
   initializeDraftStore, initializeTicketDraft, markDraftStatus, updateDraftAfterSave,
-} from "../views/ticketDraftStore";
-import { createInMemoryDraftStorage } from "../views/draftPersistence";
+} from "../layers/extension-host/features/sync-core";
+import { createInMemoryDraftStorage } from "../layers/extension-host/features/sync-core";
 import { createTestMemento } from "./helpers/vscodeMemento";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 

@@ -1,10 +1,10 @@
 import * as assert from "node:assert/strict";
 import * as vscode from "vscode";
-import { createSyncEngine } from "../app/syncEngine";
-import { getCurrentConnectionScope } from "../config/connectionScope";
-import { DashboardStateStore } from "../dashboard/DashboardStateStore";
-import type { DashboardUnsyncedKey } from "../dashboard/dashboardProtocol";
-import { DashboardUnsyncedService } from "../dashboard/services/DashboardUnsyncedService";
+import { createSyncEngine } from "../layers/extension-host/features/sync-core";
+import { getCurrentConnectionScope } from "../layers/extension-host/features/connection";
+import { DashboardStateStore } from "../layers/extension-host/features/dashboard";
+import type { DashboardUnsyncedKey } from "../contracts/dashboardProtocol";
+import { DashboardUnsyncedService } from "../layers/extension-host/features/dashboard";
 import {
   addOfflineCommentUpdateAsync,
   addOfflineNewTicketAsync,
@@ -13,10 +13,10 @@ import {
   getOfflineSyncQueue,
   initializeOfflineSyncStore,
   mutateOfflineSyncQueueAsync,
-} from "../views/offlineSyncStore";
-import { clearCommentDraft, setCommentDraft } from "../views/commentDraftStore";
-import { clearTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../views/ticketDraftStore";
-import { buildTicketEditorContent } from "../views/ticketEditorContent";
+} from "../layers/extension-host/features/sync-core";
+import { clearCommentDraft, setCommentDraft } from "../layers/extension-host/features/ticket-workspace";
+import { clearTicketDraft, initializeTicketDraft, markDraftStatus, setTicketDraftContent } from "../layers/extension-host/features/sync-core";
+import { buildTicketEditorContent } from "../layers/extension-host/features/sync-core";
 import { withConfiguration } from "./helpers/configuration";
 import { buildIssueMetadataFixture } from "./helpers/ticketMetadataFixtures";
 import { createTestMemento } from "./helpers/vscodeMemento";
