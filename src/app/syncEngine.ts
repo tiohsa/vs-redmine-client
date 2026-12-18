@@ -8,10 +8,15 @@ import {
   createTicketSyncService,
   type TicketSyncService,
 } from "./ticketSync/ticketSyncService";
-import type { UploadSpoolStore, SyncContext } from "./ticketSync/ports";
+import type { DocumentPort, UploadSpoolStore, SyncContext } from "./ticketSync/ports";
 import type { TicketSyncOutcome, TicketSyncQueueKey } from "./ticketSync/ticketSyncOutcome";
 import type { CommentSaveDependencies } from "../views/commentSaveSync";
 import type { CommentConflictContext } from "../views/commentSaveTypes";
+import type { TicketCreateDependencies, TicketSaveDependencies } from "../views/ticketSync/types";
+import type { RewriteDocumentDeps } from "../views/editorDocumentRewrite";
+import type { IssueCreateInput, IssueDetailResult, IssueUpdateInput } from "../redmine/issues";
+import type { UploadResult } from "../redmine/attachments";
+import type { Comment, Ticket, UploadToken } from "../redmine/types";
 import type { SyncOutcome } from "./ticketSync/syncOperationTypes";
 import { EffectResolution, TicketCreateHandler, TicketUpdateHandler } from "./ticketSync/operationHandlers";
 import { getAttemptGeneration, type DurableSyncEffectState, type RecoveryItem } from "./syncEffects";
@@ -46,40 +51,149 @@ export type SyncAllEngineOutcome = {
   stopReason: SyncAllStopReason;
 };
 
-export interface SyncEngineDependencies {
-  tickets?: Pick<TicketSyncService, "syncQueueItem" | "syncAll" | "resolveCommitUnknown"> | {
-    getIssueDetail?: (id: number) => Promise<any>;
-    updateIssue?: (input: any) => Promise<any>;
-    createIssue?: (input: any) => Promise<any>;
-    getProjectTrackers?: () => Promise<any>;
-    listIssueStatuses?: () => Promise<any>;
-    listIssuePriorities?: () => Promise<any>;
-    [key: string]: any;
+export type TicketServiceLike = Pick<
+  TicketSyncService,
+  "syncQueueItem" | "syncAll" | "resolveCommitUnknown"
+>;
+
+export type RawTicketSyncDeps = {
+  getIssueDetail?: (issueId: number, includeChildren?: boolean) => Promise<unknown>;
+  updateIssue?: (input: IssueUpdateInput) => Promise<unknown>;
+  createIssue?: (input: IssueCreateInput) => Promise<number | { id?: number } | undefined>;
+  uploadFile?: (filePath: string) => Promise<UploadResult | UploadToken>;
+  deleteIssue?: TicketCreateDependencies["deleteIssue"];
+  listIssueStatuses?: TicketCreateDependencies["listIssueStatuses"];
+  listTrackers?: TicketCreateDependencies["listTrackers"];
+  listIssuePriorities?: TicketCreateDependencies["listIssuePriorities"];
+  searchUsers?: TicketCreateDependencies["searchUsers"];
+  getProjectTrackers?: TicketCreateDependencies["getProjectTrackers"];
+  listProjectMembers?: TicketCreateDependencies["listProjectMembers"];
+  rewrite?: Partial<DocumentPort> | RewriteDocumentDeps;
+  [key: string]: unknown;
+};
+
+type AdaptedTicketSyncDeps = Partial<TicketCreateDependencies> &
+  Partial<TicketSaveDependencies> &
+  Record<string, unknown>;
+
+const isTicketServiceLike = (
+  tickets: SyncEngineDependencies["tickets"],
+): tickets is TicketServiceLike =>
+  Boolean(tickets && "syncQueueItem" in tickets && typeof tickets.syncQueueItem === "function");
+
+const isPartialDocumentPort = (value: unknown): value is Partial<DocumentPort> =>
+  typeof value === "object" &&
+  value !== null &&
+  ("rewriteNewTicket" in value || "rewriteTicket" in value || "findOpenDocument" in value);
+
+const normalizeDocumentPort = (docs?: Partial<DocumentPort>): DocumentPort | undefined => {
+  if (!docs) {
+    return undefined;
+  }
+  return {
+    rewriteNewTicket: docs.rewriteNewTicket ?? (async () => ({ kind: "not_available" })),
+    rewriteTicket: docs.rewriteTicket,
+    findOpenDocument: docs.findOpenDocument ?? (() => undefined),
   };
+};
+
+const isMockIssueDetail = (
+  value: unknown,
+): value is { ticket: Partial<Ticket> & { id: number }; comments?: Comment[]; childIssueIds?: number[] } =>
+  typeof value === "object" &&
+  value !== null &&
+  "ticket" in value &&
+  typeof (value as { ticket?: unknown }).ticket === "object" &&
+  (value as { ticket?: unknown }).ticket !== null;
+
+const normalizeTicketSyncDeps = (raw: RawTicketSyncDeps): AdaptedTicketSyncDeps => {
+  const {
+    getIssueDetail: rawGetIssueDetail,
+    updateIssue: rawUpdateIssue,
+    createIssue: rawCreateIssue,
+    uploadFile: rawUploadFile,
+    ...rest
+  } = raw;
+
+  const adapted: AdaptedTicketSyncDeps = { ...rest };
+
+  if (rawGetIssueDetail) {
+    adapted.getIssueDetail = async (issueId: number, includeChildren?: boolean): Promise<IssueDetailResult> => {
+      const result = await rawGetIssueDetail(issueId, includeChildren);
+      if (isMockIssueDetail(result)) {
+        return {
+          ...result,
+          ticket: { subject: "", projectId: 0, ...result.ticket },
+          comments: result.comments ?? [],
+        };
+      }
+      return result as IssueDetailResult;
+    };
+  }
+
+  if (rawUpdateIssue) {
+    adapted.updateIssue = async (input: IssueUpdateInput): Promise<void> => {
+      await rawUpdateIssue(input);
+    };
+  }
+
+  if (rawCreateIssue) {
+    adapted.createIssue = async (input: IssueCreateInput): Promise<number | undefined> => {
+      const result = await rawCreateIssue(input);
+      if (typeof result === "number" || result === undefined) {
+        return result;
+      }
+      return result.id;
+    };
+  }
+
+  if (rawUploadFile) {
+    adapted.uploadFile = async (filePath: string): Promise<UploadResult> => {
+      const result = await rawUploadFile(filePath);
+      if ("contentType" in result) {
+        return result;
+      }
+      return {
+        token: result.token,
+        filename: result.filename,
+        contentType: result.content_type,
+      };
+    };
+  }
+
+  return adapted;
+};
+
+export interface SyncEngineDependencies {
+  tickets?: TicketServiceLike | RawTicketSyncDeps;
   comments?: Partial<CommentSaveDependencies>;
   coordinator?: SyncCoordinator;
   uploadSpoolStore?: UploadSpoolStore;
-  documents?: any;
+  documents?: Partial<DocumentPort>;
 }
 
 export class SyncEngine {
   private readonly coordinator: SyncCoordinator;
   private readonly uploadSpoolStore?: UploadSpoolStore;
-  private readonly tickets: Pick<TicketSyncService, "syncQueueItem" | "syncAll" | "resolveCommitUnknown">;
+  private readonly tickets: TicketServiceLike;
   private readonly ticketEditorService: Pick<TicketSyncService, "syncEditor">;
-  private readonly explicitTickets?: Pick<TicketSyncService, "syncQueueItem" | "syncAll" | "resolveCommitUnknown">;
+  private readonly explicitTickets?: TicketServiceLike;
   private readonly comments: Partial<CommentSaveDependencies>;
-  private readonly rawTicketDeps?: any;
-  private readonly documents?: any;
+  private readonly rawTicketDeps?: AdaptedTicketSyncDeps;
+  private readonly documents?: DocumentPort;
 
   public constructor(deps: SyncEngineDependencies = {}) {
     this.uploadSpoolStore = deps.uploadSpoolStore;
-    const rawTickets = deps.tickets as any;
-    const isServiceLike = rawTickets && typeof rawTickets.syncQueueItem === "function";
-    this.documents = deps.documents ?? rawTickets?.rewrite;
+    const rawTickets = deps.tickets;
+    const isServiceLike = isTicketServiceLike(rawTickets);
+    const rewriteCandidate = !isServiceLike ? rawTickets?.rewrite : undefined;
+    this.documents = normalizeDocumentPort(
+      deps.documents ?? (isPartialDocumentPort(rewriteCandidate) ? rewriteCandidate : undefined),
+    );
 
     if (rawTickets && !isServiceLike) {
-      this.rawTicketDeps = rawTickets;
+      const adaptedTickets = normalizeTicketSyncDeps(rawTickets);
+      this.rawTicketDeps = adaptedTickets;
       this.coordinator = deps.coordinator ?? createSyncCoordinator({
         handlers: {
           ticketCreate: new TicketCreateHandler(),
@@ -87,8 +201,8 @@ export class SyncEngine {
         },
       });
       const ticketService = createTicketSyncService({
-        create: rawTickets,
-        update: rawTickets,
+        create: adaptedTickets,
+        update: adaptedTickets,
         coordinator: this.coordinator,
         uploadSpoolStore: this.uploadSpoolStore,
       });
@@ -98,7 +212,7 @@ export class SyncEngine {
       this.coordinator = deps.coordinator ?? createSyncCoordinator();
       this.explicitTickets = isServiceLike ? rawTickets : undefined;
       const ticketService = createTicketSyncService({ coordinator: this.coordinator, uploadSpoolStore: this.uploadSpoolStore });
-      this.tickets = (isServiceLike ? rawTickets : undefined) ?? ticketService;
+      this.tickets = this.explicitTickets ?? ticketService;
       this.ticketEditorService = ticketService;
     }
     this.comments = deps.comments ?? {};
@@ -123,7 +237,7 @@ export class SyncEngine {
     operationRevision: number;
     attemptGeneration: number;
   } {
-    const operation = this.coordinator.getRepository().getOperation(key as any, context.connectionScope);
+    const operation = this.coordinator.getRepository().getOperation(key, context.connectionScope);
     return {
       operationId: operation?.operationId ?? "",
       operationRevision: operation?.intentRevision ?? operation?.revision ?? 1,
@@ -203,7 +317,7 @@ export class SyncEngine {
       };
     }
     return this.coordinator.resolveEffect({
-      key: input.key as any,
+      key: input.key,
       operationId: input.operationId,
       operationRevision: input.operationRevision,
       attemptGeneration,
@@ -218,7 +332,7 @@ export class SyncEngine {
         comment: this.comments,
         documents: this.documents,
       },
-    }) as any;
+    });
   }
 
   public async resolveLocalFinalize(input: {
@@ -236,7 +350,7 @@ export class SyncEngine {
       };
     }
     return this.coordinator.resolveLocalFinalize({
-      key: input.key as any,
+      key: input.key,
       operationId: input.operationId,
       operationRevision: input.operationRevision,
       attemptGeneration,
@@ -248,7 +362,7 @@ export class SyncEngine {
         comment: this.comments,
         documents: this.documents,
       },
-    }) as any;
+    });
   }
 
   public async syncOne(
@@ -259,9 +373,9 @@ export class SyncEngine {
       return this.tickets.syncQueueItem(key, context);
     }
     if (this.explicitTickets && (key.kind === "ticket" || key.kind === "newTicket")) {
-      return this.explicitTickets.syncQueueItem(key as any, context);
+      return this.explicitTickets.syncQueueItem(key, context);
     }
-    return this.coordinator.sync(key as any, context, {
+    return this.coordinator.sync(key, context, {
       deps: {
         uploadSpoolStore: this.uploadSpoolStore,
         ticketCreate: this.rawTicketDeps,
@@ -269,11 +383,11 @@ export class SyncEngine {
         comment: this.comments,
         documents: this.documents,
       },
-    }) as any;
+    });
   }
 
   public getRecoveryItems(key: SyncEngineKey, context: SyncContext): RecoveryItem[] {
-    return this.coordinator.getRecoveryItems(key as any, context);
+    return this.coordinator.getRecoveryItems(key, context);
   }
 
   public async syncAll(context: SyncContext, options?: SyncAllEngineOptions): Promise<SyncAllEngineOutcome> {
@@ -287,9 +401,9 @@ export class SyncEngine {
       },
     });
     return {
-      plan: outcome.plan as any,
-      results: outcome.results as any,
-      remaining: outcome.remaining as any,
+      plan: outcome.plan,
+      results: outcome.results,
+      remaining: outcome.remaining,
       cancelled: outcome.cancelled,
       stopReason: outcome.stopReason,
     };

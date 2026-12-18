@@ -7,6 +7,7 @@ import {
   getTicketListFollowActiveEditor,
 } from "./config/settings";
 import { showWarning } from "./utils/notifications";
+import { logOperation } from "./utils/redmineLogger";
 import { initializeDraftStore } from "./views/ticketDraftStore";
 import { createGlobalStateDraftStorage } from "./views/draftPersistence";
 import { initializeNewTicketDraftStore } from "./views/newTicketDraftStore";
@@ -146,7 +147,11 @@ export async function activate(context: vscode.ExtensionContext) {
             nextBaseUrl,
           );
           const resetOperation = views.dashboardProvider.resetForConnectionChange().catch((err: unknown) => {
-            console.error("[vs-redmine-client] Failed to reset connection state", err);
+            logOperation({
+              operation_type: "connection.reset.failed",
+              request_time: new Date().toISOString(),
+              message: err instanceof Error ? err.message : String(err),
+            });
           });
           pendingConnectionReset = pendingConnectionReset.then(() => resetOperation);
         }

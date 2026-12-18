@@ -1,5 +1,7 @@
 # SPEC: Generic Agent-First Application Framework
 
+> **位置づけに関する注記:** このファイルは、本リポジトリが採用する汎用 Agent-First アーキテクチャ規約・静的ガードレール設計の仕様です。VS Code 拡張機能 `redmine-client` 自体の製品機能仕様の正本は [docs/README.md](docs/README.md) および `docs/features/` 配下の各仕様書を参照してください。
+
 ## 1. Goal
 - Establish a stack-agnostic, convention- and static-analysis-driven application architecture where the shortest implementation path for an AI coding agent is automatically the safest, cleanest, and most maintainable path.
 - Minimize reliance on prose instructions (`AGENTS.md`) by enforcing execution boundaries, feature colocation, API restrictions, and runtime verification through deterministic CI gates.
