@@ -1,0 +1,14 @@
+id: no-wait-for-timeout
+snapshots:
+  "await frame.waitForTimeout(250);\n":
+    labels:
+    - source: frame.waitForTimeout(250)
+      style: primary
+      start: 6
+      end: 31
+  "await page.waitForTimeout(1000);\n":
+    labels:
+    - source: page.waitForTimeout(1000)
+      style: primary
+      start: 6
+      end: 31

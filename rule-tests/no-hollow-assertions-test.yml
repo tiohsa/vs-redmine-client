@@ -6,6 +6,10 @@ valid:
     assert.strictEqual(actual.status, "synced");
   - |
     assert.deepStrictEqual(actual, { ok: true });
+  - |
+    expect(actual.status).toBe("synced");
+  - |
+    expect(() => run()).toThrow(/Subject is required/);
 invalid:
   - |
     assert.ok(true);
@@ -17,3 +21,9 @@ invalid:
     assert.equal(value, value);
   - |
     assert.deepStrictEqual(payload, payload);
+  - |
+    expect(result).toBeDefined();
+  - |
+    expect(() => run()).toThrow();
+  - |
+    expect(runAsync()).rejects.toThrow();

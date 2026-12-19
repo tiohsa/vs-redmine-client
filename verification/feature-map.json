@@ -43,7 +43,9 @@
       "checks": [
         "src/test/connectionScope.test.ts",
         "src/test/dashboardConnectionReset.test.ts",
-        "src/test/live/dashboardWorkflow.test.ts"
+        "src/test/live/dashboardWorkflow.test.ts",
+        "src/test/live/isolationSync.test.ts",
+        "src/test/live/ticketActionsSync.test.ts"
       ],
       "performanceBudget": {
         "maxActionLatencyMs": 2000
@@ -101,7 +103,8 @@
         "src/test/createdTicketListSelection.test.ts",
         "src/test/editingDashboardViewModel.test.ts",
         "scripts/check-dashboard-ui.cjs",
-        "src/test/live/dashboardWorkflow.test.ts"
+        "src/test/live/dashboardWorkflow.test.ts",
+        "src/test/live/dashboardViewsSync.test.ts"
       ],
       "performanceBudget": {
         "maxActionLatencyMs": 2000
@@ -163,7 +166,10 @@
         "src/test/ticketProjectMoveSync.test.ts",
         "scripts/check-dashboard-ui.cjs",
         "src/test/live/dashboardWorkflow.test.ts",
-        "src/test/live/editorWorkflowSync.test.ts"
+        "src/test/live/editorWorkflowSync.test.ts",
+        "src/test/live/normalSync.test.ts",
+        "src/test/live/ticketActionsSync.test.ts",
+        "src/test/live/safetyAndBatchSync.test.ts"
       ],
       "performanceBudget": {
         "maxActionLatencyMs": 2000
@@ -218,7 +224,9 @@
         "scripts/check-dashboard-ui.cjs",
         "src/test/stabilizeDashboard013SaveSerialization.test.ts",
         "src/test/live/isolationSync.test.ts",
-        "src/test/live/dashboardWorkflow.test.ts"
+        "src/test/live/dashboardWorkflow.test.ts",
+        "src/test/live/normalSync.test.ts",
+        "src/test/live/safetyAndBatchSync.test.ts"
       ],
       "performanceBudget": {
         "maxActionLatencyMs": 2000
@@ -270,7 +278,10 @@
         "src/test/ticketSyncService.test.ts",
         "src/test/syncLifecycleBoundary.test.ts",
         "src/test/syncLifecycleOwnership.test.ts",
-        "src/test/createdTicketListSelection.test.ts"
+        "src/test/createdTicketListSelection.test.ts",
+        "src/test/live/entrypointsSync.test.ts",
+        "src/test/live/dashboardSync.test.ts",
+        "src/test/live/safetyAndBatchSync.test.ts"
       ],
       "performanceBudget": {
         "maxActionLatencyMs": 2000
@@ -306,6 +317,88 @@
         "src/test/dashboardSettingsState.test.ts",
         "src/test/live/dashboardWorkflow.test.ts",
         "src/test/live/editorWorkflowSync.test.ts"
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
+    },
+    {
+      "id": "attachments",
+      "summary": "Markdown 画像変換・添付アップロード・永続スプール",
+      "entryPoint": "redmine-client.syncToRedmine",
+      "entryPoints": [
+        "redmine-client.syncToRedmine",
+        "redmine-client.syncOpenEditor",
+        "redmine-client.runOfflineSync"
+      ],
+      "selectors": {},
+      "flows": [
+        {
+          "name": "upload-and-recover-markdown-images",
+          "steps": [
+            "Resolve relative Markdown image paths and deduplicate filenames",
+            "Freeze contentHash, contentSize, and spoolFilePath before remote write",
+            "Preserve referenced spool files across retries and Extension Host restarts"
+          ]
+        }
+      ],
+      "invariants": [
+        "リモート書き込み前に contentHash・contentSize・spoolFilePath を凍結し、再試行や再起動後も再利用する。",
+        "元画像が消失しても永続スプールからアップロードを復旧できる。"
+      ],
+      "checks": [
+        "src/test/uploadSpoolStore.test.ts",
+        "src/test/markdownImageFilenameCollisions.test.ts",
+        "src/test/newTicketMarkdownImages.test.ts",
+        "src/test/commentSaveSyncMarkdownImages.test.ts",
+        "src/test/live/normalSync.test.ts",
+        "src/test/live/durabilitySync.test.ts",
+        "src/test/live/editorWorkflowSync.test.ts"
+      ],
+      "performanceBudget": {
+        "maxActionLatencyMs": 2000
+      }
+    },
+    {
+      "id": "sync-recovery",
+      "summary": "同期の障害復旧・競合解決・中止記録",
+      "entryPoint": "redmine-client.runOfflineSync",
+      "entryPoints": [
+        "redmine-clientActivityDashboard",
+        "redmine-client.runOfflineSync",
+        "redmine-client.syncAllOpenEditors"
+      ],
+      "selectors": {
+        "unsyncedTab": "#tab-unsynced",
+        "abandonedToggle": "#abandoned-toggle",
+        "forgetAllAbandonedButton": "#forget-all-abandoned-btn",
+        "syncSelectedButton": "#sync-selected-btn",
+        "discardSelectedButton": "#discard-selected-btn"
+      },
+      "flows": [
+        {
+          "name": "recover-conflicts-and-unknown-outcomes",
+          "steps": [
+            "Persist commit_unknown without auto-retry on lost remote responses",
+            "Reconcile via read-back, manual link, or conflict resolution (remote/local/three-way merge)",
+            "Manage abandoned records and re-authorize fresh edits"
+          ]
+        }
+      ],
+      "invariants": [
+        "commit_unknown や再試行不可エラーは自動再送しない。",
+        "競合解決・復旧コールバックは古い revision / attemptGeneration / 別 connectionScope を拒否する。",
+        "Extension Host 再起動後も永続スプールと操作台帳から復旧できる。"
+      ],
+      "checks": [
+        "src/test/dashboardRecoveryPolicy.test.ts",
+        "src/test/syncConflictResolutionCas.test.ts",
+        "src/test/syncAttemptClosurePersistenceFence.test.ts",
+        "src/test/forgetAllAbandoned.test.ts",
+        "src/test/live/recoverySync.test.ts",
+        "src/test/live/conflictsSync.test.ts",
+        "src/test/live/restartSync.test.ts",
+        "src/test/live/safetyAndBatchSync.test.ts"
       ],
       "performanceBudget": {
         "maxActionLatencyMs": 2000

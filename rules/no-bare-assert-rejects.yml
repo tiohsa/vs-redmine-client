@@ -1,0 +1,11 @@
+id: no-bare-assert-rejects
+language: TypeScript
+severity: error
+message: Avoid bare 1-argument assert.rejects(fn) / assert.throws(fn). Specify an expected error type, RegExp, object, or validator function.
+note: See agents/rules/testing-anti-patterns.md.
+files:
+  - src/test/**/*.ts
+rule:
+  any:
+    - pattern: assert.rejects($FN)
+    - pattern: assert.throws($FN)

@@ -23,9 +23,10 @@
 `pnpm run lint` は以下をまとめて検証します：
 - ESLint: ルール逸脱・ファイル単位の `eslint-disable` 禁止・テスト内の `**/internal/**` import 禁止・`skip`/`only`/`todo` 禁止
 - `dependency-cruiser`: レイヤー間越境、Webview からのホスト/Node API 参照、`*/internal/*` や `index.ts` バイパス、新規レイヤーの循環依存の禁止
-- `ast-grep`: ルール単体テスト (`ast-grep test`) とスキャン (`ast-grep scan`: ファイル単位 `@ts-*` 抑制禁止、レイヤー層の生 `console.*` / 生タイマー API 禁止、空虚なアサーション禁止)
+- `ast-grep`: ルール単体テスト (`ast-grep test`) とスキャン (`ast-grep scan`: ファイル単位 `@ts-*` 抑制禁止、レイヤー層の生 `console.*` / 生タイマー API 禁止、空虚なアサーション・1 引数 `assert.rejects`/`assert.throws` 禁止、`waitForTimeout` / XPath セレクター禁止)
+- 2層防御ガードレール (`scripts/check-test-guardrails.mjs` / `.githooks/pre-commit`): テストファイルおよび `scripts/check-dashboard-ui.cjs` の禁止パターンを高速検証
 
-実際の Redmine で同期を確認する場合は、[ライブ検証スクリプト](../scripts/run-live-redmine-tests.cjs) と [テストシナリオ](../src/test/live/) を参照してください。ライブ検証用に用意した環境で `pnpm run test:live-redmine` を実行します。通常の Extension Host テストの対象から `src/test/live/` を除外しています。専用コマンドではエディター操作のシナリオも実行します。既定の出力先は `docs/reports/` です。
+実際の Redmine で同期を確認する場合は、[ライブ検証スクリプト](../scripts/run-live-redmine-tests.cjs) と [テストシナリオ](../src/test/live/) を参照してください。ライブ検証用に用意した環境で `pnpm run test:live-redmine` を実行します。通常の Extension Host テストの対象から `src/test/live/` を除外しています。専用コマンドではエディター操作・プロジェクト移動・子チケット・ブラウザ連携・クイックフィルター・`Editing` タブ・`followActiveEditor`・削除保護・複数選択一括操作・403 再同期・中止記録管理（`ticketActionsSync` / `dashboardViewsSync` / `safetyAndBatchSync`）も実行します。既定の出力先は `docs/reports/` です。
 
 Docker Compose が利用できる環境では `pnpm run test:e2e` が Redmine を起動し、起動完了を待ってから共通データを登録します。各スイートが専用のプロジェクトとテストデータを登録し、終了時に削除します。Dashboard の操作だけを確認するには `REDMINE_LIVE_ONLY=dashboardWorkflow pnpm run test:e2e` を実行します。検証用コンテナとボリュームの削除には `pnpm run test:e2e:down` を使用します。
 

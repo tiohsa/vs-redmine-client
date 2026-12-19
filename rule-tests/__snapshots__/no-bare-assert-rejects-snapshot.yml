@@ -1,0 +1,20 @@
+id: no-bare-assert-rejects
+snapshots:
+  "assert.throws(() => parse(\"\"));\n":
+    labels:
+    - source: assert.throws(() => parse(""))
+      style: primary
+      start: 0
+      end: 30
+  "await assert.rejects(() => run());\n":
+    labels:
+    - source: assert.rejects(() => run())
+      style: primary
+      start: 6
+      end: 33
+  "await assert.rejects(promise);\n":
+    labels:
+    - source: assert.rejects(promise)
+      style: primary
+      start: 6
+      end: 29

@@ -12,7 +12,8 @@ Repository operating instructions for AI coding agents and developers. Keep this
   - `src/contracts/`: Pure cross-runtime schemas/DTOs (zero implementation imports).
   - `src/packages/framework-core/`: Shared runtime wrappers (e.g., `scheduleTask` timer wrapper; zero layer/legacy imports).
   - `src/app/`, `src/commands/`, `src/config/`, `src/dashboard/`, `src/redmine/`, `src/utils/`, `src/views/`: Legacy brownfield modules (preserve stability; migrate incrementally into `src/layers/`).
-  - `rules/`, `rule-tests/`, `sgconfig.yml`: Declarative `ast-grep` rules & unit tests.
+  - `rules/`, `rule-tests/`, `sgconfig.yml`: Declarative `ast-grep` rules & unit tests (timers, `console.*`, suppressions, hollow assertions, bare `assert.rejects`/`assert.throws`, `waitForTimeout`, XPath).
+  - `scripts/check-test-guardrails.mjs`, `.githooks/pre-commit`: Dependency-free two-layer test guardrail checker and pre-commit hook.
   - `verification/`: `feature-map.json` and `verify-cli.mjs` (`node verification/verify-cli.mjs --help`).
 - **Feature Reference:** Inspect `src/layers/extension-host/features/delete-redmine-items/` (and `reference-example/`) before creating a new feature or test—do not copy legacy patterns.
 

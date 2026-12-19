@@ -1,0 +1,9 @@
+id: no-wait-for-timeout
+language: TypeScript
+severity: error
+message: Avoid fixed waitForTimeout(). Use web-first assertions, conditional polling with timeout, or explicit event/network waits instead.
+note: See agents/rules/testing-anti-patterns.md.
+files:
+  - src/test/**/*.ts
+rule:
+  pattern: $PAGE.waitForTimeout($$$ARGS)

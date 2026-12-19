@@ -1,0 +1,19 @@
+id: no-bare-assert-rejects
+valid:
+  - |
+    await assert.rejects(() => run(), /Subject is required/);
+  - |
+    await assert.rejects(load(), (err: unknown) => err instanceof Error);
+  - |
+    await assert.rejects(run(), { name: "Error" });
+  - |
+    assert.throws(() => parse(""), /invalid/i);
+  - |
+    assert.throws(() => parse(""), Error, "should fail");
+invalid:
+  - |
+    await assert.rejects(() => run());
+  - |
+    await assert.rejects(promise);
+  - |
+    assert.throws(() => parse(""));
