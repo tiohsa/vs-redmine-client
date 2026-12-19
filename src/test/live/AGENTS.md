@@ -9,6 +9,7 @@ Contains Extension Host scenarios that exercise synchronization against a real R
 - `durabilitySync.test.ts`: Checks synchronization durability across restart boundaries.
 - `conflictsSync.test.ts`: Exercises remote conflict behavior.
 - `dashboardSync.test.ts`: Covers synchronization behavior through the Dashboard.
+- `dashboardViewsSync.test.ts`: Covers quick filters, All Projects listing, Editing tab filters, and `followActiveEditor`.
 - `dashboardWorkflow.test.ts`: Exercises Dashboard workflows against Redmine.
 - `editorWorkflowSync.test.ts`: Covers editor-driven synchronization workflows.
 - `entrypointsSync.test.ts`: Checks supported synchronization entry points.
@@ -19,6 +20,8 @@ Contains Extension Host scenarios that exercise synchronization against a real R
 - `normalSync.test.ts`: Covers normal synchronization outcomes.
 - `recoverySync.test.ts`: Exercises recovery after interrupted or uncertain writes.
 - `restartSync.test.ts`: Covers synchronization across Extension Host restarts.
+- `safetyAndBatchSync.test.ts`: Covers deletion protection, Unsynced multi-select sync/discard, read-only draft discard, HTTP 403 retry rules, and abandoned record management.
+- `ticketActionsSync.test.ts`: Covers project move, child ticket creation, open-in-browser resolution, and non-loopback HTTP rejection.
 
 ## Local Rules & Conventions
 - Register scenarios through the live fixture and run them only under the dedicated live runner; do not make ordinary test execution depend on Redmine.

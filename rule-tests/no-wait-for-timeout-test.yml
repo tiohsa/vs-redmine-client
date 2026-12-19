@@ -1,0 +1,11 @@
+id: no-wait-for-timeout
+valid:
+  - |
+    await dashboard.waitFor(() => ready, "dashboard.ready");
+  - |
+    await waitForRows(dashboard, [parent], [child]);
+invalid:
+  - |
+    await page.waitForTimeout(1000);
+  - |
+    await frame.waitForTimeout(250);

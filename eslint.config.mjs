@@ -3,6 +3,16 @@ import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 
 export default [
   {
+    ignores: [
+      "node_modules/**",
+      "dist/**",
+      "out/**",
+      "build/**",
+      "coverage/**",
+      "**/*.min.js",
+    ],
+  },
+  {
     files: ["**/*.ts"],
   },
   {

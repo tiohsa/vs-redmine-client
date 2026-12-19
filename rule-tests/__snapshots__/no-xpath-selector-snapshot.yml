@@ -1,0 +1,26 @@
+id: no-xpath-selector
+snapshots:
+  "page.$$(\"//li\");\n":
+    labels:
+    - source: page.$$("//li")
+      style: primary
+      start: 0
+      end: 15
+  "page.$(\"(//button)[1]\");\n":
+    labels:
+    - source: page.$("(//button)[1]")
+      style: primary
+      start: 0
+      end: 23
+  "page.locator(\"//div[@class='row']\");\n":
+    labels:
+    - source: page.locator("//div[@class='row']")
+      style: primary
+      start: 0
+      end: 35
+  "page.locator(\"xpath=//button[@id='submit']\");\n":
+    labels:
+    - source: page.locator("xpath=//button[@id='submit']")
+      style: primary
+      start: 0
+      end: 44

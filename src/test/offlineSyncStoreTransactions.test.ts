@@ -408,7 +408,7 @@ suite("offlineSyncStore serializable transaction", () => {
     initializeOfflineSyncStore(storage, scope);
     storage.rejectNextWrite(scopeKey(scope));
 
-    await assert.rejects(addOfflineTicketUpdateAsync(1, ticketUpdate(1), scope));
+    await assert.rejects(addOfflineTicketUpdateAsync(1, ticketUpdate(1), scope), /injected persistence failure/);
     await addOfflineTicketUpdateAsync(2, ticketUpdate(2), scope);
 
     assert.strictEqual(getOfflineSyncQueue(scope).tickets.has(1), false);
@@ -424,7 +424,7 @@ suite("offlineSyncStore serializable transaction", () => {
     await addOfflineTicketUpdateAsync(1, ticketUpdate(1), scope);
     storage.rejectNextWrite(scopeKey(scope));
 
-    await assert.rejects(addOfflineTicketUpdateAsync(2, ticketUpdate(2), scope));
+    await assert.rejects(addOfflineTicketUpdateAsync(2, ticketUpdate(2), scope), /injected persistence failure/);
 
     assert.deepStrictEqual(Array.from(getOfflineSyncQueue(scope).tickets.keys()), [1]);
     initializeOfflineSyncStore(storage, scope);

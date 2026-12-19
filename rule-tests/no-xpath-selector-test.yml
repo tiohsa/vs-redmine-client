@@ -1,0 +1,17 @@
+id: no-xpath-selector
+valid:
+  - |
+    page.locator("[data-id='1']");
+  - |
+    page.locator("#tab-tickets");
+  - |
+    page.$(".ticket-row");
+invalid:
+  - |
+    page.locator("xpath=//button[@id='submit']");
+  - |
+    page.locator("//div[@class='row']");
+  - |
+    page.$("(//button)[1]");
+  - |
+    page.$$("//li");

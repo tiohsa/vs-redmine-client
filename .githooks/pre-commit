@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+staged_tests=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(src/test/.*\.ts|scripts/check-dashboard-ui\.cjs)$' || true)
+if [ -n "$staged_tests" ]; then
+  # shellcheck disable=SC2086
+  node scripts/check-test-guardrails.mjs $staged_tests
+fi
+
+pnpm run lint:ast

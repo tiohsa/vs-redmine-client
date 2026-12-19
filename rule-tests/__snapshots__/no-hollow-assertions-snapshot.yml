@@ -30,3 +30,21 @@ snapshots:
       style: primary
       start: 0
       end: 34
+  "expect(() => run()).toThrow();\n":
+    labels:
+    - source: expect(() => run()).toThrow()
+      style: primary
+      start: 0
+      end: 29
+  "expect(result).toBeDefined();\n":
+    labels:
+    - source: expect(result).toBeDefined()
+      style: primary
+      start: 0
+      end: 28
+  "expect(runAsync()).rejects.toThrow();\n":
+    labels:
+    - source: expect(runAsync()).rejects.toThrow()
+      style: primary
+      start: 0
+      end: 36

@@ -108,6 +108,7 @@ export const openLiveDashboard = async (live: LiveFixture) => {
   } catch (error) { dispose(); throw error; }
   return {
     dom, dispose, store, waitFor,
+    controller,
     reveal: () => panel.reveal(),
     setValue: (selector: string, value: string) => dom(selector, false, undefined, value),
     async read(selector: string) { return (await dom(undefined, false, selector)).matches ?? []; },
@@ -128,4 +129,33 @@ export const chooseConfirmation = (choice?: string): vscode.Disposable => {
   ): Promise<T | undefined> => items.find((item): item is T =>
     typeof item === "string" && item === choice);
   return { dispose: () => { vscode.window.showWarningMessage = original; } };
+};
+
+export const captureDialogs = (
+  choice?: string,
+): { warnings: string[]; errors: string[]; dispose: () => void } => {
+  const warnings: string[] = [];
+  const errors: string[] = [];
+  const originalWarning = vscode.window.showWarningMessage;
+  const originalError = vscode.window.showErrorMessage;
+  vscode.window.showWarningMessage = async <T extends string | vscode.MessageItem>(
+    message: string, ...items: Array<T | vscode.MessageOptions>
+  ): Promise<T | undefined> => {
+    warnings.push(message);
+    return items.find((item): item is T => typeof item === "string" && item === choice);
+  };
+  vscode.window.showErrorMessage = async <T extends string | vscode.MessageItem>(
+    message: string, ...items: Array<T | vscode.MessageOptions>
+  ): Promise<T | undefined> => {
+    errors.push(message);
+    return items.find((item): item is T => typeof item === "string" && item === choice);
+  };
+  return {
+    warnings,
+    errors,
+    dispose: () => {
+      vscode.window.showWarningMessage = originalWarning;
+      vscode.window.showErrorMessage = originalError;
+    },
+  };
 };

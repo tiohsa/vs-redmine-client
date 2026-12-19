@@ -205,7 +205,10 @@ suite("Redmine HTTP response limits", () => {
       response.setHeader("Content-Length", 100);
       response.write("{", () => response.destroy());
     }, async () => {
-      await assert.rejects(requestJson({ method: "GET", path: "/aborted" }));
+      await assert.rejects(
+        requestJson({ method: "GET", path: "/aborted" }),
+        /Redmine response was interrupted/,
+      );
     });
   });
 

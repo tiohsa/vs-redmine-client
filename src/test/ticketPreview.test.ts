@@ -189,7 +189,10 @@ suite("Ticket preview", () => {
 
       const migrated = new TextDecoder().decode(await vscode.workspace.fs.readFile(scopedFile));
       assert.strictEqual(migrated, "unsaved draft");
-      await assert.rejects(() => Promise.resolve(vscode.workspace.fs.stat(legacyFile)));
+      await assert.rejects(
+        () => Promise.resolve(vscode.workspace.fs.stat(legacyFile)),
+        /FileNotFound|ENOENT|no such file/i,
+      );
     } finally {
       await vscode.workspace.fs.delete(root, { recursive: true, useTrash: false });
     }
